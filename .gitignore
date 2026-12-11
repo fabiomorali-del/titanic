@@ -1,0 +1,8 @@
+.venv/
+data/shared/
+data/leaderboard/
+data/notebooks/*.ipynb
+submission.csv
+__pycache__/
+*.pyc
+reports/*.png

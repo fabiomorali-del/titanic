@@ -1,0 +1,192 @@
+{
+ "shape": {
+  "train": [
+   8693,
+   14
+  ],
+  "test": [
+   4277,
+   13
+  ],
+  "sample": [
+   4277,
+   2
+  ]
+ },
+ "target_rate": 0.50362,
+ "target_counts": {
+  "true": 4378,
+  "false": 4315
+ },
+ "missing_pct": {
+  "PassengerId": {
+   "train": 0.0,
+   "test": 0.0
+  },
+  "HomePlanet": {
+   "train": 2.31,
+   "test": 2.03
+  },
+  "CryoSleep": {
+   "train": 2.5,
+   "test": 2.17
+  },
+  "Cabin": {
+   "train": 2.29,
+   "test": 2.34
+  },
+  "Destination": {
+   "train": 2.09,
+   "test": 2.15
+  },
+  "Age": {
+   "train": 2.06,
+   "test": 2.13
+  },
+  "VIP": {
+   "train": 2.34,
+   "test": 2.17
+  },
+  "RoomService": {
+   "train": 2.08,
+   "test": 1.92
+  },
+  "FoodCourt": {
+   "train": 2.11,
+   "test": 2.48
+  },
+  "ShoppingMall": {
+   "train": 2.39,
+   "test": 2.29
+  },
+  "Spa": {
+   "train": 2.11,
+   "test": 2.36
+  },
+  "VRDeck": {
+   "train": 2.16,
+   "test": 1.87
+  },
+  "Name": {
+   "train": 2.3,
+   "test": 2.2
+  },
+  "Transported": {
+   "train": 0.0,
+   "test": null
+  }
+ },
+ "deck_target": {
+  "A": {
+   "mean": 0.4961,
+   "size": 256.0
+  },
+  "B": {
+   "mean": 0.7343,
+   "size": 779.0
+  },
+  "C": {
+   "mean": 0.6801,
+   "size": 747.0
+  },
+  "D": {
+   "mean": 0.4331,
+   "size": 478.0
+  },
+  "E": {
+   "mean": 0.3573,
+   "size": 876.0
+  },
+  "F": {
+   "mean": 0.4399,
+   "size": 2794.0
+  },
+  "G": {
+   "mean": 0.5162,
+   "size": 2559.0
+  },
+  "T": {
+   "mean": 0.2,
+   "size": 5.0
+  }
+ },
+ "home_target": {
+  "Earth": {
+   "mean": 0.4239,
+   "size": 4602.0
+  },
+  "Europa": {
+   "mean": 0.6588,
+   "size": 2131.0
+  },
+  "Mars": {
+   "mean": 0.523,
+   "size": 1759.0
+  }
+ },
+ "cryo_target": {
+  "False": {
+   "mean": 0.3289,
+   "n": 5439
+  },
+  "True": {
+   "mean": 0.8176,
+   "n": 3037
+  },
+  "nan": {
+   "mean": 0.4885,
+   "n": 217
+  }
+ },
+ "dest_target": {
+  "55 Cancri e": {
+   "mean": 0.61,
+   "n": 1800
+  },
+  "PSO J318.5-22": {
+   "mean": 0.5038,
+   "n": 796
+  },
+  "TRAPPIST-1e": {
+   "mean": 0.4712,
+   "n": 5915
+  }
+ },
+ "group_size": {
+  "n_groups": 6217,
+  "mean": 1.398,
+  "max": 8,
+  "pct_solo": 77.29
+ },
+ "age": {
+  "min": 0.0,
+  "max": 79.0,
+  "median": 27.0,
+  "pct_under13": 9.27,
+  "pct_under18": 17.77
+ },
+ "spend": {
+  "pct_zero_total_of_nonnull": 42.02,
+  "max_total": 35987.0,
+  "median_total": 716.0
+ },
+ "spend_target_zero": 0.7865,
+ "spend_target_pos": 0.2986,
+ "corr_total_target": -0.1995,
+ "vip": {
+  "n": 199,
+  "nulls": 203
+ },
+ "cabin_distinct": 6560,
+ "name_dup": 219,
+ "children_transported_rate": 0.6998,
+ "n_children": 14508,
+ "mars_children": {
+  "n": 3132,
+  "rate": 1.0
+ },
+ "europa_cryo": {
+  "n": 16398,
+  "rate": 0.989
+ }
+}

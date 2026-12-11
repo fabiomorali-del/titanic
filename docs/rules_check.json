@@ -1,0 +1,42 @@
+{
+ "children": {
+  "n": 806,
+  "rate": 0.6998
+ },
+ "mars_children_le12": {
+  "n": 174,
+  "rate": 1.0
+ },
+ "europa_cryo": {
+  "n": 911,
+  "rate": 0.989
+ },
+ "mars_cryo": {
+  "n": 669,
+  "rate": 0.9118
+ },
+ "earth_cryo": {
+  "n": 1382,
+  "rate": 0.6563
+ },
+ "no_spend": {
+  "n": 3653,
+  "rate": 0.7865
+ },
+ "spend_pos": {
+  "n": 5040,
+  "rate": 0.2986
+ },
+ "hard_rules_train": {
+  "mars_child": 174,
+  "europa_cryo": 911,
+  "pct": 12.48
+ },
+ "hard_rules_test": {
+  "mars_child": 59,
+  "europa_cryo": 463,
+  "pct": 12.2
+ },
+ "rows_with_any_nan_train": 2087,
+ "rows_with_any_nan_test": 996
+}
