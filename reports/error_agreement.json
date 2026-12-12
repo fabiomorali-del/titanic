@@ -1,0 +1,160 @@
+{
+ "seeds": [
+  42,
+  7,
+  2024
+ ],
+ "n_folds": 5,
+ "tau": 0.5,
+ "features": [
+  "BASE",
+  "SPEND_LOG",
+  "TOTAL",
+  "CABIN_NUM",
+  "CABIN_COUNT",
+  "POS"
+ ],
+ "smoke": false,
+ "per_seed": [
+  {
+   "seed": 42,
+   "accs": {
+    "catboost": 0.81433,
+    "lightgbm": 0.81008,
+    "logit": 0.79558,
+    "blend3": 0.81433,
+    "blend_cat_lgb": 0.81422
+   },
+   "n_errors": {
+    "catboost": 1614,
+    "lightgbm": 1651,
+    "logit": 1777
+   },
+   "jaccard": {
+    "catboost|lightgbm": 0.6432,
+    "catboost|logit": 0.6186,
+    "lightgbm|logit": 0.5121
+   },
+   "cond_error": {
+    "lightgbm_dado_catboost": 0.7918,
+    "logit_dado_catboost": 0.803,
+    "logit_dado_lightgbm": 0.7032
+   },
+   "oracle_acc": 0.87841,
+   "blend3_vs_catboost": {
+    "delta": -0.0,
+    "ci95": [
+     -0.00587,
+     0.00587
+    ],
+    "p_value": 0.9996
+   },
+   "blend2_vs_catboost": {
+    "delta": -0.00012,
+    "ci95": [
+     -0.00459,
+     0.00436
+    ],
+    "p_value": 0.9462
+   }
+  },
+  {
+   "seed": 7,
+   "accs": {
+    "catboost": 0.81732,
+    "lightgbm": 0.80939,
+    "logit": 0.7965,
+    "blend3": 0.81422,
+    "blend_cat_lgb": 0.81537
+   },
+   "n_errors": {
+    "catboost": 1588,
+    "lightgbm": 1657,
+    "logit": 1769
+   },
+   "jaccard": {
+    "catboost|lightgbm": 0.6556,
+    "catboost|logit": 0.5978,
+    "lightgbm|logit": 0.5233
+   },
+   "cond_error": {
+    "lightgbm_dado_catboost": 0.8092,
+    "logit_dado_catboost": 0.7909,
+    "logit_dado_lightgbm": 0.7103
+   },
+   "oracle_acc": 0.87818,
+   "blend3_vs_catboost": {
+    "delta": -0.00311,
+    "ci95": [
+     -0.00716,
+     0.00095
+    ],
+    "p_value": 0.1008
+   },
+   "blend2_vs_catboost": {
+    "delta": -0.00196,
+    "ci95": [
+     -0.00946,
+     0.00554
+    ],
+    "p_value": 0.509
+   }
+  },
+  {
+   "seed": 2024,
+   "accs": {
+    "catboost": 0.81456,
+    "lightgbm": 0.80858,
+    "logit": 0.79627,
+    "blend3": 0.8087,
+    "blend_cat_lgb": 0.81238
+   },
+   "n_errors": {
+    "catboost": 1612,
+    "lightgbm": 1664,
+    "logit": 1771
+   },
+   "jaccard": {
+    "catboost|lightgbm": 0.6774,
+    "catboost|logit": 0.5868,
+    "lightgbm|logit": 0.5172
+   },
+   "cond_error": {
+    "lightgbm_dado_catboost": 0.8207,
+    "logit_dado_catboost": 0.7761,
+    "logit_dado_lightgbm": 0.7037
+   },
+   "oracle_acc": 0.87772,
+   "blend3_vs_catboost": {
+    "delta": -0.00587,
+    "ci95": [
+     -0.01174,
+     1e-05
+    ],
+    "p_value": 0.0502
+   },
+   "blend2_vs_catboost": {
+    "delta": -0.00218,
+    "ci95": [
+     -0.0077,
+     0.00333
+    ],
+    "p_value": 0.3333
+   }
+  }
+ ],
+ "summary": {
+  "mean_delta_blend3": -0.00299,
+  "deltas_blend3": [
+   -0.0,
+   -0.00311,
+   -0.00587
+  ],
+  "jaccard_min": 0.5121,
+  "jaccard_max": 0.6774,
+  "oracle_acc_mean": 0.8781,
+  "verdict": "sai",
+  "rule": "entra se delta>=+0.002 nas 3 seeds; sai se <=0 nas 3; para se jaccard>0.85 em todas (erro identico); resto = inconclusivo",
+  "reading": "jaccard baixo com delta negativo significa: os erros sao diferentes, mas o modelo fraco nao acerta os erros do forte o bastante para pagar o que ele estraga. Media crua de probabilidade e o combinador mais burro; calibracao/stack e um teste separado (src/stack_probe.py)."
+ }
+}

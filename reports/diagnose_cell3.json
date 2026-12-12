@@ -1,0 +1,194 @@
+{
+ "seeds": [
+  42,
+  7,
+  2024
+ ],
+ "n_train": 8693,
+ "cell_definition": "Deck==G & 800<=CNum<=1200 & Side==S",
+ "cell_n_train": 342,
+ "opposite_side_n_train": 347,
+ "per_seed": [
+  {
+   "seed": 42,
+   "base": {
+    "n": 342,
+    "tp": 288,
+    "fn": 11,
+    "fp": 11,
+    "tn": 32,
+    "accuracy": 0.93567,
+    "prob_mean": 0.81045,
+    "true_rate": 0.87427
+   },
+   "with_cell3": {
+    "n": 342,
+    "tp": 296,
+    "fn": 3,
+    "fp": 19,
+    "tn": 24,
+    "accuracy": 0.93567,
+    "prob_mean": 0.87396,
+    "true_rate": 0.87427
+   },
+   "opposite_base": {
+    "n": 347,
+    "tp": 143,
+    "fn": 29,
+    "fp": 86,
+    "tn": 89,
+    "accuracy": 0.66859,
+    "prob_mean": 0.50884,
+    "true_rate": 0.49568
+   },
+   "opposite_with_cell3": {
+    "n": 347,
+    "tp": 142,
+    "fn": 30,
+    "fp": 80,
+    "tn": 95,
+    "accuracy": 0.683,
+    "prob_mean": 0.49569,
+    "true_rate": 0.49568
+   },
+   "global_acc_base": 0.81433,
+   "global_acc_with": 0.81479,
+   "transitions": {
+    "fn_to_tp": 8,
+    "fp_to_tn": 0,
+    "tn_to_fp": 8,
+    "tp_to_fn": 0
+   },
+   "G_plus": 8,
+   "G_minus": 8,
+   "G_net": 0,
+   "n_class_changed_in_cell": 16,
+   "n_class_changed_total": 320
+  },
+  {
+   "seed": 7,
+   "base": {
+    "n": 342,
+    "tp": 283,
+    "fn": 16,
+    "fp": 11,
+    "tn": 32,
+    "accuracy": 0.92105,
+    "prob_mean": 0.80607,
+    "true_rate": 0.87427
+   },
+   "with_cell3": {
+    "n": 342,
+    "tp": 287,
+    "fn": 12,
+    "fp": 20,
+    "tn": 23,
+    "accuracy": 0.90643,
+    "prob_mean": 0.8645,
+    "true_rate": 0.87427
+   },
+   "opposite_base": {
+    "n": 347,
+    "tp": 139,
+    "fn": 33,
+    "fp": 79,
+    "tn": 96,
+    "accuracy": 0.67723,
+    "prob_mean": 0.50558,
+    "true_rate": 0.49568
+   },
+   "opposite_with_cell3": {
+    "n": 347,
+    "tp": 136,
+    "fn": 36,
+    "fp": 74,
+    "tn": 101,
+    "accuracy": 0.683,
+    "prob_mean": 0.48699,
+    "true_rate": 0.49568
+   },
+   "global_acc_base": 0.81732,
+   "global_acc_with": 0.81479,
+   "transitions": {
+    "fn_to_tp": 4,
+    "fp_to_tn": 0,
+    "tn_to_fp": 9,
+    "tp_to_fn": 0
+   },
+   "G_plus": 4,
+   "G_minus": 9,
+   "G_net": -5,
+   "n_class_changed_in_cell": 13,
+   "n_class_changed_total": 304
+  },
+  {
+   "seed": 2024,
+   "base": {
+    "n": 342,
+    "tp": 283,
+    "fn": 16,
+    "fp": 15,
+    "tn": 28,
+    "accuracy": 0.90936,
+    "prob_mean": 0.79961,
+    "true_rate": 0.87427
+   },
+   "with_cell3": {
+    "n": 342,
+    "tp": 286,
+    "fn": 13,
+    "fp": 21,
+    "tn": 22,
+    "accuracy": 0.90058,
+    "prob_mean": 0.86367,
+    "true_rate": 0.87427
+   },
+   "opposite_base": {
+    "n": 347,
+    "tp": 140,
+    "fn": 32,
+    "fp": 76,
+    "tn": 99,
+    "accuracy": 0.68876,
+    "prob_mean": 0.49954,
+    "true_rate": 0.49568
+   },
+   "opposite_with_cell3": {
+    "n": 347,
+    "tp": 131,
+    "fn": 41,
+    "fp": 69,
+    "tn": 106,
+    "accuracy": 0.683,
+    "prob_mean": 0.4772,
+    "true_rate": 0.49568
+   },
+   "global_acc_base": 0.81456,
+   "global_acc_with": 0.81226,
+   "transitions": {
+    "fn_to_tp": 3,
+    "fp_to_tn": 0,
+    "tn_to_fp": 6,
+    "tp_to_fn": 0
+   },
+   "G_plus": 3,
+   "G_minus": 6,
+   "G_net": -3,
+   "n_class_changed_in_cell": 9,
+   "n_class_changed_total": 332
+  }
+ ],
+ "summary": {
+  "cell_accuracy_base": 0.92203,
+  "cell_accuracy_with_cell3": 0.91423,
+  "G_plus": 15,
+  "G_minus": 23,
+  "G_net": -8,
+  "class_changes_in_cell_per_seed": [
+   16,
+   13,
+   9
+  ],
+  "reading": "se G_net~0 e as mudancas de classe sao poucas, o GBDT ja representava a celula e a binaria e redundante"
+ }
+}

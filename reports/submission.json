@@ -1,0 +1,27 @@
+{
+ "model": "catboost_seedavg",
+ "seeds": [
+  42,
+  7,
+  2024,
+  1,
+  2
+ ],
+ "features": [
+  "BASE",
+  "SPEND_LOG",
+  "TOTAL",
+  "CABIN_NUM",
+  "CABIN_COUNT",
+  "POS"
+ ],
+ "n_categorical_features": 4,
+ "tau": 0.5,
+ "cv_expected": 0.81541,
+ "cv_seed_avg_gain": 0.00353,
+ "n_true": 2155,
+ "n_false": 2122,
+ "n_seeds": 5,
+ "flip_rate_test": 0.0804,
+ "unanimity_test": 0.9196
+}

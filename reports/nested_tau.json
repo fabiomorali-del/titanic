@@ -1,0 +1,244 @@
+{
+ "seeds": [
+  42,
+  7,
+  2024
+ ],
+ "outer": 5,
+ "inner": 5,
+ "tau_grid": [
+  0.4,
+  0.405,
+  0.41,
+  0.415,
+  0.42,
+  0.425,
+  0.43,
+  0.435,
+  0.44,
+  0.445,
+  0.45,
+  0.455,
+  0.46,
+  0.465,
+  0.47,
+  0.475,
+  0.48,
+  0.485,
+  0.49,
+  0.495,
+  0.5,
+  0.505,
+  0.51,
+  0.515,
+  0.52,
+  0.525,
+  0.53,
+  0.535,
+  0.54,
+  0.545,
+  0.55,
+  0.555,
+  0.56,
+  0.565,
+  0.57,
+  0.575,
+  0.58,
+  0.585,
+  0.59,
+  0.595,
+  0.6
+ ],
+ "per_seed": [
+  {
+   "seed": 42,
+   "folds": [
+    {
+     "fold": 0,
+     "tau": 0.51,
+     "inner_acc": 0.81191,
+     "outer_tuned": 0.82116,
+     "outer_fixed": 0.82116,
+     "delta": 0.0
+    },
+    {
+     "fold": 1,
+     "tau": 0.445,
+     "inner_acc": 0.81306,
+     "outer_tuned": 0.80276,
+     "outer_fixed": 0.80506,
+     "delta": -0.0023
+    },
+    {
+     "fold": 2,
+     "tau": 0.46,
+     "inner_acc": 0.81248,
+     "outer_tuned": 0.81944,
+     "outer_fixed": 0.81484,
+     "delta": 0.0046
+    },
+    {
+     "fold": 3,
+     "tau": 0.5,
+     "inner_acc": 0.81567,
+     "outer_tuned": 0.82221,
+     "outer_fixed": 0.82221,
+     "delta": 0.0
+    },
+    {
+     "fold": 4,
+     "tau": 0.575,
+     "inner_acc": 0.81237,
+     "outer_tuned": 0.79632,
+     "outer_fixed": 0.8084,
+     "delta": -0.01208
+    }
+   ],
+   "mean_tuned": 0.81238,
+   "mean_fixed": 0.81433,
+   "delta": -0.00196,
+   "ci95": [
+    -0.00964,
+    0.00573
+   ],
+   "p_value": 0.5188,
+   "taus_chosen": [
+    0.51,
+    0.445,
+    0.46,
+    0.5,
+    0.575
+   ]
+  },
+  {
+   "seed": 7,
+   "folds": [
+    {
+     "fold": 0,
+     "tau": 0.505,
+     "inner_acc": 0.81493,
+     "outer_tuned": 0.81254,
+     "outer_fixed": 0.81254,
+     "delta": 0.0
+    },
+    {
+     "fold": 1,
+     "tau": 0.46,
+     "inner_acc": 0.81306,
+     "outer_tuned": 0.81771,
+     "outer_fixed": 0.82174,
+     "delta": -0.00403
+    },
+    {
+     "fold": 2,
+     "tau": 0.53,
+     "inner_acc": 0.81521,
+     "outer_tuned": 0.81196,
+     "outer_fixed": 0.80966,
+     "delta": 0.0023
+    },
+    {
+     "fold": 3,
+     "tau": 0.52,
+     "inner_acc": 0.81452,
+     "outer_tuned": 0.80955,
+     "outer_fixed": 0.81473,
+     "delta": -0.00518
+    },
+    {
+     "fold": 4,
+     "tau": 0.5,
+     "inner_acc": 0.80992,
+     "outer_tuned": 0.82796,
+     "outer_fixed": 0.82796,
+     "delta": 0.0
+    }
+   ],
+   "mean_tuned": 0.81594,
+   "mean_fixed": 0.81733,
+   "delta": -0.00138,
+   "ci95": [
+    -0.00525,
+    0.00249
+   ],
+   "p_value": 0.3775,
+   "taus_chosen": [
+    0.505,
+    0.46,
+    0.53,
+    0.52,
+    0.5
+   ]
+  },
+  {
+   "seed": 2024,
+   "folds": [
+    {
+     "fold": 0,
+     "tau": 0.505,
+     "inner_acc": 0.8132,
+     "outer_tuned": 0.81829,
+     "outer_fixed": 0.81829,
+     "delta": 0.0
+    },
+    {
+     "fold": 1,
+     "tau": 0.52,
+     "inner_acc": 0.81363,
+     "outer_tuned": 0.80104,
+     "outer_fixed": 0.80679,
+     "delta": -0.00575
+    },
+    {
+     "fold": 2,
+     "tau": 0.535,
+     "inner_acc": 0.81291,
+     "outer_tuned": 0.81541,
+     "outer_fixed": 0.81944,
+     "delta": -0.00403
+    },
+    {
+     "fold": 3,
+     "tau": 0.475,
+     "inner_acc": 0.81553,
+     "outer_tuned": 0.80437,
+     "outer_fixed": 0.80898,
+     "delta": -0.0046
+    },
+    {
+     "fold": 4,
+     "tau": 0.49,
+     "inner_acc": 0.81423,
+     "outer_tuned": 0.81646,
+     "outer_fixed": 0.81933,
+     "delta": -0.00288
+    }
+   ],
+   "mean_tuned": 0.81111,
+   "mean_fixed": 0.81456,
+   "delta": -0.00345,
+   "ci95": [
+    -0.00617,
+    -0.00073
+   ],
+   "p_value": 0.0244,
+   "taus_chosen": [
+    0.505,
+    0.52,
+    0.535,
+    0.475,
+    0.49
+   ]
+  }
+ ],
+ "summary": {
+  "mean_delta": -0.00226,
+  "deltas_per_seed": [
+   -0.00196,
+   -0.00138,
+   -0.00345
+  ],
+  "verdict": "sai",
+  "reading": "ganho de tau escolhido fora da amostra; se positivo nas 3 seeds e maior que o ruido, vale usar"
+ }
+}

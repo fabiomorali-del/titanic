@@ -1,0 +1,90 @@
+{
+ "seeds": [
+  42,
+  7,
+  2024
+ ],
+ "tau": 0.5,
+ "n_groups_train": 6217,
+ "n_groups_test": 3063,
+ "per_seed": [
+  {
+   "seed": 42,
+   "acc_stratified": 0.81433,
+   "acc_group": 0.81077,
+   "delta": -0.00357,
+   "ci95": [
+    -0.00874,
+    0.00161
+   ],
+   "discordantes": {
+    "strat_certo_group_errado": 280,
+    "strat_errado_group_certo": 249
+   },
+   "mcnemar_p": 0.1921,
+   "fold_sizes_group": [
+    1763,
+    1755,
+    1718,
+    1716,
+    1741
+   ]
+  },
+  {
+   "seed": 7,
+   "acc_stratified": 0.81732,
+   "acc_group": 0.8179,
+   "delta": 0.00058,
+   "ci95": [
+    -0.00449,
+    0.00564
+   ],
+   "discordantes": {
+    "strat_certo_group_errado": 247,
+    "strat_errado_group_certo": 252
+   },
+   "mcnemar_p": 0.8579,
+   "fold_sizes_group": [
+    1715,
+    1751,
+    1721,
+    1800,
+    1706
+   ]
+  },
+  {
+   "seed": 2024,
+   "acc_stratified": 0.81456,
+   "acc_group": 0.81617,
+   "delta": 0.00161,
+   "ci95": [
+    -0.00345,
+    0.00656
+   ],
+   "discordantes": {
+    "strat_certo_group_errado": 248,
+    "strat_errado_group_certo": 262
+   },
+   "mcnemar_p": 0.5649,
+   "fold_sizes_group": [
+    1713,
+    1779,
+    1729,
+    1721,
+    1751
+   ]
+  }
+ ],
+ "summary": {
+  "mean_delta": -0.00046,
+  "deltas_per_seed": [
+   -0.00357,
+   0.00058,
+   0.00161
+  ],
+  "acc_group_mean": 0.81495,
+  "acc_strat_mean": 0.8154,
+  "verdict": "sem_vazamento",
+  "reading": "delta negativo nas 3 seeds = StratifiedKFold inflava a CV; o baseline honesto e o de GroupKFold e o modelo deve ser selecionado nele. delta ~0 = o gap CV-LB e ruido, nao vazamento."
+ }
+}

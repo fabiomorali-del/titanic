@@ -1,0 +1,59 @@
+{
+ "freeze_date": "2026-12-12T00:07:56-03:00",
+ "why": "STOP-2 do parecer cumprido: rodada 1 (regras, diversidade, blend, adversarial, GroupKFold) toda nula; rodada 2 (bagging de seeds, decodificacao por grupo) deixou um unico ganho, bagging. Nenhum caminho aberto tem superficie medida. Congelado.",
+ "features": {
+  "groups": ["BASE", "SPEND_LOG", "TOTAL", "CABIN_NUM", "CABIN_COUNT", "POS"],
+  "source": "src/features.py BASELINE_GROUPS",
+  "n_columns": 16
+ },
+ "model": {
+  "family": "catboost",
+  "params": {"iterations": 600, "learning_rate": 0.05, "depth": 6, "l2_leaf_reg": 3.0, "verbose": 0, "allow_writing_files": false},
+  "seeds": [42, 7, 2024, 1, 2],
+  "combiner": "media de probabilidades",
+  "tau": 0.5,
+  "post_processing": "nenhum"
+ },
+ "measured": {
+  "cv_single_seed": 0.81541,
+  "cv_seed_avg_gain": 0.00353,
+  "cv_seed_avg_expected": 0.81894,
+  "cv_gain_positive_seeds": "3/3",
+  "cv_gain_positive_folds": "11/15",
+  "oof_flip_rate_3_seeds": 0.0878,
+  "test_flip_rate_5_seeds": 0.0804,
+  "test_unanimity": 0.9196,
+  "lb_previous_ref": "59728767",
+  "lb_previous": 0.80360,
+  "lb_current_ref": "59729746",
+  "lb_current": 0.80617,
+  "gap_cv_lb": -0.01277,
+  "lb_sampling_se": 0.00605
+ },
+ "submission": {
+  "path": "submission.csv",
+  "sha256": "13c1698d4c0cbf63b93a716b3902f3ce7958724ac9abb89d4fe4e10a7e8d2e0e",
+  "rows": 4277,
+  "true_rate": 0.5039,
+  "validation": "8/8 ok (src/predict.py)"
+ },
+ "design_resolution": {
+  "paired_se_median": 0.00122,
+  "mde80_3seeds_5folds": 0.00341,
+  "paired_units_for_mde_0.002": 44,
+  "note": "qualquer hipotese nova exige ~9 seeds x 5 folds; 3 seeds nao distingue +0.002"
+ },
+ "closed_paths": {
+  "cell_G_800_1200_S_as_feature": "-0.00146 global, absorcao; reports/diagnose_cell3.json",
+  "nested_tau": "-0.00226, negativo 3/3; reports/nested_tau.json",
+  "feature_groups_24": "nenhum acima do maximo esperado de 14/24 nulos (+0.00213); reports/ablation.csv",
+  "blend_across_families": "median -0.00100, weighted +0.00038, stack +0.00038, calib -0.00265; reports/stack_probe.json",
+  "groupkfold_leakage": "-0.00046, McNemar p 0.19-0.86; reports/groupkfold_probe.json",
+  "rules_override": "+0.00019 (1-2 casos); reports/rules_audit.json",
+  "group_consistent_decoding": "90 casos, maioria acerta 44%; reports/noise_probe.json",
+  "shift_interpretations": "adversarial AUC 0.5428 [0.5325,0.5536], nenhuma marginal passa Holm, celula G chi2 p=0.749; reports/shift_check.json",
+  "label_noise_quantification": "17/79 pares conflitantes, CP95 [0.1306,0.3220], n<200 -> inconclusivo"
+ },
+ "reopen_condition": "hipotese com mecanismo novo E desenho de >=9 seeds x 5 folds com MDE declarado antes; nenhum ajuste por LB",
+ "git_head_at_freeze": "c48c24c"
+}

@@ -1,0 +1,70 @@
+{
+ "seeds": [
+  42
+ ],
+ "n_folds": 2,
+ "tau": 0.5,
+ "features": [
+  "BASE",
+  "SPEND_LOG",
+  "TOTAL",
+  "CABIN_NUM",
+  "CABIN_COUNT",
+  "POS"
+ ],
+ "smoke": true,
+ "per_seed": [
+  {
+   "seed": 42,
+   "accs": {
+    "catboost": 0.79811,
+    "lightgbm": 0.80858,
+    "logit": 0.79397,
+    "blend3": 0.8041,
+    "blend_cat_lgb": 0.80628
+   },
+   "n_errors": {
+    "catboost": 1755,
+    "lightgbm": 1664,
+    "logit": 1791
+   },
+   "jaccard": {
+    "catboost|lightgbm": 0.6196,
+    "catboost|logit": 0.6918,
+    "lightgbm|logit": 0.6107
+   },
+   "cond_error": {
+    "lightgbm_dado_catboost": 0.7453,
+    "logit_dado_catboost": 0.8262,
+    "logit_dado_lightgbm": 0.7873
+   },
+   "oracle_acc": 0.86426,
+   "blend3_vs_catboost": {
+    "delta": 0.00598,
+    "ci95": [
+     -0.0174,
+     0.02936
+    ],
+    "p_value": 0.19
+   },
+   "blend2_vs_catboost": {
+    "delta": 0.00817,
+    "ci95": [
+     -0.03713,
+     0.05347
+    ],
+    "p_value": 0.262
+   }
+  }
+ ],
+ "summary": {
+  "mean_delta_blend3": 0.00598,
+  "deltas_blend3": [
+   0.00598
+  ],
+  "jaccard_min": 0.6107,
+  "jaccard_max": 0.6918,
+  "verdict": "entra",
+  "rule": "entra se delta>=+0.002 nas 3 seeds; para se jaccard>0.85 em todas; entre os dois = inconclusivo"
+ }
+}

@@ -1,0 +1,92 @@
+{
+ "intra_group_agreement": {
+  "observed": 0.5545,
+  "pairs": 4501,
+  "perm_mean": 0.5005,
+  "perm_ci95": [
+   0.4861,
+   0.5173
+  ],
+  "excess": 0.0541,
+  "p_one_sided": 0.0
+ },
+ "near_duplicates": {
+  "pairs": 79,
+  "conflicts": 17,
+  "rate": 0.2152,
+  "ci95": [
+   0.1389,
+   0.3179
+  ],
+  "ci95_cp": [
+   0.1306,
+   0.322
+  ]
+ },
+ "halves_stability": {
+  "per_seed": [
+   {
+    "seed": 42,
+    "acc": 0.80939,
+    "n_confident": 3800,
+    "n_conf_wrong": 155,
+    "rate_conf_wrong": 0.0408,
+    "ci95": [
+     0.035,
+     0.0476
+    ],
+    "ci95_cp": [
+     0.0347,
+     0.0476
+    ]
+   },
+   {
+    "seed": 7,
+    "acc": 0.80571,
+    "n_confident": 3914,
+    "n_conf_wrong": 156,
+    "rate_conf_wrong": 0.0399,
+    "ci95": [
+     0.0342,
+     0.0465
+    ],
+    "ci95_cp": [
+     0.0339,
+     0.0465
+    ]
+   },
+   {
+    "seed": 2024,
+    "acc": 0.80651,
+    "n_confident": 3862,
+    "n_conf_wrong": 151,
+    "rate_conf_wrong": 0.0391,
+    "ci95": [
+     0.0334,
+     0.0457
+    ],
+    "ci95_cp": [
+     0.0332,
+     0.0457
+    ]
+   }
+  ]
+ },
+ "group_decoder": {
+  "n_ambiguous": 1327,
+  "n_ambiguous_in_confident_group": 90,
+  "majority_would_be_right": 40,
+  "n_hits": 90
+ },
+ "verdicts": {
+  "intra_group": "dependencia real e nao explicada",
+  "near_duplicates": "inconclusivo (n<200)",
+  "group_decoder": "regra da maioria erra mais do que acerta (refutada)"
+ },
+ "reading": {
+  "intra_group": "excesso sobre a permutacao mede dependencia de rotulo intra-grupo. Excesso grande NAO implica vazamento do Stratified: se as features ja carregam o que o grupo compartilha (cabine, deck, CryoSleep, gasto), o GroupKFold nao muda nada — foi o medido (-0.00046). As duas medidas so fazem sentido lidas juntas.",
+  "near_dup": "conflito entre quase-duplicados e inconsistencia local rotulo-vs-x, nao erro de Bayes; com n<200 o IC de Clopper-Pearson manda e o ponto nao vale",
+  "halves": "confiante-e-errado nos DOIS sentidos = piso de inconsistencia rotulo-vs-modelo; nao e teto, e lower bound do que nenhum modelo fixa",
+  "group_decoder": "mede a superficie do caminho 'decodificacao grupo-consistente'. Se a maioria do grupo erra na maioria dos casos ambiguos, a regra nao tem como pagar o proprio custo; nao precisa de teste nested para ser refutada"
+ }
+}

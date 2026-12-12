@@ -1,0 +1,150 @@
+{
+ "seeds": [
+  42,
+  7,
+  2024
+ ],
+ "tau": 0.5,
+ "n_r1": 174,
+ "n_r2": 911,
+ "n_union": 1085,
+ "overlap": 0,
+ "per_seed": [
+  {
+   "seed": 42,
+   "r1": {
+    "n": 174,
+    "tp": 173,
+    "fn": 1,
+    "fp": 0,
+    "tn": 0,
+    "acc": 0.99425,
+    "true_rate": 1.0,
+    "prob_mean": 0.95771
+   },
+   "r2": {
+    "n": 911,
+    "tp": 901,
+    "fn": 0,
+    "fp": 10,
+    "tn": 0,
+    "acc": 0.98902,
+    "true_rate": 0.98902,
+    "prob_mean": 0.98148
+   },
+   "union": {
+    "n": 1085,
+    "tp": 1074,
+    "fn": 1,
+    "fp": 10,
+    "tn": 0,
+    "acc": 0.98986,
+    "true_rate": 0.99078,
+    "prob_mean": 0.97767
+   },
+   "acc_global_base": 0.81433,
+   "acc_global_forced": 0.81445,
+   "transitions": {
+    "fn_to_tp": 1,
+    "fp_to_tn": 0,
+    "tn_to_fp": 0,
+    "tp_to_fn": 0
+   },
+   "G_net": 1
+  },
+  {
+   "seed": 7,
+   "r1": {
+    "n": 174,
+    "tp": 172,
+    "fn": 2,
+    "fp": 0,
+    "tn": 0,
+    "acc": 0.98851,
+    "true_rate": 1.0,
+    "prob_mean": 0.95551
+   },
+   "r2": {
+    "n": 911,
+    "tp": 901,
+    "fn": 0,
+    "fp": 10,
+    "tn": 0,
+    "acc": 0.98902,
+    "true_rate": 0.98902,
+    "prob_mean": 0.98035
+   },
+   "union": {
+    "n": 1085,
+    "tp": 1073,
+    "fn": 2,
+    "fp": 10,
+    "tn": 0,
+    "acc": 0.98894,
+    "true_rate": 0.99078,
+    "prob_mean": 0.97637
+   },
+   "acc_global_base": 0.81732,
+   "acc_global_forced": 0.81755,
+   "transitions": {
+    "fn_to_tp": 2,
+    "fp_to_tn": 0,
+    "tn_to_fp": 0,
+    "tp_to_fn": 0
+   },
+   "G_net": 2
+  },
+  {
+   "seed": 2024,
+   "r1": {
+    "n": 174,
+    "tp": 172,
+    "fn": 2,
+    "fp": 0,
+    "tn": 0,
+    "acc": 0.98851,
+    "true_rate": 1.0,
+    "prob_mean": 0.95133
+   },
+   "r2": {
+    "n": 911,
+    "tp": 901,
+    "fn": 0,
+    "fp": 10,
+    "tn": 0,
+    "acc": 0.98902,
+    "true_rate": 0.98902,
+    "prob_mean": 0.97814
+   },
+   "union": {
+    "n": 1085,
+    "tp": 1073,
+    "fn": 2,
+    "fp": 10,
+    "tn": 0,
+    "acc": 0.98894,
+    "true_rate": 0.99078,
+    "prob_mean": 0.97384
+   },
+   "acc_global_base": 0.81456,
+   "acc_global_forced": 0.81479,
+   "transitions": {
+    "fn_to_tp": 2,
+    "fp_to_tn": 0,
+    "tn_to_fp": 0,
+    "tp_to_fn": 0
+   },
+   "G_net": 2
+  }
+ ],
+ "summary": {
+  "G_net_per_seed": [
+   1,
+   2,
+   2
+  ],
+  "mean_global_delta": 0.00019,
+  "verdict": "entra",
+  "rule": "entra se G_net > 0 nas 3 seeds (regra nao pode custar acerto em nenhuma)"
+ }
+}

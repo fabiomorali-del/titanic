@@ -1,0 +1,113 @@
+{
+ "seed": 42,
+ "n_train": 8693,
+ "n_test": 4277,
+ "adversarial": {
+  "auc": 0.5428,
+  "ci95": [
+   0.5325,
+   0.5536
+  ],
+  "n_features": 16
+ },
+ "adversarial_blocks": {
+  "cabin": {
+   "auc": 0.6231,
+   "ci95": [
+    0.6127,
+    0.6324
+   ],
+   "n_features": 4
+  },
+  "planet_dest": {
+   "auc": 0.5076,
+   "ci95": [
+    0.4967,
+    0.518
+   ],
+   "n_features": 2
+  },
+  "cryo_vip": {
+   "auc": 0.5043,
+   "ci95": [
+    0.494,
+    0.5148
+   ],
+   "n_features": 2
+  },
+  "age": {
+   "auc": 0.4997,
+   "ci95": [
+    0.4889,
+    0.5098
+   ],
+   "n_features": 1
+  },
+  "spend": {
+   "auc": 0.5043,
+   "ci95": [
+    0.4941,
+    0.5149
+   ],
+   "n_features": 6
+  },
+  "pos": {
+   "auc": 0.4956,
+   "ci95": [
+    0.4855,
+    0.5061
+   ],
+   "n_features": 1
+  }
+ },
+ "marginals_raw": {
+  "chi2_HomePlanet": 0.131275,
+  "chi2_Destination": 0.361677,
+  "chi2_Deck": 0.116996,
+  "chi2_Side": 0.705478,
+  "ks_Age": 0.256359,
+  "ks_CabNum": 0.184977,
+  "ks_TotalSpend": 0.61093,
+  "ks_CabinCount": 0.509522,
+  "ks_Pos": 0.99593,
+  "ks_group_size": 0.695265,
+  "chi2_cryosleep": 0.245663
+ },
+ "marginals_holm": {
+  "chi2_Deck": 1.0,
+  "chi2_HomePlanet": 1.0,
+  "ks_CabNum": 1.0,
+  "chi2_cryosleep": 1.0,
+  "ks_Age": 1.0,
+  "chi2_Destination": 1.0,
+  "ks_CabinCount": 1.0,
+  "ks_TotalSpend": 1.0,
+  "ks_group_size": 1.0,
+  "chi2_Side": 1.0,
+  "ks_Pos": 1.0
+ },
+ "cell_G_800_1200_S": {
+  "train": {
+   "n": 342,
+   "p": 0.0393,
+   "wilson": [
+    0.0355,
+    0.0436
+   ]
+  },
+  "test": {
+   "n": 174,
+   "p": 0.0407,
+   "wilson": [
+    0.0352,
+    0.047
+   ]
+  },
+  "chi2_p": 0.749356
+ },
+ "summary": {
+  "adversarial_auc": 0.5428,
+  "verdict": "diferenca_detectavel_porem_pequena",
+  "reading": "AUC ~0.50 = indistinguiveis. Com n=12970 o teste tem poder para detectar diferenca de <1pp, entao AUC 0.54 com IC excluindo 0.50 significa 'detectavel, nao material' \u2014 confirme olhando as marginais (Holm) e a proporcao da celula, nao o AUC sozinho."
+ }
+}
