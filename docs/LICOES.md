@@ -333,3 +333,19 @@ marque como OBSOLETA e diga por que.
     [-0.00371, +0.00417], p 0.910 -> nao distingue de zero. O CatBoost ja
     trata NaN nativamente; a imputacao troca um NaN informativo por um numero
     incerto. Teto teorico (1.45% das linhas) nao se converteu em sinal.
+43. **Mitra refutado: o eixo de TFM esta inteiramente fechado.** Mitra
+    (Amazon/AutoGluon, Apache-2.0) zero-shot por dobra, 3 seeds x 5 folds
+    (`src/mitra_probe.py`): **-0.02052**, IC95corr [-0.02240, -0.01863],
+    p 0.0022 -> sai. Blend: -0.00548, IC [-0.00739, -0.00358], p 0.030 ->
+    tambem sai (IC inteiro negativo, nao e "inconclusivo"). Jaccard de erros
+    0.57-0.61 (erra diferente do CatBoost, mas erra mais). Com TabPFN (gated),
+    TabICL (-0.00698) e agora Mitra, as tres familias de TFM abertas foram
+    medidas e nenhuma paga. **Nao ha mais familia ortogonal aberta.**
+44. **A extra `[mitra]` do AutoGluon esta quebrada e o fine-tune nao cabe em
+    6 GB.** `autogluon.tabular[mitra]` em Python 3.14 puxa `scipy<1.5.0` (2020)
+    e falha; a extra do 1.6.3 exige `torch<2.14`. Receita que funciona: venv
+    Python 3.12 + `torch>=2.10,<2.14` + einx/omegaconf/loguru/transformers/
+    einops + `autogluon.tabular==1.6.3` (sem a extra). Sem `flash_attn` (nao ha
+    wheel para torch 2.13), o fine-tune do Mitra e O(n^2) em 6954x17 e reduz
+    `max_samples_support` 8192->2048 por OOM na RTX 3050, degradando o modelo
+    (smoke deu -0.02358, artefato do truncamento); zero-shot cabe (14 s/dobra).
