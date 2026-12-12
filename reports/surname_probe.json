@@ -1,0 +1,49 @@
+{
+  "probe": "surname_identity",
+  "design": {
+    "seeds": [
+      42,
+      7,
+      2024
+    ],
+    "folds": 5,
+    "n_surnames": 2218,
+    "model": "catboost 600/0.05/6/3.0",
+    "features": [
+      "BASE",
+      "SPEND_LOG",
+      "TOTAL",
+      "CABIN_NUM",
+      "CABIN_COUNT",
+      "POS"
+    ]
+  },
+  "per_seed": {
+    "42": {
+      "acc_base": 0.81433,
+      "acc_surname": 0.81479,
+      "delta": 0.00046
+    },
+    "7": {
+      "acc_base": 0.81732,
+      "acc_surname": 0.81824,
+      "delta": 0.00092
+    },
+    "2024": {
+      "acc_base": 0.81456,
+      "acc_surname": 0.81295,
+      "delta": -0.00161
+    }
+  },
+  "paired": {
+    "mean": -7.671653241273872e-05,
+    "se_corrected": 0.002656626902914101,
+    "p_value": 0.9773699720997052,
+    "ci95_corrected": [
+      -0.005283705262124377,
+      0.005130272197298899
+    ]
+  },
+  "mde_corrected_r1": 0.005119,
+  "verdict": "sai"
+}

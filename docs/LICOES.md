@@ -260,3 +260,16 @@ marque como OBSOLETA e diga por que.
     rodada. Regra: todo MDE publicado neste repo carrega a versao corrigida,
     e "sai" com |delta| < 0.005 se le "o desenho nao distingue", nunca "o
     efeito nao existe". Artefato: `src/power_check.py` -> `reports/power_check.json`.
+33. **Sobrenome como identidade familiar nao paga aqui.** Hipotese com mecanismo
+    forte (familia compartilha destino) e presente nos notebooks publicos de topo.
+    Medido em 3 seeds x 5 folds com CatBoost congelado: +0.00046, +0.00092,
+    -0.00161 por seed; pareado -0.00008, IC95 corrigido [-0.00528, +0.00513],
+    p=0.977 (`src/surname_probe.py`). Nulo. Causa provavel: cabine, grupo e
+    posicao ja codificam a unidade familiar, e o CatBoost ja aplica estatistica
+    de alvo ordenada nas categoricas que existem. Regra: feature "que os
+    vencedores usam" entra pela mesma porta que qualquer outra — teste pareado
+    contra o MDE — e nao por argumento de autoridade.
+    Erro de implementacao no caminho: a primeira versao calculava o delta por
+    dobra como `mean(pred>0.5)` em vez de acuracia contra `y`, e reportou
+    -0.00805 com +0.00046 por seed. Corrigido e travado por `assert` de
+    invariante (media das dobras == media dos deltas por seed).
