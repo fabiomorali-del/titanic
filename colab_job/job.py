@@ -284,29 +284,37 @@ def main() -> int:
         json.dumps(res, indent=2, ensure_ascii=False) + "\n")
 
     # ---- submission ----
+    # Alvo: media de probabilidades dos 3 seeds do FT full-train (OOF 0.82756,
+    # medido em reports/blend_formulas_probe.json; superior ao single-seed 0.8263
+    # e a qualquer formula de fusao FT x Cat medida no OOF).
     best = (max(SEEDS, key=lambda s: accuracy_score(y, oof_ft[s] > 0.5))
             if oof_ft else SEEDS[0])
     if oof_ft:
-        m = None
-        for ctx in (50_000, 16_384, 8_192, 4_096):
-            try:
-                m = FinetunedTabPFNClassifier(
-                    device="cuda", model_version=ModelVersion.V3_5,
-                    extra_classifier_kwargs={"categorical_features_indices": cat_idx},
-                    random_state=best, use_activation_checkpointing=True,
-                    n_finetune_ctx_plus_query_samples=ctx, **FT)
-                m.fit(Xtr, y)
-                break
-            except OOM as e:
-                log(f"OOM no fit final ctx={ctx} ({type(e).__name__}), reduzindo")
-                m = None
-                import gc
-                gc.collect()
-                torch.cuda.empty_cache()
-        if m is None:
+        probs, ok_seeds = [], []
+        for seed in SEEDS:
+            for ctx in (50_000, 16_384, 8_192, 4_096):
+                try:
+                    m = FinetunedTabPFNClassifier(
+                        device="cuda", model_version=ModelVersion.V3_5,
+                        extra_classifier_kwargs={"categorical_features_indices": cat_idx},
+                        random_state=seed, use_activation_checkpointing=True,
+                        n_finetune_ctx_plus_query_samples=ctx, **FT)
+                    m.fit(Xtr, y)
+                    probs.append(m.predict_proba(Xte)[:, 1])
+                    ok_seeds.append(seed)
+                    del m
+                    log(f"fit final s{seed} ctx={ctx} ok")
+                    break
+                except OOM:
+                    log(f"OOM no fit final s{seed} ctx={ctx}, reduzindo")
+                    import gc
+                    gc.collect()
+                    torch.cuda.empty_cache()
+        if not probs:
             raise RuntimeError("fit final nao coube em nenhum ctx")
-        pred = m.predict_proba(Xte)[:, 1] > 0.5
-        tag = f"tabpfn35-ft-s{best}"
+        pred = np.mean(probs, axis=0) > 0.5
+        tag = (f"tabpfn35-ft-avg-{'+'.join(map(str, ok_seeds))}"
+               if len(ok_seeds) > 1 else f"tabpfn35-ft-s{ok_seeds[0]}")
     else:
         m = CatBoostClassifier(random_seed=best, **CB)
         m.fit(Xtr, y)
@@ -316,6 +324,9 @@ def main() -> int:
     pd.DataFrame({"PassengerId": test.PassengerId, "Transported": pred}).to_csv(
         OUT / "submission.csv", index=False)
     log(f"submission.csv escrito ({tag})")
+    # O oof.npz ja foi gravado no MESMO OUT (linha anterior): o guard de
+    # submit_csv.py confere a submissao por provenance de diretorio, sem
+    # nenhum arquivo extra.
     progress(total, total, "concluido")
     return 0
 

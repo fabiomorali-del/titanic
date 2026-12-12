@@ -1,0 +1,71 @@
+{
+  "n": 8693,
+  "base_pos_rate": 0.5036,
+  "ft_s42": 0.8263,
+  "cat_s42": 0.811,
+  "ft_s7": 0.82469,
+  "cat_s7": 0.81594,
+  "ft_s2024": 0.82572,
+  "cat_s2024": 0.81318,
+  "ft_avg_3seed": 0.82756,
+  "cat_avg_3seed": 0.81433,
+  "comb": {
+    "margin_gate_hard": 0.82308,
+    "margin_gate_hard_per_seed": {
+      "42": 0.82158,
+      "7": 0.82549,
+      "2024": 0.82285
+    },
+    "logodds_avg": 0.82308,
+    "margin_soft_grid": {
+      "0.5": 0.82308,
+      "1.0": 0.82308,
+      "2.0": 0.82308,
+      "4.0": 0.82273
+    },
+    "ft_temp_grid": {
+      "0.5": 0.82756,
+      "0.75": 0.82756,
+      "1.0": 0.82756,
+      "1.5": 0.82756,
+      "2.0": 0.82756,
+      "3.0": 0.82756
+    },
+    "blend50": 0.82308,
+    "logit_stack_nested3fold": 0.82561,
+    "logit_stack_nested3fold_params_mean": [
+      0.7947,
+      0.2656,
+      0.0022
+    ]
+  },
+  "ft_best_oof": 0.82756,
+  "delta_vs_ft_best": {
+    "margin_gate_hard": -0.00448,
+    "margin_gate_hard_per_seed": {
+      "42": -0.00598,
+      "7": -0.00207,
+      "2024": -0.00471
+    },
+    "logodds_avg": -0.00448,
+    "margin_soft_grid": {
+      "0.5": -0.00448,
+      "1.0": -0.00448,
+      "2.0": -0.00448,
+      "4.0": -0.00483
+    },
+    "ft_temp_grid": {
+      "0.5": 0.0,
+      "0.75": 0.0,
+      "1.0": 0.0,
+      "1.5": 0.0,
+      "2.0": 0.0,
+      "3.0": 0.0
+    },
+    "blend50": -0.00448,
+    "logit_stack_nested3fold": -0.00195
+  },
+  "mcnemar_margin_gate_hard_vs_ft_avg": null,
+  "mcnemar_logodds_avg_vs_ft_avg": null,
+  "mcnemar_blend50_vs_ft_avg": null
+}

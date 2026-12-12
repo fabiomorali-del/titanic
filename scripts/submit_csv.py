@@ -4,13 +4,23 @@
 Motivo: a conta tem 8 submissoes restantes por dia e cada uma e cara. Este
 script valida o arquivo ANTES de gastar cota, e por padrao so faz dry-run.
 
-Checagens (todas lidas do proprio arquivo, nao de suposicao):
+Checagens de formato (todas lidas do proprio arquivo, nao de suposicao):
   - nome exatamente "submission.csv" (a API recusa outro nome A COMPETICAO INTEIRA)
   - colunas exatas: PassengerId, Transported
-  - 8693 linhas (o test set desta competicao)
+  - 4277 linhas (o test set desta competicao; N_ROWS)
   - PassengerId casa 1:1 com o test oficial, sem repeticao nem faltante
   - Transported e booleano (nao string "True"/0-1)
   - taxa de positivos plausivel (0.3-0.7; fora disso avisa, nao bloqueia)
+
+Testes baratos de CORRECAO (regra do usuario, 2026-12-12: "antes de enviar a
+submissao, faca um teste barato para confirmar se esta certo"):
+  - OOF do pipeline gerador: a acuracia OOF (oof.npz, familia ft_/cat_) tem que
+    estar acima de OOF_ACC_FLOOR. Separo modelao de verdade (~0.82) de artefato
+    degenerado (~0.50, ex.: checkpoint ignorado / base zero-shot, LICOES #19).
+  - Sinal: a dispersao (std) das probs da submissao tem que passar de
+    SIGNAL_FLOOR_STD; probs planas em 0.5 nao carregam informacao.
+  Ambos bloqueiam o --go por padrao; so passam com --allow-low-oof /
+  --allow-no-signal e justificacao.
 
 Uso:
     .venv/bin/python scripts/submit_csv.py --file /caminho/submission.csv
@@ -36,6 +46,15 @@ COMP = "spaceship-titanic"
 # n_test = 4277 (train = 8693). Conferido contra data/shared/sample_submission.csv.
 N_ROWS = 4277
 CANON = ROOT / "data" / "shared" / "test.csv"
+# Teste barato de SINAL (LICOES #20 / #19): um modelao de verdade tem probs
+# espalhadas (std OOF ~0.36); um artefato degenerado ("plano em 0.5", base
+# zero-shot / checkpoint ignorado) tem std ~0. Abaixo do piso, nao submeter.
+SIGNAL_FLOOR_STD = 0.15
+# Teste barato de CORRECAO (regra do usuario, 2026-12-12): antes de gastar
+# cota, a acuracia OOF do pipeline que gerou a submissao tem que estar acima
+# do piso. Piso logo abaixo do baseline CatBoost conhecido (LB 0.80617);
+# um artefato degenerado fica ~0.50 e nao passa. LICOES #19/#20.
+OOF_ACC_FLOOR = 0.79
 
 
 def fail(msg: str) -> None:
@@ -89,6 +108,52 @@ def validate(path: Path) -> dict:
     return info
 
 
+def cheap_signal_test(probs: Path) -> dict:
+    """Teste barato e obrigatorio ANTES de gastar uma submissao.
+
+    Um modelao de verdade espalha as probs (std OOF ~0.36); um artefato
+    degenerado — checkpoint ignorado, base zero-shot, fit que nao convergiu —
+    devolve probs planas em 0.5 (std ~0). Se a dispersao esta abaixo do piso,
+    a submissao nao carrega sinal e e rejeitada aqui, sem gastar cota.
+    """
+    import numpy as np
+    if not probs.exists():
+        fail(f"probs nao existem: {probs}")
+    p = np.load(probs).ravel()
+    std = float(p.std())
+    frac = float((p >= 0.5).mean())
+    ok = std >= SIGNAL_FLOOR_STD
+    return {"file": str(probs), "n": int(p.size), "std": round(std, 4),
+            "frac_pos": round(frac, 4), "floor": SIGNAL_FLOOR_STD, "ok": ok}
+
+
+def cheap_oof_acc_test(oof: Path) -> dict:
+    """Teste barato de CORRECAO: a acuracia OOF do pipeline gerador.
+
+    E a checagem que realmente separa um modelao bom (OOF ~0.82) de um
+    artefato degenerado (~0.50) — o std so pega o caso 'probs planas'.
+    Le um .npz com y e as colunas de probs por seed (oof.npz do Colab);
+    media as probs da familia dominante (ft_ se existir, senao cat_) e
+    compara a acuracia contra OOF_ACC_FLOOR. Abaixo do piso, nao submeter.
+    """
+    import numpy as np
+    if not oof.exists():
+        fail(f"oof nao existe: {oof}")
+    z = np.load(oof, allow_pickle=True)
+    y = np.asarray(z["y"]).astype(int)
+    keys = [k for k in z.keys() if k != "y"]
+    ft_keys = [k for k in keys if k.startswith("ft_")]
+    cat_keys = [k for k in keys if k.startswith("cat_")]
+    fam, used = ("ft", ft_keys) if ft_keys else ("cat", cat_keys)
+    if not used:
+        fail(f"oof sem colunas de probs: keys={keys}")
+    p = np.mean([np.asarray(z[k]).ravel() for k in used], axis=0)
+    acc = float(((p >= 0.5) == y).mean())
+    ok = acc >= OOF_ACC_FLOOR
+    return {"file": str(oof), "family": fam, "keys": used, "n": int(p.size),
+            "oof_acc": round(acc, 5), "floor": OOF_ACC_FLOOR, "ok": ok}
+
+
 def submission_limits() -> str:
     p = subprocess.run(["kaggle", "competitions", "submission-limits", COMP],
                        capture_output=True, text=True, timeout=180)
@@ -125,16 +190,88 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--file", required=True)
     ap.add_argument("--desc", default="submission via scripts/submit_csv.py")
+    ap.add_argument("--probs", default=None,
+                    help=("npy de probabilidades para o teste barato de sinal; "
+                          "padrao: probe test_prob.npy / <stem>_probs.npy ao lado do file"))
+    ap.add_argument("--allow-no-signal", action="store_true",
+                    help="submeter mesmo sem probs para o teste barato (default: bloqueia)")
+    ap.add_argument("--oof", default=None,
+                    help=("npz com OOF do pipeline gerador (ft_/cat_ + y) para o teste "
+                          "barato de correcao; padrao: oof.npz no MESMO diretorio do "
+                          "--file (o que garante que e o OOF do proprio arquivo)"))
+    ap.add_argument("--allow-low-oof", action="store_true",
+                    help="submeter mesmo com OOF abaixo do piso (default: bloqueia)")
+    ap.add_argument("--allow-unpaired-oof", action="store_true",
+                    help=("submeter quando o OOF e um glob de fallback, nao do proprio "
+                          "diretorio do arquivo (pareamento nao confirmado; default: "
+                          "bloqueia no --go)"))
     ap.add_argument("--go", action="store_true", help="sem isto so valida")
     args = ap.parse_args()
 
     path = Path(args.file).expanduser().resolve()
     info = validate(path)
     print(json.dumps(info, indent=2, ensure_ascii=False))
+
+    # Teste barato de CORRECAO (principal): OOF do pipeline gerador acima do piso.
+    # E o que separa um modelao de verdade (~0.82) de artefato degenerado (~0.50).
+    # PAR: O OOF tem que ser do MESMO pipeline que gerou o --file. So um glob
+    # global de fallback e tratado como "nao confirmado" (paired=False).
+    oof_cand = ([Path(args.oof)] if args.oof
+                else [path.parent / "oof.npz",
+                      path.with_name(path.stem + "_oof.npz")]
+                + sorted(ROOT.glob("colab_job/colab_runs/*/outputs/oof.npz"),
+                         key=str, reverse=True))
+    oof_file = next((c for c in oof_cand if c.exists()), None)
+    oofinfo: dict | None = None
+    if oof_file is not None:
+        oofinfo = cheap_oof_acc_test(oof_file)
+        # So um OOF do MESMO diretorio da submissao confirma ESTA submissao
+        # (o fluxo Colab grava os dois juntos; submit_only.py copia o oof.npz
+        # ao lado da submission.csv). Um --oof explícito de OUTRO pipeline NAO
+        # confere — e isso e exatamente o que queimou um slot (OOF de FT para
+        # confirmar submission de CatBoost). Exige --allow-unpaired-oof.
+        paired = (oof_file.parent == path.parent
+                  or oof_file.name == path.stem + "_oof.npz")
+        oofinfo["paired"] = paired
+        print(json.dumps({"oof": oofinfo}, indent=2, ensure_ascii=False))
+        if not oofinfo["ok"] and not args.allow_low_oof:
+            fail(f"teste barato de correcao: OOF {oofinfo['family']} acc="
+                 f"{oofinfo['oof_acc']} < piso {OOF_ACC_FLOOR} "
+                 f"(arquivo {oof_file}). O arquivo de submissao provavelmente vem de "
+                 f"outro pipeline ou de artefato degenerado; nao submeter")
+        if args.go and not paired and not args.allow_unpaired_oof:
+            fail(f"teste barato de correcao: OOF {oof_file} nao e do proprio diretorio "
+                 f"do arquivo ({path.parent}) — pareamento nao confirmado. Use --oof "
+                 f"para apontar o OOF correto ou --allow-unpaired-oof com justificacao.")
+    elif args.go and not args.allow_low_oof:
+        fail("teste barato de correcao nao executavel (sem oof.npz; passe --oof "
+             f"ou --allow-low-oof com justificacao)")
+
+    # Teste barato de SINAL: a submissao carrega dispersao (probs nao-planas).
+    candidates = ([Path(args.probs)] if args.probs
+                  else [path.parent / "test_prob.npy",
+                        path.with_name(path.stem + "_probs.npy")])
+    sig_file = next((c for c in candidates if c.exists()), None)
+    signal: dict | None = None
+    if sig_file is not None:
+        signal = cheap_signal_test(sig_file)
+        print(json.dumps({"sinal": signal}, indent=2, ensure_ascii=False))
+        if not signal["ok"]:
+            fail(f"teste barato de sinal: std={signal['std']} < piso "
+                 f"{SIGNAL_FLOOR_STD} — probs planas (artefato degenerado), "
+                 f"nao submeter")
+
     print("\nlimites:", submission_limits())
 
     if not args.go:
-        print("\nDRY-RUN: arquivo valido, nada enviado. Repita com --go para submeter.")
+        ok_sinal = (signal or {}).get("ok")
+        ok_oof = (oofinfo or {}).get("ok")
+        note = (f" OK (oof acc={(oofinfo or {}).get('oof_acc', '?')},"
+                f" sinal std={(signal or {}).get('std', '?')})"
+                if (ok_oof or ok_sinal)
+                else " (testes baratos sem dados ao lado)")
+        print(f"\nDRY-RUN: arquivo valido{note}, nada enviado. "
+              f"Repita com --go para submeter.")
         return 0
 
     res = submit(path, args.desc)

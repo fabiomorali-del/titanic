@@ -98,6 +98,24 @@ marque como OBSOLETA e diga por que.
     Veredito: FT puro prediz ~0.50-0.55 no LB, abaixo dos 0.80 CatBoost.
     So vale FT se num BLEND medido; FT puro nao entra. Regra: checkpoint
     auto-contido abre inferencia local sem gastar cota de kernel GPU.
+20. **#19 foi refutado por bug de inferencia; FT full-train (GPU) e o alvo de
+    submissao, e a fusao FT x Cat e eixo FECHADO.** O 0.505/0.506 do #19 era
+    artefato: a inferencia local estava carregando o checkpoint na classe BASE
+    (`TabPFNClassifier(model_path=...)` ignora o .pth) e medindo a base zero-shot
+    (~moeda). Caminho correto VERIFICADO: `FinetunedTabPFNClassifier(model_path=
+    checkpoint_6K_best.pth)`, contexto = fold-train (o mesmo que o ckpt fine-tuneou)
+    -> 0.82289 local ~= 0.82630 do kernel. O OOF real do FT full-train (Colab GPU,
+    `oof.npz` do run 170055): ft_42=0.82630, ft_7=0.82469, ft_2024=0.82572. Media
+    3-seed = **0.82756**, acima de single-seed 0.82630 e acima de CatBoost
+    media 3-seed 0.81433. Fusao: margin-gate, log-odds, temperature e logit-stack
+    3-fold aninhado, TODOS medidos no OOF (`reports/blend_formulas_probe.json`),
+    deram -0.00448/-0.00448/-0.00448/-0.00195 contra a media 3-seed do FT —
+    todos negativos, abaixo do MDE do desenho (0.00341, #16). Consequencias:
+    (a) FT puro (full-train, media de seeds) ATOA, contrariando o "nao entra" do
+    #19; (b) eixo de fusao FT x Cat FECHADO; (c) a predicao de teste e a media de
+    3 fits full-train, nao single-seed. `colab_job/submit_only.py` e
+    `colab_job/job.py` ja emitiram a media 3-seed (tag `tabpfn35-ft-avg-...`).
+    INFERIDO (nao medido no test): o LB do FT media-3-seed.
 
 ---
 
@@ -712,3 +730,32 @@ marque como OBSOLETA e diga por que.
     **Regra:** reportar sempre o p do teste que corresponde a pergunta (McNemar
     por linha para "este modelo acerta mais nestas linhas"), e nunca promover
     ensemble sem o par ensemble-vs-melhor-seed medido.
+82. **O FT fine-tuned só é 0.82 porque o contexto é o FOLD-TRAIN; full-train é vazamento.**
+    Probe determinístico com o ckpt `s42_f0` (fine-tuned no fold-train de 6954 linhas):
+    - (a) contexto = fold-train (val FORA do contexto) → val-acc **0.82289** (honesto)
+    - (b) contexto = full-train de 8693 (val DENTRO do contexto) → val-acc **0.87982** (VAZADO)
+    - (d) contexto = fold-train subsampleado em 4000 linhas → val-acc **0.78608**
+    O 0.8798 não é "modelo melhor", é o validador tendo visto a si mesmo no contexto
+    (mesmo mecanismo que fez o zero-shot `TabPFNClassifier` base dar 0.505, LICOES #19).
+    Subsamplear o contexto derruba a acc de volta (0.822→0.786), confirmando LICOES #56
+    (subsample derruba a acuracia; o piso é o modelo, não o ctx). **Regra:** ao ancorar a
+    acuracia de um FT, declare sempre se a linha-alvo está ou não no contexto do fit;
+    qualquer acc medida com val dentro do contexto é artefato e não entra como âncora.
+    O OOF 5-fold (0.8276, `oof.npz` do 170055) é o âncora honesto: cada fold é
+    previsto fora do próprio contexto de treino.
+83. **Testar o guardrail com `--go` queimou um slot: 8→7. E a lição de fundo é mais
+    dura que a de slots.** (a) Não se testa um guardrail de submissão com `--go`
+    de verdade — o dry-run (sem `--go`) valida tudo menos o envio; reservar `--go`
+    para o arquivo final. (b) O erro real que o guardrail expôs: um OOF de OUTRO
+    pipeline (ft 0.82756 do 170055) confirmou uma submission de CatBoost (165507,
+    LB 0.80523). **O OOF do próprio pipeline é a única coisa que confere a
+    submissão** — e isso só nasce de provenance: `job.py` grava o `oof.npz` (lin. 280)
+    e a `submission.csv` (lin. 324) no MESMO `OUT`; `submit_only.py` copia o oof.npz
+    de referência ao lado. O guardrail em `submit_csv.py` só libera o `--go` quando
+    `oof_file.parent == path.parent` (pareado); glob global de fallback → `paired=false`
+    → bloqueado sem `--allow-unpaired-oof`+justificativa. **Regra:** nunca usar um
+    OOF de outro pipeline para "confimar" uma submissão; parear por diretório e
+    testar o guardrail sempre sem `--go` até estar pronto para enviar de fato.
+    O LB 0.80523 do CatBoost s42 (submissão-teste) fica 0.00094 abaixo do 5-seed
+    0.80617: single-seed CatBoost regrediu; não informa sobre o FT, que segue
+    nunca submetido de test.
