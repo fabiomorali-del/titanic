@@ -578,3 +578,21 @@ marque como OBSOLETA e diga por que.
     condicional por confianca rende +0,00115 (< MDE). **Regra:** oraculo alto
     entre dois modelos nao implica blend util; o que conta e a curva de peso,
     e se o otimo cai na ponta, o segundo modelo nao tem informacao marginal.
+67. **Transducao por coorte no test: refutada em 4 formulacoes.** Mecanismo
+    plausivel (45,3% das linhas do test em grupos 2+, grupos do test disjuntos
+    do train, concordancia intra-grupo +5,4pp). Medido no OOF do TabPFN FT s42:
+    media de probabilidade dos co-membros (peso otimo **0,00**, w=0,50 cai
+    -0,038), media em logit (0,00), label spreading iterativo alpha=0,5 20 iters
+    (0,00, w=0,10 ja -0,00069), push so nas ambiguas |p-0,5|<0,15 (0,00,
+    alpha=1,0 cai -0,0085). **Regra:** estrutura de grupo que o modelo ja
+    codifica nas features nao ganha nada ao ser re-injetada como pos-processamento;
+    antes de sugerir "use a estrutura do test", medir se o modelo base ja a
+    capturou (aqui: sim, e o CatBoost sozinho ja usava contagem de grupo e cabine).
+68. **O piso de ruido (4%) e o teto do modelo (0,826) nao fecham — e isso
+    reabre espaco.** 1-4%=0,96 de teto implicado pelo ruido, mas o melhor modelo
+    faz 0,826 (17,4% de erro). Ou seja, a maior parte do erro NAO e ruido de
+    rotulo, e sim incapacidade de representacao. Isso significa que "0,94 e
+    impossivel" nao se sustenta pelo argumento do ruido: o ruido sozinho
+    permitiria 0,96. **Regra:** nao usar o piso de ruido como teto; o teto real
+    e min(1-ruido, capacidade da representacao), e a segunda parcela e a que
+    manda quando o modelo esta em 0,83.
