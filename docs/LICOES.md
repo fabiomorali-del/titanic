@@ -315,3 +315,21 @@ marque como OBSOLETA e diga por que.
     e uma biblioteca de operacoes de MATRIZ, nao o TFM da Amazon. O Mitra
     tabular (TFM, pesos Apache-2.0) e `autogluon/mitra-classifier` no
     HuggingFace, nao um pip. Desinstalei o pip-falso; nao confundir os dois.
+41. **Nao ha vazamento de grupo no desenho: StratifiedKFold serve.** A hipotese
+    ("membros do mesmo grupo em treino e validacao inflam a CV") era plausivel
+    e foi levantada de novo pela IAS. Medido com o mesmo modelo e as mesmas
+    linhas (`src/groupkfold_probe.py`, 3 seeds, McNemar + bootstrap 10k):
+    delta group-strat = -0.00357 / +0.00058 / +0.00161, media **-0.00046**;
+    McNemar p = 0.19 / 0.86 / 0.56. Nao negativo em todas as seeds, entao nao
+    ha evidencia de vazamento e o gap CV-LB e ruido. Corolario: os vereditos
+    "sai" medidos sob StratifiedKFold nao estao contaminados por grupo — nao
+    precisa repetir a ablacao sob GroupKFold.
+42. **Imputar Age pela mediana do grupo nao paga.** Era o unico pedaco da
+    proposta de imputacao condicional (subq) que nao estava medido — o
+    IMPUTE_GROUP existente cobre HomePlanet/Destination/CryoSleep/VIP, nao Age.
+    O tamanho do alvo existia: 270 NaN de Age (2.08%), 126 recuperaveis
+    (46.7%) e erro |Age-mediana(grupo)| de 4.5 anos no p75. Medido
+    (`src/cb_ablation.py --only AGE_GROUP`): delta **+0.00023**, IC
+    [-0.00371, +0.00417], p 0.910 -> nao distingue de zero. O CatBoost ja
+    trata NaN nativamente; a imputacao troca um NaN informativo por um numero
+    incerto. Teto teorico (1.45% das linhas) nao se converteu em sinal.

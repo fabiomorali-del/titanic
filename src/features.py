@@ -48,6 +48,7 @@ FEATURE_GROUPS = [
     "GRP_AGE",          # desvio da idade contra a mediana do grupo + e a crianca?
     "CABIN_OCC",        # ocupacao da cabine (distinta de GroupSize)
     "CABIN_SPREAD",     # quantas cabines distintas o grupo ocupa (cisao familia-cabina)
+    "AGE_GROUP",        # idade imputada pela mediana do grupo + flag "era ausente"
 ]
 
 BASELINE_GROUPS = [
@@ -184,6 +185,19 @@ def build_features(
         d["CabinSpread"] = spread.astype(float)
         d["CabinSpreadFrac"] = (spread / d["GroupSize"].replace(0, np.nan)).astype(float)
 
+    if "AGE_GROUP" in active:
+        # Idade imputada pela mediana do grupo. Medido no dado: 270 NaN de Age
+        # (2.08%), dos quais 126 (46.7%) tem alguem com idade no grupo; o erro
+        # |Age - mediana(grupo)| nos conhecidos e 0.00 na mediana e 4.50 no p75.
+        # A ausencia e MNAR e agrupada (familia viaja junto), entao a mediana
+        # global apaga sinal. Flag preserva o "era ausente" para o modelo.
+        med = pd.Series(
+            np.asarray(d.groupby("Group")["Age"].transform("median"), dtype=float),
+            index=d.index,
+        )
+        d["AgeWasMissing"] = d["Age"].isna().astype(float)
+        d["AgeGroupMedian"] = d["Age"].fillna(med)
+
     if "IMPUTE_GROUP" in active:
         for col in ["HomePlanet", "Destination", "CryoSleep", "VIP"]:
             mode = d.groupby("Group")[col].transform(
@@ -243,6 +257,8 @@ def build_features(
         cols += ["CabinOcc"]
     if "CABIN_SPREAD" in active:
         cols += ["CabinSpread", "CabinSpreadFrac"]
+    if "AGE_GROUP" in active:
+        cols += ["AgeGroupMedian", "AgeWasMissing"]
     if "SURNAME" in active:
         cols += ["FamilySize"]
     if "MISSING_FLAGS" in active:

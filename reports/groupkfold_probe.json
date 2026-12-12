@@ -85,6 +85,6 @@
   "acc_group_mean": 0.81495,
   "acc_strat_mean": 0.8154,
   "verdict": "sem_vazamento",
-  "reading": "delta negativo nas 3 seeds = StratifiedKFold inflava a CV; o baseline honesto e o de GroupKFold e o modelo deve ser selecionado nele. delta ~0 = o gap CV-LB e ruido, nao vazamento."
+  "reading": "delta nao negativo em todas as seeds ([-0.00357, 0.00058, 0.00161]), media -0.00046: nao ha evidencia de vazamento de grupo; o gap CV-LB e ruido."
  }
 }

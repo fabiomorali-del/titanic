@@ -128,16 +128,24 @@ def main() -> int:
 
     d = [r["delta"] for r in payload["per_seed"]]
     mean_d = float(np.mean(d))
+    leak = mean_d < 0 and all(x < 0 for x in d)
+    # A leitura e derivada do veredito, nunca hardcoded: um texto fixo que
+    # afirma "delta negativo nas 3 seeds" contradiz o dado quando 2 deltas
+    # sao positivos (licao 29 - veredito sempre gerado pelo codigo).
+    reading = (
+        f"delta negativo nas {len(d)}/{len(d)} seeds = StratifiedKFold inflava a CV; "
+        "o baseline honesto e o de GroupKFold e o modelo deve ser selecionado nele."
+        if leak else
+        f"delta nao negativo em todas as seeds ({[round(x, 5) for x in d]}), media "
+        f"{mean_d:+.5f}: nao ha evidencia de vazamento de grupo; o gap CV-LB e ruido."
+    )
     payload["summary"] = dict(
         mean_delta=round(mean_d, 5),
         deltas_per_seed=[round(x, 5) for x in d],
         acc_group_mean=round(float(np.mean([r["acc_group"] for r in payload["per_seed"]])), 5),
         acc_strat_mean=round(float(np.mean([r["acc_stratified"] for r in payload["per_seed"]])), 5),
-        verdict=("vazamento_de_grupo" if mean_d < 0 and all(x < 0 for x in d)
-                 else "sem_vazamento"),
-        reading=("delta negativo nas 3 seeds = StratifiedKFold inflava a CV; "
-                 "o baseline honesto e o de GroupKFold e o modelo deve ser "
-                 "selecionado nele. delta ~0 = o gap CV-LB e ruido, nao vazamento."),
+        verdict=("vazamento_de_grupo" if leak else "sem_vazamento"),
+        reading=reading,
     )
     OUT.write_text(json.dumps(payload, indent=1) + "\n")
 
