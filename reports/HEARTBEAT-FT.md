@@ -47,6 +47,20 @@ pergunte nada 100% no automatico."
 5. AGUARDAR: sem eixo com ganho > MDE aberto nao gastar slot; registrar e pausar.
 
 ## Log de ticks (mais recente primeiro)
+- (tick N) 2026-12-12 ~00:45 — pesquisa arXiv (sweep API + Semantic Scholar, 48 hits):
+  3 achados NOVOS validam o eixo, nenhum abre/fecha nada: (1) 2610.26794 Data
+  Scaling TFM — "contexto maior melhora mas nao impede a piora com training size"
+  (base do risco do FT full-train, LICOES #82/#83); (2) 2512.05469 Ensemble
+  bias-variance tabular — endossa seed-averaging; (3) 2608.17957 generalizacao
+  retrieval-based TFM — preditor mais forte e nº de FEATURES nao instancias
+  (coerente com LICOES #56 e fechamento do eixo de features). Relatorio completo
+  em reports/arxiv_sweep_summary.md (VERIFICADO x INFERIDO).
+- (tick N+1) 2026-12-12 ~00:50 — SUBMIT_FT disparado: run Colab
+  20261212-204702-2eaa80 (T4, submit_only.py, 3 fits full-train seeds 42/7/2024 +
+  media de probs + submission.csv + oof.npz no MESMO OUT = provenance). ~25 min.
+  O guardrail de submit_csv.py so libera --go quando o oof.npz do run estiver ao
+  lado da submission (caso-bom). Apos concluir: checar colab_status, validar o
+  OUT com submit_csv.py (dry-run sem --go primeiro), depois --go (1 slot; restam 6).
 - (tick N) 2026-12-12 ~00:30 — consolidacao: probe ft_ctx (0.82289 fold-train honesto /
   0.87982 full-train vazado / 0.78608 subsample) + IAS B/C (FT solo/seed-avg, fusao
   fechada). LICOES #82 e #83. Guardrail de provenance testado sem --go. Slots 6.
