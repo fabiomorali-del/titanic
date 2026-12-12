@@ -82,3 +82,6 @@
 [2026-12-12 18:13:11 -03]   ... "KernelWorkerStatus.QUEUED"
 [2026-12-12 18:15:12 -03]   ... "KernelWorkerStatus.QUEUED"
 [2026-12-12 18:17:13 -03]   ... "KernelWorkerStatus.QUEUED"
+[2026-12-12 18:19:13 -03]   ... "KernelWorkerStatus.RUNNING"
+[2026-12-12 18:21:14 -03]   ... "KernelWorkerStatus.RUNNING"
+[2026-12-12 18:23:15 -03]   ... "KernelWorkerStatus.RUNNING"

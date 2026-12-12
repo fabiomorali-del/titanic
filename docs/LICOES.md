@@ -662,3 +662,12 @@ marque como OBSOLETA e diga por que.
     da escolha: voto fraco nao e voto forte. Ainda assim a decisao estava certa
     pelo motivo que importa — o gap CV-LB do FT **nunca foi medido**, so o do
     CatBoost (-0,0127), e sem ele nenhum alvo em LB e comparavel.
+78. **Gate sem teste proprio e gate que nao existe.** `scripts/gate_run.py`
+    implementa 7 invariantes (INV-1..INV-7) e `scripts/test_gate_run.py` injeta
+    um defeito por invariante num run sabido bom, exigindo exit 1 com o codigo
+    certo. 8/8 casos. Dois bugs reais so apareceram no teste: (a) INV-5 comparava
+    so contra a primeira seed, entao colapso entre `ft_7` e `ft_2024` passava;
+    (b) INV-4 e INV-5 rodavam depois do INV-2, e o "log != vetor" mascarava a
+    causa real. **Regra:** (i) comparar todos os PARES de seeds, nao contra uma
+    referencia; (ii) ordenar invariantes do mais especifico para o mais derivado
+    (colapso/identidade antes de consistencia numerica).
