@@ -642,3 +642,23 @@ marque como OBSOLETA e diga por que.
     (factivel). **Regra:** converter alvo de score em orcamento de erro por
     regiao de confianca antes de aceitar a meta; se a regiao ambigua teria de
     errar menos que os modelos acertam nela, o alvo nao existe.
+75. **O reader da Laya no `vega` shipped le ~512 tokens, nao 73k.** O docstring
+    diz 73.728 e `Agent(max_len=...)` nao e aplicado pelo checkpoint. O cabecalho
+    (perguntas + criteria) come ~190-260 tokens, sobrando ~250-320 para o estado.
+    Medido: estado de 4,7 KB -> `dropped=726`; 3,4 KB -> 456; 2,2 KB -> 191;
+    ~1,2 KB -> **0**. **Regra:** estado da Laya abaixo de ~1200 chars e assert
+    `usage["truncated"] is False` (exit 1 se nao) antes de aceitar o veredito;
+    decisao tomada com estado truncado e decisao as cegas. Corrigir a skill
+    `laya-decision-engine` na primeira oportunidade (feito).
+76. **Run de 49 min no Colab morre no fit final, depois do OOF completo.**
+    `20261212-170055-7a3a26`: 15 fits de OOF OK (0,8263/0,8247/0,8257), teste
+    pareado OK (+0,01219 IC95 [0,00726,0,01712] p=0,0400 -> **entra**; MDE 0,00512),
+    e entao `UnscopedSecretError` no gateway. OOF foi salvo, submissao nao.
+    **Regra:** separar o job de OOF do job de submissao; o fit final custa ~8 min
+    e nao deve depender de a sessao de 50 min sobreviver ao OOF. `colab_job/submit_only.py`
+    existe para isso.
+77. **Decisao da Laya apontou "submeter o ensemble" 3 vezes, mas com spread quase
+    uniforme** (0,2077 vs uniforme 0,1667 sobre 6 opcoes). Registrar o spread junto
+    da escolha: voto fraco nao e voto forte. Ainda assim a decisao estava certa
+    pelo motivo que importa — o gap CV-LB do FT **nunca foi medido**, so o do
+    CatBoost (-0,0127), e sem ele nenhum alvo em LB e comparavel.
