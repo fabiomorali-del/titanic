@@ -484,3 +484,13 @@ marque como OBSOLETA e diga por que.
     ~12 h do kernel Kaggle. **Corolario:** nao vale cortar epochs por medo de
     timeout antes de medir; o risco real da rodada e OOM, nao relogio. Medir
     seg/epoch cedo evita desenho covarde por precaucao infundada.
+58. **Rodar script do projeto com o python do venv herda o PYTHONPATH do Hermes e
+    quebra em pydantic.** Sintoma: `ImportError: cannot import name 'ArgsKwargs'
+    from 'pydantic_core._pydantic_core' (unknown location)`, com o traceback
+    apontando para `/home/fabio/.hermes/installs/.../venv/lib/python3.14/...` —
+    ou seja, o pydantic do Python 3.14 do Hermes entrando num processo 3.12 do
+    venv do projeto. O binario e o certo; o `PYTHONPATH` do ambiente do agente
+    vence o site-packages do venv. **Regra:** ao disparar `.venv/bin/python`
+    a partir do agente (terminal ou background), prefixar
+    `env -u PYTHONPATH -u PYTHONHOME`. E nao confundir com bug do projeto: o
+    mesmo comando sem esse `env -u` falha, com ele passa, codigo identico.
