@@ -86,6 +86,18 @@ marque como OBSOLETA e diga por que.
     medida: 8.8% das linhas trocam de classe entre seeds; no test, flip rate 8.04%
     com 5 seeds. LB confirmou a direcao (0.80360 -> 0.80617, ref 59729746).
     Regra: a predicao final e media de >=5 seeds; nao reverter para seed unica.
+19. **Fine-tune TabPFN v3.5 neste dataset e moeda; eixo FT puro e FECHADO.**
+    Kernel de GPU (spaceship-tabpfn-v35-finetune) terminou em ERROR e descarregou
+    checkpoints auto-contidos (`save_tabpfn_model`: state_dict+config, carregam SEM
+    base nem gateway) em reports/kaggle_gpu/output/. Inferencia LOCAL
+    (src/tabpfn_ft_local_infer.py) nos folds 0/1 de seed 42: OOS do fine-tuned
+    f0 0.506, f1 0.514; e a base zero-shot no MESMO fold (controle,
+    src/tabpfn_ft_base_control.py) deu 0.505 / 0.511 — independente de
+    categoria (cf None) ou imputacao (fillna 0): delta FT-base +0.0004/+0.0034.
+    Probs de teste planas em 0.505 (rate de positivos = prior do train 0.523).
+    Veredito: FT puro prediz ~0.50-0.55 no LB, abaixo dos 0.80 CatBoost.
+    So vale FT se num BLEND medido; FT puro nao entra. Regra: checkpoint
+    auto-contido abre inferencia local sem gastar cota de kernel GPU.
 
 ---
 
