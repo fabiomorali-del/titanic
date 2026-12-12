@@ -475,3 +475,12 @@ marque como OBSOLETA e diga por que.
     **Regra:** ao declarar "nao cabe", separar piso do modelo de custo por
     linha; o primeiro e fixo, o segundo e o que se pode cortar, e cortar dado
     mata a hipotese antes da memoria.
+57. **Custo de tempo do fine-tune: nao e o gargalo.** Medido local (RTX 3050,
+    2000 linhas, ctx=1024, 2 estimadores): **4,4 s/epoch** na 1a rodada e
+    **2,8 s/epoch** depois do warmup; 2 e 4 epochs custaram 8.8 s e 11.0 s.
+    Extrapolando para o fold inteiro (5564 linhas, ~2,8x as linhas) da ~8-12 s
+    por epoch, ou **~4-6 min por dobra com epochs=30**. As 15 dobras
+    (3 seeds x 5) ficam em **~60-90 min de GPU**, muito abaixo do limite de
+    ~12 h do kernel Kaggle. **Corolario:** nao vale cortar epochs por medo de
+    timeout antes de medir; o risco real da rodada e OOM, nao relogio. Medir
+    seg/epoch cedo evita desenho covarde por precaucao infundada.

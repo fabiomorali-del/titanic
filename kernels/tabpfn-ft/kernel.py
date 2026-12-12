@@ -27,6 +27,7 @@ import math
 import os
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import numpy as np
@@ -234,6 +235,7 @@ def main():
                 # T4 tem 16 GB mas o meta-dataset de 50k pode nao caber; cai
                 # progressivamente em vez de perder a rodada inteira.
                 last = None
+                _t0 = time.time()
                 for ctx in (50_000, 16_384, 8_192, 4_096):
                     try:
                         m = FinetunedTabPFNClassifier(
@@ -259,8 +261,8 @@ def main():
                         torch.cuda.empty_cache()
                 else:
                     raise last
-                print(f"  ft seed {seed} fold {i}: acc {accuracy_score(y[vai], prob[vai] > 0.5):.5f}",
-                      flush=True)
+                print(f"  ft seed {seed} fold {i}: acc {accuracy_score(y[vai], prob[vai] > 0.5):.5f} "
+                      f"({time.time() - _t0:.0f}s)", flush=True)
                 del m
                 gc.collect()
                 torch.cuda.empty_cache()
