@@ -130,9 +130,6 @@ FT = dict(
     early_stopping_patience=8,
     validation_split_ratio=0.2,
     n_finetune_ctx_plus_query_samples=50_000,
-    n_estimators_finetune=2,
-    n_estimators_validation=2,
-    n_estimators_final_inference=8,
 )
 
 
