@@ -596,3 +596,49 @@ marque como OBSOLETA e diga por que.
     permitiria 0,96. **Regra:** nao usar o piso de ruido como teto; o teto real
     e min(1-ruido, capacidade da representacao), e a segunda parcela e a que
     manda quando o modelo esta em 0,83.
+69. **"Piso de ruido de 4%" era estimador com vies de selecao — o erro real tem
+    tres regioes com taxas muito diferentes.** Medido no OOF do TabPFN FT (3
+    seeds, n=8693): conf>=0,90 -> erro **2,0%** (85 de 4177); 0,70-0,90 -> 17,3%;
+    conf<0,70 -> **42,7%** (1066 de 2499, 28,7% das linhas e **71,1% de todo o
+    erro**). O total 17,3% e a soma. Condicionar em confianca alta e filtrar a
+    massa onde o erro vive — nunca reportar "piso de ruido" de uma faixa como
+    se fosse do dataset. **Regra:** todo diagnostico de ruido/erro tem de vir
+    com a tabela erro x decil de confianca, senao nao e diagnostico.
+70. **E[max p] calibrado fecha o teto do conjunto de informacao, e o gap acc-emax
+    diz se ha sinal nao explorado.** Isotônica out-of-fold: CatBoost acc 0,81238
+    vs E[max p] 0,81722 (gap -0,00485); TabPFN FT 0,82319 vs 0,82842 (-0,00523);
+    Cat+FT 0,82262 vs 0,82571 (-0,00309). Para modelo calibrado, acc do argmax =
+    E[max(p,1-p)] exatamente; gap ~-0,005 = acuracia 0,5pp abaixo do prometido
+    pelas proprias probabilidades => **nao ha ganho gratis em recalibrar**. Teto
+    das 13 colunas medido: **0,828**. **Regra:** antes de caçar arquitetura nova,
+    medir E[max p] calibrado; se acc ~ emax, a representacao esta esgotada e
+    o gargalo e informacao, nao modelo.
+71. **k-NN como "familia ortogonal" foi refutado: acerta 21,25% onde os modelos
+    erram (pior que o acaso).** 15 vizinhos, deixa-um-fora, features normalizadas:
+    na massa ambos-errados (n=1261) concordancia com vizinhos 0,3541 e acc do
+    voto 0,2125; no controle ambos-certos (n=6842) 0,7836 e 0,9013. Se houvesse
+    estrutura local, o voto acertaria >50% ali. **Regra:** recomendar "modelo
+    local ortogonal" sem medir a acc dele na massa de erro comum e chute; medir
+    primeiro (custo zero) e so entao gastar GPU.
+72. **Canal de grupo FECHADO por construcao: 0 grupos cruzam treino e teste.**
+    Medido: 6217 grupos no train, 3063 no test, **interseccao 0**. Concordancia
+    intra-grupo no train 0,5545 vs 0,5000 (+5,4pp, real). Teto ORACULAR do canal
+    (predizer pela maioria dos co-membros com rotulo real): +0,0483 nas 44,7% de
+    linhas em grupo 2+, e **+0,0216 no dataset inteiro** — e inalcancavel, porque
+    exige rotulos do test. **Regra:** para qualquer canal que dependa de rotulos
+    ausentes, calcular o teto oracular e a cobertura ANTES; aqui nem o oraculo
+    entrega o ganho procurado.
+73. **Adversarial validation descarta "test mais dificil": AUC 0,5209.** O gap
+    CV-LB de -0,0127 nao se explica por distribuicao diferente (AUC ~0,5). Sobra
+    selecao no OOF (a receita foi escolhida no mesmo OOF que mediu o ganho) ou
+    ruido de amostragem (z~1,7, p~0,08). **Regra:** antes de interpretar gap
+    CV-LB, rodar adversarial validation; AUC~0,5 elimina a hipotese de
+    dificuldade estrutural e aponta para selecao.
+74. **Meta 0,94/0,95/0,96 encerrada por medicao, nao por opiniao.** Orcamento de
+    erro projetado no teste: confiante+media consomem 214 das 4277 linhas. Para
+    0,94 sobra 43 erros para 1230 linhas ambiguas = **3,5% exigido contra 42,7%
+    atual**. Para 0,95: **0,0%**. Nessas linhas a probabilidade media e 0,5301
+    (caos). Teto honesto **0,84-0,86**; 0,86 exige 31,3% contra 42,7% atual
+    (factivel). **Regra:** converter alvo de score em orcamento de erro por
+    regiao de confianca antes de aceitar a meta; se a regiao ambigua teria de
+    errar menos que os modelos acertam nela, o alvo nao existe.
