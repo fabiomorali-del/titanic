@@ -1,7 +1,7 @@
 {
   "state": "watching",
-  "started_at": "2026-12-12 13:20:00 -03",
-  "attempts": 2,
-  "updated_at": "2026-12-12 13:25:03 -03",
+  "started_at": "2026-12-12 16:34:49 -03",
+  "attempts": 1,
+  "updated_at": "2026-12-12 16:34:50 -03",
   "last_message": "Kernel push error: Maximum batch GPU session count of 2 reached."
 }

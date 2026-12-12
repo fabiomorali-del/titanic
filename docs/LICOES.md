@@ -527,3 +527,28 @@ marque como OBSOLETA e diga por que.
     tratar outlier de LB como meta de modelagem antes de verificar se a regra
     do LB permite o outlier. Perseguir 0.90+ aqui e perseguir vazamento, nao
     matematica nova.
+62. **`N_ROWS` do submit_csv.py estava com o tamanho do TRAIN, nao do test.**
+    Estava 8693 (= linhas de train.csv) quando o test desta competicao tem
+    **4277** linhas (conferido em `sample_submission.csv`). O validador teria
+    recusado TODA submissao valida com "linhas != 8693 do test set" — o
+    guarda que existia para evitar desperdicio de cota teria virado o proprio
+    desperdicio. **Regra:** numero de linhas de arquivo de submissao se le do
+    `sample_submission.csv`, nunca da memoria, e nunca do train. Teste do
+    caminho de validacao contra um submission real antes de confiar no guarda
+    (o teste pegou: `rows: 4277`, `id_match: true`, `positive_rate: 0.5127`).
+63. **Componente de longa duracao pode morrer e continuar "parecendo vivo".**
+    O vigia da GPU rodou de 13:20 a 16:30 registrando `sem vaga`, mas das
+    14:35 em diante o erro real era `ModuleNotFoundError: No module named
+    'six'` — ele nao estava consultando o Kaggle. 25 tentativas "sem vaga"
+    eram na verdade 25 falhas de import, indistinguiveis no log porque a
+    escrita usava o mesmo prefixo. **Regra:** loop de retry deve separar
+    "condicao de espera" de "erro de infraestrutura" na mensagem (ex.:
+    `ERRO::` vs `sem vaga:`); e ao checar saude, ler a ULTIMA mensagem e
+    confirmar que ela e a condicao esperada, nao apenas que o processo existe.
+    Causa raiz do `six`: o CLI `kaggle` (`/home/fabio/.local/bin/kaggle`,
+    interpreter 3.14 do Hermes) importa `six` que so existia no venv do
+    Hermes via PYTHONPATH. Sem PYTHONPATH quebrava. **Correcao aplicada:**
+    `env -u PYTHONPATH $PY -m pip install --user --force-reinstall --no-deps six`
+    (o `--force-reinstall` e necessario porque o pip, vendo o six do
+    PYTHONPATH, responde "already satisfied" e nao instala nada). Verificado:
+    `kaggle competitions submission-limits` responde "Remaining today: 8".
