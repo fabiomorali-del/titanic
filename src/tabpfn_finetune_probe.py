@@ -86,7 +86,12 @@ def _catboost(seed: int):
 def _finetune(seed: int, cat_idx: list[int], ft: dict):
     """TabPFN v3.5 fine-tuned: parte do pre-trained e ajusta no subset da dobra.
     O early-stopping usa um split de validacao DENTRO do fold (o que torna o
-    OOF honesto - so ve labels do fold)."""
+    OOF honesto - so ve labels do fold).
+
+    n_finetune_ctx_plus_query_samples e o tamanho do meta-dataset por passo.
+    O default (50.000) aloca para 50k linhas e estoura 6 GB mesmo com 5.5k de
+    treino; 4096 cabe e ainda cobre o fold inteiro varias vezes.
+    """
     return FinetunedTabPFNClassifier(
         device="cuda",
         model_version=ModelVersion.V3_5,
@@ -97,6 +102,10 @@ def _finetune(seed: int, cat_idx: list[int], ft: dict):
         learning_rate=ft["learning_rate"],
         epochs=ft["epochs"],
         validation_split_ratio=ft["validation_split_ratio"],
+        n_finetune_ctx_plus_query_samples=ft["meta_dataset"],
+        n_estimators_finetune=ft["n_estimators"],
+        n_estimators_validation=ft["n_estimators"],
+        n_estimators_final_inference=ft["n_estimators"],
     )
 
 
@@ -113,7 +122,7 @@ def run_oof_ft(Xtr, y, cat_idx, seeds, max_folds, ft, scratch):
             out = scratch / f"seed{seed}_fold{i}"
             out.mkdir(parents=True, exist_ok=True)
             m = _finetune(seed, cat_idx, ft)
-            m.fit(Xtr.iloc[tri], y[tri], output_dir=str(out))
+            m.fit(Xtr.iloc[tri], y[tri], output_dir=out)
             prob[vai] = m.predict_proba(Xtr.iloc[vai])[:, 1]
         oof[seed] = prob
         mask = ~np.isnan(prob)
@@ -163,7 +172,8 @@ def main() -> None:
     seeds = SEEDS[:1] if args.smoke else SEEDS
     max_folds = 1 if args.smoke else 5
     ft = dict(FT_FULL, epochs=2 if args.smoke else 30,
-              early_stopping_patience=2 if args.smoke else 8)
+              early_stopping_patience=2 if args.smoke else 8,
+              meta_dataset=4096, n_estimators=2)
 
     train = pd.read_csv(DATA / "train.csv")
     test = pd.read_csv(DATA / "test.csv")

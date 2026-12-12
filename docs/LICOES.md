@@ -357,3 +357,46 @@ marque como OBSOLETA e diga por que.
     puro otimismo do dado que escolhe e mede. Corolario de processo: antes de
     escrever `X_probe.py`, listar `src/` e grepar LICOES por X — o repo ja tem
     33 sondas e a probabilidade de repetir trabalho e alta.
+46. **O fine-tune do TabPFN v3.5 NAO cabe em 6 GB — nem com o meta-dataset
+    reduzido.** Medido (RTX 3050 5.67 GiB): OOM com
+    `n_finetune_ctx_plus_query_samples=4096`, `n_estimators*=2`,
+    `use_activation_checkpointing=True` e `expandable_segments:True`; o aviso
+    do proprio pacote confirma "5,564 train / 1,390 test, 16 features" e manda
+    reduzir o treino. O default desse parametro e **50.000** — o modelo aloca
+    para 50k linhas independentemente do tamanho real do fold, e e isso que
+    estoura primeiro. **Conclusao de infra:** o eixo D (fine-tune) so roda em
+    GPU >= 16 GB (Kaggle T4). A sonda local fica como ferramenta, nao como
+    via de execucao.
+47. **`tabpfn==10.3.0` quebra com `scikit-learn==1.10`** (`ImportError:
+    cannot import name 'is_pandas_df' from sklearn.utils._dataframe`), e o
+    erro aparece no `import tabpfn`, antes de qualquer fit — quem nao notar
+    vai achar que e problema de token/licenca. Correcao minima, aplicada antes
+    do import do tabpfn:
+    `import sklearn.utils._dataframe as d; d.is_pandas_df = lambda X: isinstance(X, pd.DataFrame)`.
+    No Kaggle isso tem de ser refeito no proprio kernel: a imagem nao traz
+    `tabpfn`, e o pip instala o sklearn mais novo junto.
+48. **A aceitacao de licenca do Prior Labs nao tem endpoint de API.** O
+    `check_license_accepted` faz GET em
+    `https://api.priorlabs.ai/account/license/?version=<v>` e le
+    `accepted`; nao existe POST de aceite no pacote nem no openapi publico —
+    o aceite e acao de UI (ux.priorlabs.ai). E o `accepted:false` desse GET
+    **nao reflete** o estado real: com ele ainda false nas tres versoes, o
+    `TabPFNClassifier` baixou `tabpfn-v3.5-20260909.safetensors` (876 MB) do
+    cache e fez fit com acuracia 1.0 no smoke. Ou seja: **nao use esse
+    endpoint como gate** — o teste definitivo e um fit real.
+49. **O kernel do Kaggle precisa do token como dataset privado, nunca no
+    codigo.** Receita que funcionou: criar dataset privado com um
+    `token.txt` de 53 B, montar via `dataset_sources` e ler
+    `/kaggle/input/<slug>/token.txt` no kernel (com `TABPFN_NO_BROWSER=1`).
+    Dois detalhes que custam rodada: (a) o `id` do metadata **tem de slugificar
+    igual ao `title`**, senao o push cria um kernel com slug diferente e o
+    `kernels status <id>` responde "Permission 'kernels.get' was denied" —
+    mensagem que parece problema de permissao e e so slug errado; (b) a cota
+    "Maximum batch GPU session count of 2" conta sessoes GPU ativas de
+    qualquer competicao da conta, e um kernel `QUEUED` de outro projeto ocupa
+    vaga — o push falha sem nada de errado no seu kernel.
+50. **Modulo importado por kernel precisa viajar como dataset.** O Kaggle so
+    monta o `code_file`; `from features import ...` falha. Subir `features.py`
+    num dataset privado e fazer `sys.path.insert(0, "/kaggle/input/<slug>")`
+    antes do import resolve, e mantem `src/features.py` como fonte unica (o
+    arquivo do dataset e copia byte-a-byte).

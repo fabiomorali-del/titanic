@@ -1,0 +1,16 @@
+{
+  "id": "fabiomorali/spaceship-tabpfn-v35-finetune",
+  "title": "spaceship-tabpfn-v35-finetune",
+  "code_file": "kernel.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "competition_sources": ["spaceship-titanic"],
+  "dataset_sources": [
+    "fabiomorali/tabpfn-token-secret",
+    "fabiomorali/spaceship-features-module"
+  ],
+  "kernel_sources": []
+}
