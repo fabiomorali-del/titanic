@@ -38,9 +38,31 @@ WORK.mkdir(parents=True, exist_ok=True)
 # --- dependencias: tabpfn nao vem na imagem do Kaggle --------------------
 subprocess.run(
     [sys.executable, "-m", "pip", "install", "-q", "--no-input",
-     "tabpfn==10.3.0", "catboost"],
+     "tabpfn==10.3.0", "catboost", "scikit-learn<1.10"],
     check=True,
 )
+
+# O wheel padrao do torch no PyPI e CPU-only. Com GPU habilitada, o Kaggle ja
+# traz um torch CUDA na imagem; se o pip o rebaixou, reinstala a build cu12x.
+# Sem GPU fisica (nvidia-smi ausente) nao tenta: baixaria ~2.5 GB a toa.
+import shutil as _shutil
+
+import torch  # noqa: E402
+
+_GPU_PRESENT = _shutil.which("nvidia-smi") is not None
+if _GPU_PRESENT and not torch.cuda.is_available():
+    for _idx in ("https://download.pytorch.org/whl/cu124",
+                 "https://download.pytorch.org/whl/cu121"):
+        _r = subprocess.run(
+            [sys.executable, "-m", "pip", "install", "-q", "--no-input",
+             "--force-reinstall", "torch", "--index-url", _idx],
+        )
+        if _r.returncode == 0:
+            import importlib
+
+            importlib.reload(torch)
+            if torch.cuda.is_available():
+                break
 
 # --- token do Prior Labs: secret, nunca hardcoded -------------------------
 for cand in [Path("/kaggle/input/tabpfn-token-secret/token.txt"),
@@ -52,10 +74,37 @@ os.environ["TABPFN_NO_BROWSER"] = "1"
 HAS_TOKEN = bool(os.environ.get("TABPFN_TOKEN"))
 
 # --- tabpfn 10.3 importa is_pandas_df, removido no sklearn 1.10 ----------
-import sklearn.utils._dataframe as _skdf
+# Duas defesas, porque o ambiente do Kaggle tem sklearn arbitrario:
+#   (a) pip pina scikit-learn<1.10 (que ainda tem os helpers);
+#   (b) se ainda faltar, injetamos o modulo/atributos que o tabpfn importa.
+import types
 
-if not hasattr(_skdf, "is_pandas_df"):
-    _skdf.is_pandas_df = lambda X: isinstance(X, pd.DataFrame)
+import sklearn.utils
+
+try:
+    import sklearn.utils._dataframe as _skdf
+except ModuleNotFoundError:  # sklearn muito antigo: modulo nem existe
+    _skdf = types.ModuleType("sklearn.utils._dataframe")
+    import sys as _sys
+
+    _sys.modules["sklearn.utils._dataframe"] = _skdf
+    sklearn.utils._dataframe = _skdf
+
+_shim = {
+    "is_pandas_df": lambda X: isinstance(X, pd.DataFrame),
+    "is_df_or_series": lambda X: isinstance(
+        X, (pd.DataFrame, pd.Series, pd.Index)
+    ),
+    "is_pandas_df_or_series": lambda X: isinstance(
+        X, (pd.DataFrame, pd.Series, pd.Index)
+    ),
+    "is_polars_df": lambda X: hasattr(X, "collect_schema"),
+    "is_polars_df_or_series": lambda X: hasattr(X, "collect_schema"),
+    "is_pyarrow_data": lambda X: hasattr(X, "to_pandas"),
+}
+for _name, _fn in _shim.items():
+    if not hasattr(_skdf, _name):
+        setattr(_skdf, _name, _fn)
 
 from catboost import CatBoostClassifier
 from sklearn.metrics import accuracy_score
@@ -163,9 +212,8 @@ def main():
 
     # ---------------- braco B: TabPFN v3.5 fine-tuned ----------------
     oof_ft = {}
-    if HAS_TOKEN:
+    if HAS_TOKEN and torch.cuda.is_available():
         import gc
-        import torch
         from tabpfn.constants import ModelVersion
         from tabpfn.finetuning import FinetunedTabPFNClassifier
 

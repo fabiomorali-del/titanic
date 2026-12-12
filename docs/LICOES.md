@@ -400,3 +400,26 @@ marque como OBSOLETA e diga por que.
     num dataset privado e fazer `sys.path.insert(0, "/kaggle/input/<slug>")`
     antes do import resolve, e mantem `src/features.py` como fonte unica (o
     arquivo do dataset e copia byte-a-byte).
+51. **A cota GPU do Kaggle pode ficar presa por sessao que nao aparece em
+    `kernels list`.** Medido em 2026-12-12: push com `enable_gpu: true`
+    responde `Maximum batch GPU session count of 2 reached`; varri os **96**
+    kernels da conta por `kernels status` e so **um** estava ativo
+    (`santa-2026-lns-gpu`, QUEUED). Ou seja, a segunda vaga e sessao
+    interativa/zumbi fora da listagem, e nao ha subcomando do CLI para
+    cancela-la. Receita: (a) push **sem GPU** primeiro — ele passa na hora e
+    valida todo o pipeline (pip, dataset mount, features, braco CPU); (b)
+    deixar um loop de retry com `enable_gpu: true` rodando ate a vaga abrir;
+    (c) a UI (kaggle.com/code -> Sessions) e o unico lugar que mostra e
+    encerra essas sessoes. Nao gaste rodada procurando endpoint REST:
+    `/api/v1/kernels/status/...` da 404.
+52. **Wheel de `torch` vindo do PyPI e CPU-only, e `tabpfn` o aceita em
+    silencio.** Com GPU desabilitada o pip instala a build CPU; ai
+    `torch.cuda.get_device_name(0)` morre com
+    `AssertionError: Torch not compiled with CUDA enabled` — mensagem que
+    parece driver e e so wheel errado. Defesa no kernel: testar
+    `shutil.which("nvidia-smi")` (ha GPU fisica?) e `torch.cuda.is_available()`
+    (a build ve a GPU?); so reinstalar de
+    `https://download.pytorch.org/whl/cu124` quando as duas condicoes
+    divergem. E nunca ramificar o braco GPU em `HAS_TOKEN` sozinho: o gate
+    correto e `HAS_TOKEN and torch.cuda.is_available()`, senao o kernel
+    morre em vez de cair no braco CPU.
