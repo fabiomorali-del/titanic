@@ -349,11 +349,11 @@ marque como OBSOLETA e diga por que.
     wheel para torch 2.13), o fine-tune do Mitra e O(n^2) em 6954x17 e reduz
     `max_samples_support` 8192->2048 por OOM na RTX 3050, degradando o modelo
     (smoke deu -0.02358, artefato do truncamento); zero-shot cabe (14 s/dobra).
-45. **O limiar 0.5 ja e o otimo: ajustar o corte nao paga.** O "melhor limiar
-    global" engana — escolhido sobre todas as OOF, ganha +0.00288/+0.00115/
-    +0.00058 que e so otimismo do mesmo dado que escolhe e mede. Com limiar
-    ANINHADO (escolhe t no treino da dobra, aplica na validacao,
-    `src/threshold_probe.py`): **-0.00142** em media, IC implicito todo do lado
-    negativo -> sai. As OOF ja estao centradas (media p 0.497-0.501, alvo
-    0.5036), entao nao ha vies de calibracao a explorar. Corolario: quando um
-    "ganho de graca" aparece num grid, testar aninhado antes de acreditar.
+45. **O limiar 0.5 ja e o otimo — e isto JA estava provado (ver licao 14).** Ao
+    re-testar, caí numa duplicata: `src/nested_tau.py` faz o teste aninhado
+    completo (5 folds externos x 5 internos, delta -0.00226, negativo nas 3
+    seeds). O unico numero novo e o tamanho do engano: escolher o melhor
+    limiar SOBRE todo o OOF "ganha" +0.00288/+0.00115/+0.00058, e esse ganho e
+    puro otimismo do dado que escolhe e mede. Corolario de processo: antes de
+    escrever `X_probe.py`, listar `src/` e grepar LICOES por X — o repo ja tem
+    33 sondas e a probabilidade de repetir trabalho e alta.
