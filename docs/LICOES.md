@@ -460,3 +460,18 @@ marque como OBSOLETA e diga por que.
     `n_estimators` nao e caminho local; a unica saida honesta e GPU >= 16 GB
     ou aceitar "subsample do treino", que muda o metodo. Nao gaste rodada
     tentando calibrar esse parametro para caber em 6 GB.
+56. **O fine-tune do v3.5 roda em 6 GB — o piso e o modelo (~4 GiB) e o teto e
+    o numero de linhas, nao o `meta_dataset`.** Medido (RTX 3050 5,67 GiB,
+    AMP e checkpointing ligados por padrao):
+      1000 linhas de treino, ctx=512  -> FIT_OK, pico **4.07 GiB**
+      2000 linhas,            ctx=1024 -> FIT_OK, pico **4.16 GiB**
+      5564 linhas (fold inteiro), qualquer ctx -> OOM (4.81-4.87 GiB)
+    O modelo custa ~4 GiB so para existir em GPU; cada linha de treino soma o
+    resto. A conclusao anterior ("precisa de GPU >= 16 GB", licoes 46/55) vale
+    para o fold **inteiro**; a via local existe, mas so com treino subsampleado.
+    **E ela nao paga:** acc na dobra de validacao cai de 0.81541 (fold inteiro,
+    CatBoost) para 0.80276 (1000 linhas) e 0.77171 (2000 linhas) — o fine-tune
+    com pouco dado aprende menos que o baseline GBDT. Custo/beneficio fechado.
+    **Regra:** ao declarar "nao cabe", separar piso do modelo de custo por
+    linha; o primeiro e fixo, o segundo e o que se pode cortar, e cortar dado
+    mata a hipotese antes da memoria.
