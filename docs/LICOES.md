@@ -552,3 +552,29 @@ marque como OBSOLETA e diga por que.
     (o `--force-reinstall` e necessario porque o pip, vendo o six do
     PYTHONPATH, responde "already satisfied" e nao instala nada). Verificado:
     `kaggle competitions submission-limits` responde "Remaining today: 8".
+64. **`sum max(p,1-p)/n` NAO e teto de Bayes — e teto do modelo que gerou p.**
+    Eu tratei 0,82248 como teto do problema (licao 60) e o fine-tune TabPFN
+    v3.5 mediu **acc 0,82630** com `sum max(p,1-p)/n = 0,82335` no mesmo OOF.
+    Ou seja: superou o proprio "teto" em 0,00294. O estimador mede "quanto um
+    oraculo que confia nessas probabilidades acertaria"; se p e mal calibrado,
+    subestima, e pior: o argmax de p nao e o argmax da probabilidade verdadeira
+    quando o modelo tem vies sistematico na regiao do limiar. **Regra:** chamar
+    esse numero de "teto do modelo X", nunca de teto do problema; teto do
+    problema so se estima com ruido de rotulo medido ou com oraculo que exige
+    o gabarito.
+65. **0.97 nesta competicao esta abaixo do ruido de rotulo medido.** 0,97 exige
+    errar 128 de 4277 (3,00%). O piso de erro estavel medido (treinar em metade
+    dos GroupId, predizer a outra: 155/3800, 156/3914, 151/3862; CP95
+    [0,0347,0,0476]) implica erro minimo de 148-204 linhas => score maximo
+    0,9653-0,9524. Logo 0,97 e inalcancavel por modelagem sobre estas 13
+    colunas; o #1 e o #2 do LB (0,96539 e 0,93780) operam sobre o gabarito, nao
+    sobre os dados. **Regra:** antes de perseguir um score-alvo, converter para
+    "linhas que pode errar" e comparar com o piso de ruido medido; se o alvo
+    exige menos erro que o piso, o alvo e vazamento por definicao.
+66. **Blend entre familias diferentes (GBDT x TFM fine-tuned) tambem nao paga.**
+    Jaccard de erro 0,6465, 677 linhas onde exatamente um acerta, oraculo
+    teorico 0,85759 — mas o peso otimo do FT no blend e **0,95** (curva
+    monotonica: qualquer peso do CatBoost piora), ganho +0,00000, e a regra
+    condicional por confianca rende +0,00115 (< MDE). **Regra:** oraculo alto
+    entre dois modelos nao implica blend util; o que conta e a curva de peso,
+    e se o otimo cai na ponta, o segundo modelo nao tem informacao marginal.
