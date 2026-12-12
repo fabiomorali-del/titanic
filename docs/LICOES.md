@@ -494,3 +494,36 @@ marque como OBSOLETA e diga por que.
     a partir do agente (terminal ou background), prefixar
     `env -u PYTHONPATH -u PYTHONHOME`. E nao confundir com bug do projeto: o
     mesmo comando sem esse `env -u` falha, com ele passa, codigo identico.
+59. **Os canais "nao explorados" ja foram testados e nao pagam.** A hipotese de
+    que o teto e convencao e nao informacao foi testada contra os dados
+    (`src/canal_novo_probe.py`, `reports/canal_novo_probe.json`, 3 seeds x 5
+    folds, CatBoost, pareado Nadeau-Bengio vs BASELINE_GROUPS):
+      BASE  acc 0.81541 (16 feats)  <- referencia
+      PID   acc 0.81575 (20)  +0.00035  IC95 [+0.00005,+0.00064] p=0.151 -> inconclusivo
+      NAME  acc 0.81464 (22)  -0.00077  p=0.659 -> sai
+      BOTH  acc 0.81353 (26)  -0.00188  p=0.014 -> sai (piora)
+    `pid_combined` correlaciona 0.02149 com y. Ou seja: PassengerId ordinal e
+    tokens lexicais de Name — dois canais que a ablacao de 24 grupos nunca
+    incluiu explicitamente — nao carregam sinal utilizavel. **Regra:** antes de
+    declarar "existe informacao que nao exploramos", medir o canal num probe
+    barato; a resposta aqui foi nao, com numero.
+60. **Teto estimado deste dataset com as features atuais: 0.82248 (OOF
+    CatBoost calibrado, sum max(p,1-p)/n).** O modelo faz 0.81100 contra esse
+    teto: so 0.01148 de erro recuperavel — e ele esta concentrado na regiao
+    dificil (acordado E gastou, n=5040, acc 0.81905 vs teto 0.82928, ~860
+    linhas irredutiveis). **Nao ha +0.15 escondido nos dados.** O LB #2 desta
+    competicao (0.82183, 11 meses) e o #3 (0.82066, 5 anos) confirmam: o
+    patamar real e 0.82 e ele se sustenta ha anos. Qualquer score muito acima
+    disso nao representa modelagem melhor, e sim ajuste ao LB — que aqui e
+    calculado sobre 100% do teste (ver DOSSIE §1), ou seja, gabarito visivel.
+61. **O 0.96539 do LB nao e um teto a perseguir: e artefato de regra.** Numeros
+    verificados: 0.96539 = 4129/4277 corretas (148 erradas); o melhor score
+    sustentado do LB e 0.82183 (762 erradas). Racional do artefato: (a) o LB e
+    calculado em todo o teste e submissoes com mais de 60 dias saem
+    (DOSSIE §1), entao iterar contra ele e ver o gabarito; (b) o #1 tem **1
+    submissao** e 0.96539, enquanto 0.84+ tem 204/593/219 submissoes — a
+    assinatura de quem tem o gabarito, nao de quem tem o melhor modelo;
+    (c) P(X>=4129 | n=4277, p=0.81) = 2.2e-207, ou ~26 sigma. **Regra:** nunca
+    tratar outlier de LB como meta de modelagem antes de verificar se a regra
+    do LB permite o outlier. Perseguir 0.90+ aqui e perseguir vazamento, nao
+    matematica nova.
