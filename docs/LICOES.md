@@ -349,3 +349,11 @@ marque como OBSOLETA e diga por que.
     wheel para torch 2.13), o fine-tune do Mitra e O(n^2) em 6954x17 e reduz
     `max_samples_support` 8192->2048 por OOM na RTX 3050, degradando o modelo
     (smoke deu -0.02358, artefato do truncamento); zero-shot cabe (14 s/dobra).
+45. **O limiar 0.5 ja e o otimo: ajustar o corte nao paga.** O "melhor limiar
+    global" engana — escolhido sobre todas as OOF, ganha +0.00288/+0.00115/
+    +0.00058 que e so otimismo do mesmo dado que escolhe e mede. Com limiar
+    ANINHADO (escolhe t no treino da dobra, aplica na validacao,
+    `src/threshold_probe.py`): **-0.00142** em media, IC implicito todo do lado
+    negativo -> sai. As OOF ja estao centradas (media p 0.497-0.501, alvo
+    0.5036), entao nao ha vies de calibracao a explorar. Corolario: quando um
+    "ganho de graca" aparece num grid, testar aninhado antes de acreditar.
