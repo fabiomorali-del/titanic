@@ -437,3 +437,26 @@ marque como OBSOLETA e diga por que.
     aceitar "ha um workaround de memoria", checar QUAL das duas causas o
     erro e; o texto de ajuda do pacote lista as duas e a experiencia de OOM
     no fit (nao no predict) e a que fecha a via local.
+54. **`TabPFNCUDAOutOfMemoryError` NAO herda de `torch.cuda.OutOfMemoryError`
+    — e isso deixa qualquer fallback de OOM morto em silencio.** MRO medido:
+    `TabPFNCUDAOutOfMemoryError -> TabPFNOutOfMemoryError -> TabPFNError ->
+    Exception`; `issubclass(E, torch.cuda.OutOfMemoryError)` e **False**. Um
+    `except torch.cuda.OutOfMemoryError` em volta do fit nunca dispara: o
+    kernel (ou sonda) aborta na primeira tentativa em vez de reduzir o
+    contexto, e o log nao acusa nada de estranho — so um OOM normal. Correcao:
+    `except (torch.cuda.OutOfMemoryError, TabPFNCUDAOutOfMemoryError)`.
+    **Licao geral:** quando se escreve fallback de memoria, importar a excecao
+    do proprio pacote e verificar `issubclass` contra a do framework antes de
+    confiar no `except`. Embrulhar excecao de biblioteca em hierarquia propria
+    e comum e quebra o idioma.
+55. **O `n_finetune_ctx_plus_query_samples` NAO e o botao de memoria do
+    fine-tune.** Medido no fold 1 (seed 42, RTX 3050 5,67 GiB), com
+    `n_estimators=2`, `use_activation_checkpointing=True` e AMP ligado por
+    padrao (`use_amp` e True sempre que device=cuda, `finetuned_base.py:987`):
+    ctx **2048 -> 4.81 GiB**, ctx **1024 -> 4.87 GiB**, ctx **512 -> 4.87 GiB**,
+    os tres OOM. O pico nao cai com o parametro porque existe um piso fixo
+    (pesos do v3.5 + buffers de inferencia + ativacoes por estimador) que ja
+    passa do teto da placa. **Consequencia:** reduzir contexto, batch ou
+    `n_estimators` nao e caminho local; a unica saida honesta e GPU >= 16 GB
+    ou aceitar "subsample do treino", que muda o metodo. Nao gaste rodada
+    tentando calibrar esse parametro para caber em 6 GB.

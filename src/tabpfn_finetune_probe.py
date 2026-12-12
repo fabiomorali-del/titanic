@@ -32,15 +32,16 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 from sklearn.metrics import accuracy_score
-
 # tabpfn 10.3 importa is_pandas_df, removido no sklearn 1.10.
 import sklearn.utils._dataframe as _skdf
 if not hasattr(_skdf, "is_pandas_df"):
     _skdf.is_pandas_df = lambda X: isinstance(X, pd.DataFrame)
 
 from catboost import CatBoostClassifier  # noqa: E402
+import torch  # noqa: E402
 from tabpfn import TabPFNClassifier  # noqa: E402
 from tabpfn.constants import ModelVersion  # noqa: E402
+from tabpfn.errors import TabPFNCUDAOutOfMemoryError  # noqa: E402
 from tabpfn.finetuning import FinetunedTabPFNClassifier  # noqa: E402
 
 from cv import make_folds  # noqa: E402
@@ -121,9 +122,17 @@ def run_oof_ft(Xtr, y, cat_idx, seeds, max_folds, ft, scratch):
                 break
             out = scratch / f"seed{seed}_fold{i}"
             out.mkdir(parents=True, exist_ok=True)
-            m = _finetune(seed, cat_idx, ft)
-            m.fit(Xtr.iloc[tri], y[tri], output_dir=out)
-            prob[vai] = m.predict_proba(Xtr.iloc[vai])[:, 1]
+            try:
+                m = _finetune(seed, cat_idx, ft)
+                m.fit(Xtr.iloc[tri], y[tri], output_dir=out)
+                prob[vai] = m.predict_proba(Xtr.iloc[vai])[:, 1]
+                print(f"  ft seed {seed} fold {i}: ctx={ft['meta_dataset']}", flush=True)
+            except (torch.cuda.OutOfMemoryError, TabPFNCUDAOutOfMemoryError) as e:
+                # TabPFNCUDAOutOfMemoryError herda de TabPFNError, nao de
+                # torch.cuda.OutOfMemoryError (LICOES #54): filtrar so pelo
+                # segundo deixa o fallback morto em silencio.
+                print(f"  OOM ctx={ft['meta_dataset']}: {type(e).__name__}", flush=True)
+                raise
         oof[seed] = prob
         mask = ~np.isnan(prob)
         print(f"  finetune seed {seed}: acc {accuracy_score(y[mask], prob[mask] > 0.5):.5f} "

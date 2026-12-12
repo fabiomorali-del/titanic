@@ -215,7 +215,13 @@ def main():
     if HAS_TOKEN and torch.cuda.is_available():
         import gc
         from tabpfn.constants import ModelVersion
+        from tabpfn.errors import TabPFNCUDAOutOfMemoryError
         from tabpfn.finetuning import FinetunedTabPFNClassifier
+
+        # TabPFNCUDAOutOfMemoryError herda de TabPFNError, NAO de
+        # torch.cuda.OutOfMemoryError (LICOES #54). Filtrar pelo do torch
+        # deixa o fallback de memoria morto sem aviso.
+        OOM_ERRORS = (torch.cuda.OutOfMemoryError, TabPFNCUDAOutOfMemoryError)
 
         print(f"cuda: {torch.cuda.get_device_name(0)} | "
               f"{torch.cuda.get_device_properties(0).total_memory / 1e9:.1f} GB", flush=True)
@@ -242,9 +248,13 @@ def main():
                         prob[vai] = m.predict_proba(Xtr.iloc[vai])[:, 1]
                         print(f"  ft s{seed} f{i}: ctx={ctx}", flush=True)
                         break
-                    except torch.cuda.OutOfMemoryError as e:
+                    except OOM_ERRORS as e:
+                        # TabPFNCUDAOutOfMemoryError NAO herda de
+                        # torch.cuda.OutOfMemoryError (MRO: TabPFNError ->
+                        # Exception), entao filtrar so pelo do torch deixaria
+                        # o fallback morto. Ver LICOES #54.
                         last = e
-                        print(f"  OOM ctx={ctx}, reduzindo...", flush=True)
+                        print(f"  OOM ctx={ctx}: {type(e).__name__}, reduzindo...", flush=True)
                         gc.collect()
                         torch.cuda.empty_cache()
                 else:
