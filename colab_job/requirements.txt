@@ -1,0 +1,7 @@
+tabpfn==10.3.0
+catboost
+scikit-learn<1.10
+pandas
+numpy
+scipy
+torch
