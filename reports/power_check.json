@@ -1,0 +1,88 @@
+{
+  "design": {
+    "k_folds": 5,
+    "r_seeds": 3,
+    "n_train": 6954,
+    "n_valid": 1739
+  },
+  "se_naive_median": 0.001218,
+  "se_naive_range": [
+    0.000293,
+    0.002217
+  ],
+  "nadeau_bengio": {
+    "inflation_r1": 1.5001,
+    "inflation_r3": 2.1797,
+    "se_corrected_r1": 0.001827,
+    "se_corrected_r3": 0.002655
+  },
+  "mde80": {
+    "naive": 0.003413,
+    "corrected_r1": 0.005119,
+    "corrected_r3": 0.007439
+  },
+  "null_max_expected": {
+    "n_nulls": 14,
+    "quantile_50": {
+      "naive": 0.002024,
+      "nb_r1": 0.003036,
+      "nb_r3": 0.004412
+    },
+    "quantile_80": {
+      "naive": 0.002618,
+      "nb_r1": 0.003927,
+      "nb_r3": 0.005706
+    }
+  },
+  "largest_observed_delta": 0.00138,
+  "units_for_mde_0002": 44,
+  "units_for_mde_0005": 7,
+  "power_curve": {
+    "delta": [
+      0.001,
+      0.002,
+      0.003,
+      0.004,
+      0.005,
+      0.0075,
+      0.01,
+      0.015
+    ],
+    "poder_naive": [
+      0.1301,
+      0.3754,
+      0.6925,
+      0.9072,
+      0.984,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "poder_nb_r1": [
+      0.085,
+      0.1945,
+      0.3753,
+      0.5906,
+      0.7812,
+      0.984,
+      0.9998,
+      1.0
+    ],
+    "poder_nb_r3": [
+      0.0664,
+      0.1171,
+      0.2043,
+      0.3254,
+      0.4694,
+      0.8064,
+      0.9646,
+      0.9999
+    ]
+  },
+  "notes": [
+    "SE ingenuo derivado dos ICs registrados em ablation.csv (nao remedido).",
+    "MDE80 = 2.802 * SE, alpha=0.05 bilateral.",
+    "Nadeau-Bengio: SE_corr^2 = (1/(k*r) + n_te/n_tr) * sigma^2.",
+    "Unidades pareadas = dobras; 5 folds x N seeds."
+  ]
+}

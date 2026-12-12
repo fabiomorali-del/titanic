@@ -56,6 +56,36 @@ marque como OBSOLETA e diga por que.
     espelhos, hashes registrados no AGENTS.md.
 13. **O caminho de leitura do forum e o navegador, nao o CLI.** `kaggle` nao tem
     verbo de discussions e as chamadas manuais a endpoints internos devolvem 404.
+14. **Limiar ajustado por validacao aninhada perde; `tau=0.5` fica.** Medido em
+    `src/nested_tau.py`, 5 folds externos x 5 internos, grid 0.40-0.60, 3 seeds:
+    delta -0.00196 (p=0.519), -0.00138 (p=0.378), -0.00345 (p=0.024), media
+    -0.00226, **negativo nas 3**. A escolha de tau no fold interno nao transfere.
+    Regra: nao reabrir otimizacao de limiar sem mecanismo novo (ex.: custo
+    assimetrico). Evidencia: `reports/nested_tau.json`.
+15. **Efeito de feature se mede no retreino inteiro, nao dentro da celula.**
+    Cell3 mexeu em 16/13/9 casos dentro da celula (342 linhas) mas em
+    320/304/332 casos no dataset inteiro (8693). O efeito local e ruido perto do
+    colateral do retreino: delta global medio -0.00146 contra -0.00780 local.
+    Regra: sempre reportar o delta GLOBAL; acerto dentro de um subconjunto nao e
+    efeito no modelo.
+16. **Portao de decisao tem que ser comparado ao MDE do desenho.** Sobre os 14
+    grupos de `reports/ablation.csv`: SE pareado mediano 0.00122, logo
+    MDE80 = 2.8 x SE = **0.00341** para 3 seeds x 5 folds. O portao de +0.002 era
+    60% do MDE — abaixo da resolucao do teste. Para MDE 0.002 sao necessarias
+    ~44 unidades pareadas (~9 seeds x 5 folds). Regra: declarar o MDE junto com o
+    portao; portao < MDE nao e teste, e moeda. Os vereditos "sai" de 24 grupos
+    valem como "o desenho nao distingue", nao como "nao ha ganho".
+17. **O melhor de N experimentos nulos e estatistica de ordem, nao achado.**
+    Medido: com sigma 0.00122, o maximo esperado de 14 deltas nulos e +0.00213;
+    o maximo observado entre os 14 grupos foi +0.00138 e nenhum passou do maximo
+    esperado (0/14). Regra: comparar o melhor delta ao quantil 1-1/N da
+    distribuicao nula, nunca a zero. "O melhor grupo" e o maior de N sorteios.
+18. **Media de probabilidades entre seeds e ganho real e sai de graca.** OOF
+    pareado: +0.0046/+0.00161/+0.00437, media +0.00353, positivo 3/3 seeds e
+    11/15 dobras (`reports/stack_probe.json`, bloco `seed_average`). Superficie
+    medida: 8.8% das linhas trocam de classe entre seeds; no test, flip rate 8.04%
+    com 5 seeds. LB confirmou a direcao (0.80360 -> 0.80617, ref 59729746).
+    Regra: a predicao final e media de >=5 seeds; nao reverter para seed unica.
 
 ---
 
@@ -187,3 +217,46 @@ marque como OBSOLETA e diga por que.
     existir e falhou tres vezes seguidas; cada falha custou uma rodada. Regra da
     licao 17 reforcada: `python -c` de 5 linhas construindo o frame antes de
     lancar o grid completo.
+28. **Repetir a licao 23 num script novo, porque nao tinha assert.** Em
+    `diagnose_cell3.py` escrevi `g_minus = changed & (b_pred==1) & (y==0)`, que e
+    FP->TN — ou seja, um **ganho**, nao uma perda — e nunca contei as duas perdas
+    reais (TN->FP e TP->FN). O script reportou `G+ 15 / G- 0 / net +15` enquanto a
+    acuracia dentro da celula caia 0.78 ponto nas 3 seeds. O verdadeiro e
+    **+15 / -23 / net -8**. Correcao: as quatro transicoes explicitas
+    (`fn_to_tp`, `fp_to_tn`, `tn_to_fp`, `tp_to_fn`) mais um
+    `assert G_net == delta(tp+tn)`. Regra: licao que ja foi cometida vira
+    invariante executavel no codigo, senao volta.
+29. **Escrever o texto de leitura antes de olhar o numero.** Em `noise_probe.py`
+    deixei no JSON a frase "excesso ~0 sobre a permutacao => nao ha dependencia de
+    grupo", e o medido foi 0.5545 contra 0.5005 (+5.4pp, p<0.005) — o oposto.
+    O texto ia para o relatorio como conclusao. Correcao: o campo de leitura e
+    gerado por codigo a partir do numero (bloco `verdicts`), nunca digitado a mao.
+    Regra: nenhuma frase avaliativa no artefato sem ser derivada do valor medido.
+    Corolário: quando o log e o JSON do mesmo script divergem (aconteceu em
+    `error_agreement`: log "inconclusivo", JSON "sai" com os mesmos números), um
+    dos dois é de execução anterior ao patch. Reconciliar RE-EXECUTANDO, nunca
+    escolhendo o número mais conveniente.
+30. **Usar LB como evidencia de magnitude.** n=4277 e p~0.806 dao erro de
+    amostragem 0.00605 no LB; diferenca abaixo de ~0.012 e indistinguivel. O
+    +0.00257 conseguido e confirmacao de DIRECAO de um efeito ja medido em OOF
+    pareado (+0.00353), nao prova de tamanho. Regra: LB confirma sinal, nunca
+    quantifica ganho — e duas submissoes seguidas nao medem delta por diferenca
+    de score.
+31. **Confundir SE da média com SE de uma unidade.** Em `power_check.py` a
+    primeira versão calculava "unidades pareadas para MDE 0.002" usando o SE
+    mediano das 14 ablacoes (que e o SE da MEDIA de 15 dobras) como se fosse o
+    desvio de UMA dobra; deu 3 unidades, quando o certo e 44. O desvio de uma
+    dobra e `se_mean * sqrt(n_unidades)`. Correcao: assert de faixa
+    (`30 <= unidades <= 60`) para o valor conhecido por calculo manual — a
+    invariante executavel pegou o erro antes de virar numero no relatorio.
+    Regra: ao converter SE de media para SE de unidade, escrever a identidade
+    (SE_n = sd/sqrt(n)) e deixar um assert com o valor conferido a mao.
+32. **Medir poder com o teste ingenuo de CV.** O SE pareado calculado a partir
+    da dispersao entre dobras subestima a incerteza porque os treinos das
+    dobras se sobrepõem (Nadeau & Bengio, 2003):
+    `SE² = (1/(k*r) + n_te/n_tr) * sigma²`. No nosso desenho (3x5,
+    n_te/n_tr = 1739/6954) o fator e 1.50, e o MDE80 sobe de **0.00341** para
+    **0.00512** — a resolucao real e 50% pior do que reportamos na primeira
+    rodada. Regra: todo MDE publicado neste repo carrega a versao corrigida,
+    e "sai" com |delta| < 0.005 se le "o desenho nao distingue", nunca "o
+    efeito nao existe". Artefato: `src/power_check.py` -> `reports/power_check.json`.
