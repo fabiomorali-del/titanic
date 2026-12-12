@@ -1,0 +1,58 @@
+{
+ "model": "catboost",
+ "seeds": [
+  42,
+  7,
+  2024
+ ],
+ "configs": {
+  "base": {
+   "cv_mean": 0.81541,
+   "cv_std": 0.00649
+  },
+  "base+GRP_SPEND_SHARE": {
+   "cv_mean": 0.81518,
+   "cv_std": 0.00847,
+   "delta": -0.00023,
+   "ci95": [
+    -0.0028,
+    0.00233
+   ],
+   "p_value": 0.85,
+   "verdict": "sai"
+  },
+  "base+GRP_AGE": {
+   "cv_mean": 0.81548,
+   "cv_std": 0.00818,
+   "delta": 8e-05,
+   "ci95": [
+    -0.00176,
+    0.00191
+   ],
+   "p_value": 0.9299,
+   "verdict": "sai"
+  },
+  "base+CABIN_OCC": {
+   "cv_mean": 0.81525,
+   "cv_std": 0.00787,
+   "delta": -0.00015,
+   "ci95": [
+    -0.00233,
+    0.00202
+   ],
+   "p_value": 0.8816,
+   "verdict": "sai"
+  },
+  "base+ALL_GROUP_REL": {
+   "cv_mean": 0.81502,
+   "cv_std": 0.00821,
+   "delta": -0.00038,
+   "ci95": [
+    -0.00281,
+    0.00205
+   ],
+   "p_value": 0.7398,
+   "verdict": "sai"
+  }
+ }
+}

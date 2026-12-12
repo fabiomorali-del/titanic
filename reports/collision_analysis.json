@@ -1,0 +1,41 @@
+{
+ "rows": [
+  {
+   "level": "gross",
+   "n_used": 7572,
+   "groups": 2004,
+   "collisions": 966,
+   "rows_in_collision": 7655,
+   "disagreement": 0.22038,
+   "disagreement_n": 1687
+  },
+  {
+   "level": "medium",
+   "n_used": 7572,
+   "groups": 4081,
+   "collisions": 1573,
+   "rows_in_collision": 6185,
+   "disagreement": 0.18416,
+   "disagreement_n": 1139
+  },
+  {
+   "level": "fine",
+   "n_used": 7572,
+   "groups": 7434,
+   "collisions": 911,
+   "rows_in_collision": 2170,
+   "disagreement": 0.13088,
+   "disagreement_n": 284
+  },
+  {
+   "level": "raw",
+   "n_used": 6764,
+   "groups": 8675,
+   "collisions": 17,
+   "rows_in_collision": 35,
+   "disagreement": 0.08571,
+   "disagreement_n": 3
+  }
+ ],
+ "caveat": "desacordo condicional as linhas colidentes; NAO e piso de Bayes"
+}

@@ -1,0 +1,4 @@
+model,cv_mean,cv_std,n_folds,seeds,delta_vs_best,ci95_low,ci95_high,p_value,significantly_worse
+catboost,0.81541,0.00649,15,"42,7,2024",0.0,0.0,0.0,1.0,False
+lightgbm,0.81107,0.00797,15,"42,7,2024",-0.00433,-0.00736,-0.0013,0.0084,True
+xgboost,0.80916,0.00809,15,"42,7,2024",-0.00625,-0.00931,-0.0032,0.0006,True

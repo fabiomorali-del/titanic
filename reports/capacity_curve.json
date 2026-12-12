@@ -1,0 +1,37 @@
+[
+ {
+  "depth": 3,
+  "iterations": 300,
+  "cv": 0.80559,
+  "train": 0.81847,
+  "gap": 0.01287
+ },
+ {
+  "depth": 4,
+  "iterations": 400,
+  "cv": 0.81138,
+  "train": 0.83625,
+  "gap": 0.02487
+ },
+ {
+  "depth": 6,
+  "iterations": 600,
+  "cv": 0.81541,
+  "train": 0.8814,
+  "gap": 0.06599
+ },
+ {
+  "depth": 8,
+  "iterations": 800,
+  "cv": 0.81357,
+  "train": 0.93179,
+  "gap": 0.11823
+ },
+ {
+  "depth": 10,
+  "iterations": 1000,
+  "cv": 0.81061,
+  "train": 0.9648,
+  "gap": 0.15419
+ }
+]

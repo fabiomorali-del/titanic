@@ -1,0 +1,40 @@
+{
+ "n_qubits": 9,
+ "n_features": 9,
+ "train_cap": 300,
+ "epochs": 25,
+ "baseline_reference": 0.80962,
+ "seeds": [
+  {
+   "seed": 42,
+   "vqc_mean": 0.61601,
+   "vqc_std": 0.01384,
+   "vqc_folds": [
+    0.60667,
+    0.62047,
+    0.6153,
+    0.63924,
+    0.59839
+   ],
+   "logreg_mean": 0.75613,
+   "logreg_std": 0.00429
+  },
+  {
+   "seed": 7,
+   "vqc_mean": 0.606,
+   "vqc_std": 0.00814,
+   "vqc_folds": [
+    0.60782,
+    0.61127,
+    0.6153,
+    0.59148,
+    0.60414
+   ],
+   "logreg_mean": 0.75222,
+   "logreg_std": 0.00902
+  }
+ ],
+ "best_vqc": 0.61601,
+ "best_logreg": 0.75613,
+ "verdict": "VQC NAO supera a regressao logistica nas mesmas features e dobras"
+}

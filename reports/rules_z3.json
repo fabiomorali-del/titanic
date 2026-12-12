@@ -1,0 +1,33 @@
+{
+ "exclusivity": {
+  "both_match_satisfiable": false
+ },
+ "coverage": {
+  "train": {
+   "mars_child": 174,
+   "europa_cryo": 911,
+   "union": 1085,
+   "overlap": 0,
+   "pct": 12.48
+  },
+  "test": {
+   "mars_child": 59,
+   "europa_cryo": 463,
+   "union": 522,
+   "overlap": 0,
+   "pct": 12.2
+  }
+ },
+ "confidence": {
+  "mars_child": {
+   "n": 174,
+   "transported": 174,
+   "violations": 0
+  },
+  "europa_cryo": {
+   "n": 911,
+   "transported": 901,
+   "violations": 10
+  }
+ }
+}

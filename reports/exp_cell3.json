@@ -1,0 +1,56 @@
+{
+ "model": "catboost",
+ "seeds": [
+  42,
+  7,
+  2024
+ ],
+ "band": 400,
+ "n_min": 100,
+ "lift_min": 0.1,
+ "runs": {
+  "base": {
+   "cv_mean": 0.81541,
+   "cv_std": 0.00649
+  },
+  "direct_cell3": {
+   "cv_mean": 0.81349,
+   "cv_std": 0.00841,
+   "delta": -0.00192,
+   "ci95": [
+    -0.00408,
+    0.00025
+   ],
+   "p_value": 0.0784,
+   "note": "INFLADO: celula escolhida olhando o train inteiro"
+  },
+  "nested_lift": {
+   "cv_mean": 0.81372,
+   "cv_std": 0.00863,
+   "delta": -0.00169,
+   "ci95": [
+    -0.00452,
+    0.00115
+   ],
+   "p_value": 0.2229,
+   "cells_found_per_fold": [
+    5,
+    4,
+    4,
+    5,
+    5,
+    4,
+    5,
+    5,
+    4,
+    4,
+    5,
+    4,
+    6,
+    4,
+    6
+   ],
+   "note": "HONESTO: mapa de celulas aprendido dentro de cada dobra de treino"
+  }
+ }
+}

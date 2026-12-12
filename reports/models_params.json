@@ -1,0 +1,37 @@
+{
+ "lightgbm": {
+  "n_estimators": 200,
+  "learning_rate": 0.05,
+  "num_leaves": 31,
+  "colsample_bytree": 0.8,
+  "subsample": 0.8,
+  "subsample_freq": 1,
+  "min_child_samples": 20,
+  "cat_smooth": 10,
+  "cat_l2": 10,
+  "random_state": 2024,
+  "verbose": -1
+ },
+ "xgboost": {
+  "n_estimators": 400,
+  "learning_rate": 0.05,
+  "max_depth": 6,
+  "colsample_bytree": 0.8,
+  "subsample": 0.8,
+  "min_child_weight": 3,
+  "reg_lambda": 1.0,
+  "random_state": 2024,
+  "eval_metric": "logloss",
+  "tree_method": "hist",
+  "enable_categorical": true
+ },
+ "catboost": {
+  "iterations": 600,
+  "learning_rate": 0.05,
+  "depth": 6,
+  "l2_leaf_reg": 3.0,
+  "random_seed": 2024,
+  "verbose": 0,
+  "allow_writing_files": false
+ }
+}
