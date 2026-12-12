@@ -19,7 +19,7 @@ Em `$HERMES_COLAB_OUTPUT_DIR`:
     state.json      progresso por dobra -> retoma em vez de reiniciar
     oof.npz         probabilidades OOF (cat_<seed>, ft_<seed>, y)
     resultado.json  per_seed + pareado + veredito
-    submission.csv  PassengerId, Transported
+    submission.csv  PassengerId, Transported
 
 `HERMES_PROGRESS {"step":n,"total":15,"label":...}` no stdout para o plugin.
 
