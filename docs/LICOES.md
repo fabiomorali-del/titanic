@@ -423,3 +423,17 @@ marque como OBSOLETA e diga por que.
     divergem. E nunca ramificar o braco GPU em `HAS_TOKEN` sozinho: o gate
     correto e `HAS_TOKEN and torch.cuda.is_available()`, senao o kernel
     morre em vez de cair no braco CPU.
+53. **O OOM local do fine-tune e no FIT, nao no predict — e isso decide o
+    caminho.** O aviso do tabpfn lista duas causas (test set grande vs treino
+    grande) e manda distinguir rodando `predict_proba(X_test[:1])`. Feito o
+    teste instrumentado (`src/tabpfn_finetune_probe.py` com marcadores
+    MARK FIT_OK/FIT_FAIL): a sequencia real e
+    `MARK fold_train 6954 val 1739` -> `MARK instanciado` ->
+    `MARK FIT_FAIL TabPFNCUDAOutOfMemoryError`. Ou seja, **o fit nunca
+    completa**: o predict nunca e alcancado e fatiar o predict (a receita
+    "split into batches" do aviso) nao ajuda em nada. E a causa 2, cuja
+    unica saida e "subsample your training data" — o que muda o metodo e
+    deixa de ser o fine-tune do notebook honesto. **Corolario:** antes de
+    aceitar "ha um workaround de memoria", checar QUAL das duas causas o
+    erro e; o texto de ajuda do pacote lista as duas e a experiencia de OOM
+    no fit (nao no predict) e a que fecha a via local.
