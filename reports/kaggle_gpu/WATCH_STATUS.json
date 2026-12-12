@@ -1,9 +1,12 @@
 {
-  "state": "pushed",
+  "state": "error",
   "started_at": "2026-12-12 16:34:49 -03",
   "attempts": 7,
-  "updated_at": "2026-12-12 17:05:04 -03",
+  "updated_at": "2026-12-12 18:48:24 -03",
   "last_message": "Kernel version 4 successfully pushed.  Please check progress at https://www.kaggle.com/code/fabiomorali/spaceship-tabpfn-v35-finetune",
   "pushed_at": "2026-12-12 17:05:04 -03",
-  "push_version": "Kernel version 4 successfully pushed.  Please check progress at https://www.kaggle.com/code/fabiomorali/spaceship-tabpfn-v35-finetune"
+  "push_version": "Kernel version 4 successfully pushed.  Please check progress at https://www.kaggle.com/code/fabiomorali/spaceship-tabpfn-v35-finetune",
+  "finished_at": "2026-12-12 18:48:24 -03",
+  "verdict_ft": null,
+  "verdict_blend": null
 }

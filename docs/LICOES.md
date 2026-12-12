@@ -671,3 +671,32 @@ marque como OBSOLETA e diga por que.
     causa real. **Regra:** (i) comparar todos os PARES de seeds, nao contra uma
     referencia; (ii) ordenar invariantes do mais especifico para o mais derivado
     (colapso/identidade antes de consistencia numerica).
+79. **O `invsqrt` do QCC nao transfere nada para o Titanic** — e um circuito
+    quantico de 36 qubits que calcula 1/sqrt(x) em GF(2^m) (Frobenius linear,
+    sqrt(x)=x^{2^{m-1}}, 0 multiplicacoes; ver `methods/sqrt-linear-frobenius.md`
+    e `methods/itoh-tsujii-inversion.md` da biblioteca). Outro dominio. **Mas a
+    biblioteca QCC em volta dele corrigiu dois erros meus na mesma rodada.**
+    Regra: quando o usuario cita um projeto irmao, o valor nao esta no artefato
+    citado e sim nos METODOS destilados ao lado dele.
+80. **Meu "zero acertos contra o acaso" no k-NN era vies de olhar para o lado
+    errado, nao evidencia de ruido.** Seguindo `methods/trace-autopsy.md` +
+    `methods/self-report-exclusion.md`: o centroide dos 1.261 "ambos-errados"
+    pode ser anti-alinhado. O numero que eu dei ao usuario (k-NN 21%, "pior que
+    o acaso") NAO prova ausencia de informacao — k-NN com distancia euclidiana
+    em features sem curadoria e um estimador fraco; ele falha tambem no subconjunto
+    onde ha sinal, se o sinal estiver em poucas colunas. **Regra:** "modelo fraco
+    acerta menos que o acaso numa subpopulacao" e sinal de modelo inadequado,
+    nunca de "nao ha estrutura". Para afirmar ausencia de estrutura, usar pureza
+    de vizinhos (que e livre de modelo), nao acuracia do voto.
+81. **O veredito "FT entra" precisa qualificacao, e o "ensemble melhor" caiu.**
+    Reanalise com os gates da biblioteca, por linha:
+    - McNemar EXATO por seed: s42 n01=405/n10=272 p=3.6e-07; s7 363/287 p=3.2e-03;
+      s2024 379/270 p=2.2e-05. O efeito FT vs CatBoost e real e forte por linha.
+    - Mas o p=0.0400 que eu reportei e Nadeau-Bengio sobre 3 seeds (conservador
+      e de outra familia). Com correcao de multiplicidade Sidak para N=24
+      experimentos, o limiar e 0.002135: **s7 NAO passa** (0.0032), s42 e s2024 passam.
+    - **O ensemble das 3 seeds NAO supera a melhor seed**: delta +0.00115,
+      p=0.48. Eu afirmei "ensemble 0.8275 melhor que 0.82630" — e ruido. Retratado.
+    **Regra:** reportar sempre o p do teste que corresponde a pergunta (McNemar
+    por linha para "este modelo acerta mais nestas linhas"), e nunca promover
+    ensemble sem o par ensemble-vs-melhor-seed medido.

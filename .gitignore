@@ -3,3 +3,5 @@ data/
 submission.csv
 __pycache__/
 *.pyc
+# checkpoints/outputs de GPU (9-12 GB, fora do git)
+reports/kaggle_gpu/output/

@@ -85,3 +85,10 @@
 [2026-12-12 18:19:13 -03]   ... "KernelWorkerStatus.RUNNING"
 [2026-12-12 18:21:14 -03]   ... "KernelWorkerStatus.RUNNING"
 [2026-12-12 18:23:15 -03]   ... "KernelWorkerStatus.RUNNING"
+[2026-12-12 18:25:16 -03]   ... "KernelWorkerStatus.RUNNING"
+[2026-12-12 18:27:17 -03]   ... "KernelWorkerStatus.RUNNING"
+[2026-12-12 18:29:17 -03]   ... "KernelWorkerStatus.RUNNING"
+[2026-12-12 18:31:18 -03]   ... "KernelWorkerStatus.RUNNING"
+[2026-12-12 18:33:24 -03] execucao terminou com ERROR
+[2026-12-12 18:48:24 -03] download exit=124
+[2026-12-12 18:48:24 -03] execucao ERROR; log em reports/kaggle_gpu/
