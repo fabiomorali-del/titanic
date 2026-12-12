@@ -298,3 +298,20 @@ marque como OBSOLETA e diga por que.
     `pd.api.types.is_numeric_dtype` para separar categorica de numerica. Mesma
     familia do erro do `pd.NA` em `astype(str)`: no pandas 3, decidir por dtype
     nominal e fragil.
+38. **A reablacao do CatBoost matou a hipotese "feature mascarada por ordem".**
+    Os "sai" antigos dos grupos vieram do LightGBM, que trata categorica como
+    ordem de aparecimento; esperavamos que o CatBoost (estatistica de alvo
+    ordenada) resgatasse 1-2 grupos. Medido (`src/cb_ablation.py`, 16 grupos):
+    nenhum — max |delta| 0.00188, min p 0.465, todos abaixo do MDE 0.00512. O
+    eixo de feature por linha esta efetivamente fechado sob as duas familias de
+    GBM. So resta modelo novo (fine-tuning), nao mais feature.
+39. **Cisao familia-cabina e mecanica real mas nula.** Quantas cabines
+    DISTINCTAS o grupo ocupa: a fracao ocupada cai de 1.0 (solo) para 0.17-0.25
+    em grupos de 5-8 (`data`), entao e sinal, nao ruido. Medido: delta -0.00165,
+    IC [-0.00716, +0.00386], p 0.567 -> sai. O sinal de "coesao fisica" ja esta
+    em CabinCount/Pos; a feature nova nao carrega nada que o GBDT nao tenha.
+    Confirma o proprio caveat do modelo que a propôs ("espero <= 0.001").
+40. **`mitra` no PyPI e a coisa errada.** O pacote `pip install mitra` (1.0.4)
+    e uma biblioteca de operacoes de MATRIZ, nao o TFM da Amazon. O Mitra
+    tabular (TFM, pesos Apache-2.0) e `autogluon/mitra-classifier` no
+    HuggingFace, nao um pip. Desinstalei o pip-falso; nao confundir os dois.

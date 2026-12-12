@@ -47,6 +47,7 @@ FEATURE_GROUPS = [
     "GRP_SPEND_SHARE",  # gasto pessoal / gasto do grupo
     "GRP_AGE",          # desvio da idade contra a mediana do grupo + e a crianca?
     "CABIN_OCC",        # ocupacao da cabine (distinta de GroupSize)
+    "CABIN_SPREAD",     # quantas cabines distintas o grupo ocupa (cisao familia-cabina)
 ]
 
 BASELINE_GROUPS = [
@@ -171,6 +172,18 @@ def build_features(
         occ = d.groupby("Cabin").PassengerId.transform("count")
         d["CabinOcc"] = occ.where(d.Cabin.notna(), np.nan)
 
+    if "CABIN_SPREAD" in active:
+        # Cisao familia-cabina: quantas cabines DISTINTAS o grupo ocupa.
+        # Medida no dado: a fracao de cabines ocupadas cai de 1.0 (solo)
+        # para 0.17-0.25 em grupos de 5-8 — a coerencia intra-grupo so
+        # vale quando o grupo compartilha espaco fisico; com a familia
+        # espalhada em cabines/lados, o sinal de bloco quebra.
+        spread = d.groupby("Group")["Cabin"].transform(
+            lambda s: s.dropna().nunique()
+        )
+        d["CabinSpread"] = spread.astype(float)
+        d["CabinSpreadFrac"] = (spread / d["GroupSize"].replace(0, np.nan)).astype(float)
+
     if "IMPUTE_GROUP" in active:
         for col in ["HomePlanet", "Destination", "CryoSleep", "VIP"]:
             mode = d.groupby("Group")[col].transform(
@@ -228,6 +241,8 @@ def build_features(
         cols += ["AgeVsGroup", "IsGroupChild", "GrpAgeSpread"]
     if "CABIN_OCC" in active:
         cols += ["CabinOcc"]
+    if "CABIN_SPREAD" in active:
+        cols += ["CabinSpread", "CabinSpreadFrac"]
     if "SURNAME" in active:
         cols += ["FamilySize"]
     if "MISSING_FLAGS" in active:
