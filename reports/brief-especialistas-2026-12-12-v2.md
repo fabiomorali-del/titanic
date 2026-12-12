@@ -117,3 +117,32 @@ INFERIDO
   abaixo do MDE, e o teste muda a distribuicao (shift de cabin).
 - "Use LB para escolher": o LB desta competicao e calculado sobre todo o teste;
   cada envio e uma consulta ao gabarito e 8 restam.
+
+## 7. Atualizacao — o que ja foi medido depois desta versao
+
+Nao respondam as perguntas 3 e 4 como se estivessem abertas; as duas foram
+fechadas por medicao em 12/12, com teste pareado de 15 unidades:
+
+1) **Sobrenome como identidade familiar** (`src/surname_probe.py`): delta por
+   seed +0.00046 / +0.00092 / -0.00161; pareado -0.00008, IC95 corrigido
+   [-0.00528, +0.00513], p=0.977. Nulo. Cabine, grupo e posicao ja codificam a
+   familia, e o CatBoost ja aplica estatistica de alvo ordenada nas categoricas.
+2) **TabICLv2** (modelo de fundacao aberto, INRIA; ELO 1565 no TabArena contra
+   1394 do CatBoost tunado): sozinho -0.00698, IC [-0.02117, +0.00721]; blend
+   50/50 +0.00050, IC [-0.00840, +0.00940]. Nulo. O smoke de uma dobra dava
+   +0.00748 — a licao e que uma dobra nao mede nada.
+3) **Suavizacao intra-grupo** (usar os +5.4pp de coerencia intra-grupo ja
+   medidos): lambda 0.5 -> -0.00169, IC [-0.00538, +0.00201]; lambda 1.0
+   derruba para 0.760. A coerencia ja esta dentro das features.
+4) **Mais seeds**: 5 e o ponto de parada. Correlacao media entre seeds 0.9841;
+   15 vs 5 = -0.00150, IC [-0.00589, +0.00290].
+
+Portanto a pergunta 4 agora e mais estreita, e vale so para ela a resposta:
+existe caminho para >= +0.005 **sem feature nova**? O unico eixo com evidencia
+externa que sobrou e TabPFN-3.5 com fine-tuning por dobra (o notebook publico
+honesto chega a CV 0.82020 fazendo isso), que exige aceite de licenca e token
+da Prior Labs. Fora disso, a resposta defensavel e congelar.
+
+Evidencia externa sobre o instrumento: discussao Kaggle 712563 relata o mesmo
+codigo rodado 8 vezes com notas de 0.80230 a 0.82069 neste LB. O LB nao
+distingue modelos separados por menos de ~0.01; ele confirma, nao decide.

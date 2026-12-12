@@ -273,3 +273,28 @@ marque como OBSOLETA e diga por que.
     dobra como `mean(pred>0.5)` em vez de acuracia contra `y`, e reportou
     -0.00805 com +0.00046 por seed. Corrigido e travado por `assert` de
     invariante (media das dobras == media dos deltas por seed).
+34. **Modelo de fundacao aberto nao e ganho automatico.** TabICLv2 (INRIA, pesos
+    abertos, ELO 1565 no TabArena contra 1394 do CatBoost tunado) medido nas
+    mesmas 15 unidades: -0.00698, IC95 corrigido [-0.02117, +0.00721], p=0.35
+    (`src/tabicl_probe.py`). Blend 50/50: +0.00050, IC [-0.00840, +0.00940] —
+    indistinguivel de zero. Corolario duro: o smoke de UMA dobra deu +0.00748 e
+    teria virado "entra" se o criterio fosse frouxo. Smoke testa encanamento,
+    nunca decide; e estimativa com menos de 15 unidades nao vale como medida.
+35. **Coerencia intra-grupo medida nao se traduz em suavizacao.** Os +5.4pp de
+    concordancia intra-grupo (`noise_probe`) convidam a puxar a probabilidade de
+    cada passageiro para a media do grupo. Medido: lambda 0.5 -> -0.00169, IC
+    [-0.00538, +0.00201]; lambda 1.0 -> 0.760 (destroi). A coerencia ja esta
+    dentro das features (CabinCount, Pos, deck, gasto); o que resta de sinal
+    individual e justamente o que decide (`src/group_smooth_probe.py`).
+36. **Cinco seeds e o ponto de parada.** Correlacao media entre seeds 0.9841:
+    a media so remove ~1.6% da variancia. Medido em 15 seeds x 5 folds:
+    1 -> 0.81433, 3 -> 0.81893, 5 -> 0.81778, 9 -> 0.81790, 15 -> 0.81629;
+    pareado 15 vs 5 = -0.00150, IC [-0.00589, +0.00290]. Nao gastar compute em
+    15/30 seeds (`src/seed_curve.py`).
+37. **pandas 3 mudou o dtype de string e isso quebra `cat_features`.**
+    `astype(object)` e `astype(str)` passam a reportar dtype `str`, nao `object`;
+    o teste `X[c].dtype == object` devolve False, a coluna entra no CatBoost como
+    numerica e estoura em "Cannot convert 'Europa' to float". Usar
+    `pd.api.types.is_numeric_dtype` para separar categorica de numerica. Mesma
+    familia do erro do `pd.NA` em `astype(str)`: no pandas 3, decidir por dtype
+    nominal e fragil.

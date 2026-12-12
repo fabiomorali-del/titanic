@@ -26,7 +26,8 @@ envio é uma consulta ao gabarito e não pode ser usado para escolher feature.
 
 Experimentos: `src/ablation.py`, `src/noise_probe.py`, `src/shift_check.py`,
 `src/stack_probe.py`, `src/error_agreement.py`, `src/groupkfold_probe.py`,
-`src/tabpfn_probe.py`, `src/surname_probe.py`. Cada um grava um JSON em
+`src/tabpfn_probe.py`, `src/tabicl_probe.py`, `src/surname_probe.py`,
+`src/group_smooth_probe.py`, `src/seed_curve.py`. Cada um grava um JSON em
 `reports/` com veredito gerado por código.
 
 ## Regra de publicação (permanente)
