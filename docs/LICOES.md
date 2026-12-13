@@ -1268,3 +1268,20 @@ marque como OBSOLETA e diga por que.
     **Decisão de submissão:** +0.00242 OOF com fator de transferência ~0.5
     (licão #104) projeta ~+0.0012 no LB. Custa 1 de 7 slots restantes e o arquivo
     é um recorte de um já validado (troca `>=0.5` por `>=0.515`).
+112. **Mudar só o limiar não desemparelha o OOF: copie o `oof.npz` para o
+    diretório novo em vez de usar `--allow-unpaired-oof`.** O guardrail de
+    submissão bloqueou `thr515` porque o `oof.npz` estava no diretório do `nest4`.
+    Estava certo em bloquear, mas a resposta certa não é a flag de bypass.
+    - O `oof.npz` guarda **probabilidades**, não rótulos: o limiar só muda a
+      decisão. Logo o OOF de `n4@0.515` é *literalmente o mesmo arquivo* do
+      `n4@0.500` (sha256 idêntico `40f8e9ee…`), e o pareamento
+      OOF↔submissão é **verdadeiro**, não presumido.
+    - VERIFICADO no mesmo `oof.npz`: `acc@0.500 = 0.82940`,
+      `acc@0.515 = 0.83182` — o +0.00242 aparece no OOF pareado.
+    - `--allow-unpaired-oof` diz "não confirmei o pareamento"; aqui ele *está*
+      confirmado. Usar a flag registraria uma dúvida falsa e enfraqueceria o
+      guardrail para a próxima vez.
+    **Regra:** quando a variante só reusa as probabilidades de um run validado,
+    copiar o `oof.npz` para o diretório da submissão — isso restaura o pareamento
+    de fato. Reserved `--allow-unpaired-oof` para quando o OOF vier mesmo de
+    outro pipeline, que é exatamente o caso que queimou um slot antes.
