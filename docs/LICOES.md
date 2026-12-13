@@ -1482,3 +1482,39 @@ marque como OBSOLETA e diga por que.
     benchmark e a variância de repetição do mesmo pipeline. Aqui a variância de
     execução (~0.018) é **7×** o ganho que perseguimos (+0.0024) — perseguir
     deltas abaixo da variância de seed é ruído por construção.
+123. **49% de TODO o erro do FT está no Deck G, e a pior subcélula tem o FT pior
+    que prever-tudo-1. Não é limiar: é falta de discriminação.** Mapa de erro que
+    localiza o problema (o resíduo não é uniforme).
+    - Deck G: **n=2559, erro 0.2825 = 723 dos 1483 erros (49%)**. Os outros decks
+      ficam em 0.04–0.17 (B 0.0411, C 0.0495, E 0.1655, F 0.1464). G por centena
+      de cabine: pior em `100s` (0.391) e `300s` (0.401), melhor em `900s` (0.161)
+      e `1000s` (0.190) — as faixas de alta taxa.
+    - Subcélula **G + Earth + CryoSleep=True**: n=**1322** (15.2% do train), taxa
+      **0.6581**, erro **0.345**. Aqui `acc_FT = 0.6551` é **menor** que
+      `max(taxa, 1−taxa) = 0.6581` — o modelo *piora* em relação a chutar tudo 1.
+    - VERIFICADO que não é descalibração: as bandas de prob dentro da célula têm
+      `prob_média ≈ taxa_real` em 6 de 7 faixas (0.526/0.490, 0.576/0.590,
+      0.623/0.635, 0.674/0.674, 0.735/0.742, 0.953/0.952). A curva está certa; o
+      poder é que falta: **AUC 0.6850** dentro da célula.
+    - Dado desta célula (`CryoSleep=True` ⇒ gasto zero) as features de consumo
+      valem **exatamente AUC 0.5000** — informação zero. Os únicos sinais são
+      posição: `Side_P` 0.5733, `CNum` 0.5648, `Dest=TRAPPIST` 0.5528.
+    **Regra:** mapear o erro por célula de features raw (`Deck × HomePlanet ×
+    CryoSleep`) antes de caçar hiperparâmetros. Quando `acc_modelo < max(taxa,
+    1−taxa)` numa célula, o modelo está gastando variância para piorar — sinal de
+    que ali não há sinal, e não de que existe um limiar melhor.
+124. **O limiar "ótimo" da célula (0.53) é AGULHA de novo: +0.00184 global, 0.79×
+    o próprio piso de ruído. Não submeti, aplicando a #119 a mim mesmo.** Registro
+    o caso porque é a segunda vez que o mesmo padrão aparece.
+    - Nested na célula escolhe **0.53 nas 5 dobras** (estável, como o 0.515 da
+      #110), com delta intra-célula **+0.01178** e p=0.150. Efeito global
+      **+0.00184**, mexendo em **100 linhas** do test.
+    - **Piso de ruído:** `2·√(100·0.25)/4277 = 0.00234`. O ganho projetado
+      (0.00184) é **0.79× o piso** ⇒ indistinguível de zero por construção.
+    - **É agulha:** vizinhos valem `0.52 → +0.00395`, `0.54 → +0.00560`,
+      `0.55 → +0.00430`; o pico é **2.1×** o maior vizinho. Platô teria vizinhos
+      da mesma ordem.
+    **Regra:** o mesmo teste que barra um achado barra o próximo. Antes de
+    qualquer submissão, calcular `2·√(n_linhas·0.25)/4277` e comparar com o
+    delta projetado — se o delta não supera o piso, o slot está sendo queimado
+    em ruído, por mais estável que a seleção pareça.
