@@ -1710,3 +1710,59 @@ marque como OBSOLETA e diga por que.
     | superposicao de amplitudes (quantica) | +0.00023 = 2 linhas de 4277 |
     **Conclusao:** o TabPFN fine-tuned ja' extraiu o que os dados contem. O
     gargalo nao e' metodo, e' sinal disponivel. Parar de gastar slots nisto.
+135. **Tres hipoteses estruturais testadas e REFUTADAS (com numero, nao opiniao).**
+    - **Padrao de NaN carrega sinal?** NAO. 92 padroes distintos; chi2 de
+      homogeneidade entre os 13 padroes com n>=30: **chi2=6.85, dof=12,
+      p=0.868**. Permutacao (2000x): amplitude observada 0.1134 vs nula media
+      0.1310 (p95=0.1845), **p=0.699**. A amplitude parecia grande, mas o desvio
+      binomial em n~150 e' 0.041 -- era ruido. NAO explorar.
+    - **Posicao no grupo (`pp`) prediz o alvo?** NAO replica. Global dava
+      pp=1 0.476 / pp=3 0.618 (p=0.0000), mas condicionado em tamanho de grupo:
+      gsz=2 pp1=0.535 pp2=0.541 (sem efeito); gsz=3 pp1=.547/.606/.626 (parece);
+      gsz=4 pp1=**.709** cai para .621 (inverte); gsz=5 pp1=.698 pp2=**.472**
+      (inverte forte). E forcando T nessas linhas a acc **cai** (-0.003 a
+      -0.031). O efeito global era composicao de tamanho de grupo, nao sinal.
+      Alem disso o modelo ja' esta' calibrado nelas (prob_media ~ taxa_real,
+      delta -0.003 a -0.023). Nada a extrair.
+    - **ID numerico do grupo carrega impressao digital do gerador?** NAO.
+      Spearman(id, taxa_T do grupo) = **rho=+0.032, p=0.0117** -- significativo
+      mas efeito desprezivel, e os decis de id nao sao monotonos
+      (0.466/.428/.393/.464/.515/.543/.559/.497/.459/.448). Gerador nao foi
+      sequencial no alvo.
+136. **"Teto de Bayes" calculado a partir de p_hat NAO e' um teto -- e' artefato.
+    Refutado.** Calculei `E[max(p,1-p)] = 0.82735` e quase reportei como teto
+    absoluto. E' invalido por dois motivos:
+    - **Motivo 1 (matematico):** se p_hat esta' calibrado, entao
+      `E[max(p_hat,1-p_hat)] = acc` **por identidade**, nao por descoberta.
+      Ver abaixo a identidade (16). Logo o numero nao mede teto nenhum.
+    - **Motivo 2 (logico):** `acc_Bayes = E[max(P_true,1-P_true)]` e
+      `p_hat` e' um COARSENING da informacao. Uma posterior mais afiada (com
+      feature que p_hat nao tem) pode ter teto MAIOR com a mesma calibracao.
+      `E[max(p_hat,1-p_hat)]=acc` prova apenas "estou no otimo DADO o que p_hat
+      sabe"; nao prova "nenhuma feature nova eleva a acc".
+    - Sintoma que me alertou: a "folga" deu **NEGATIVA (-17.9 linhas)**, o que
+      e' impossivel para um teto. Causa: misturei p de modelos de dobras
+      diferentes (distribuicao artificial). Recalcular por dobra tambem deu
+      negativo em 3 de 5 -- o que confirmou que o conceito estava mal aplicado,
+      nao mal calculado.
+137. **IDENTIDADE DO GAP DE CONFIANCA (verificada, mas NAO e' nossa).**
+    ```
+    gap = E[max(p,1-p)] - acc = E[ (p - y) * D(p) ]          (16)
+    D(p) = +1 se p >= 0.5 , -1 caso contrario
+    ```
+    Derivacao: conf = 1[pred=1]p + 1[pred=0](1-p); acc = 1[pred=1]y +
+    1[pred=0](1-y); subtraindo, gap = 1[pred=1](p-y) - 1[pred=0](p-y).
+    **Armadilha:** `np.sign(p-0.5)` esta' ERRADO porque `sign(0)=0` e anula a
+    linha com p=0.5 exatamente (havia 1 no dataset) -> diff 5.75e-05. Com
+    desempate p>=0.5 -> +1, diff = 1.19e-08. Sempre usar o desempate explicito,
+    coerente com a regra de predicao.
+    - **NAO e' nosso:** e' a sign-weighted calibration error;
+      arXiv 2504.15206 Eq.(4) usa `ECE(p)=E[sign(2p-1)(E[y|p]-p)]`. ECE/MCE
+      sao padrao (Guo et al. 2017). Registrar como diagnostico, nao invencao.
+    - Valor medido aqui: gap = **-0.002057** (pred=1 contribui -3.99 linhas,
+      pred=0 contribui -14.39). Interpretacao: probabilidades levemente
+      conservadoras, e o modelo **nao** tem excesso de confianca.
+    **Regra (a mais importante desta rodada):** antes de chamar algo de "teto"
+    ou "lei", (a) verificar se e' identidade trivial da propria definicao, e
+    (b) buscar a literatura pelo nome do conceito (ECE, MDE, scan statistic,
+    Darling-Erdos, Kish) -- em 3 rodadas seguidas o que eu derivei ja' existia.
