@@ -973,4 +973,37 @@ marque como OBSOLETA e diga por que.
     log". Antes de concluir falha: (a) consultar o status 2-3 vezes com intervalo,
     (b) só aceitar ERROR como definitivo quando `output` trouxer um JSON de erro
     com `"error"` preenchido, (c) se `output` vier vazio, o job provavelmente
-    ainda está escrevendo — esperar em vez de re-push (que reinicia do zero).
+    ainda escrevendo — esperar em vez de re-push (que reinicia do zero).
+97. **O estrato Earth+zeroSpend NÃO é teto de informação — é teto de modelo, e
+    está a 13.2 dp do acaso. Mas nenhum modelo testado o supera, e o FT é o
+    melhor de todos.** Esta era a última pergunta aberta: se AUC 0.6854 ali fosse
+    ruído, o projeto acabava; se houvesse sinal, valia caçar.
+    - VERIFICADO o estrato tem sinal real: AUC 0.6854 contra **0.5021 ± 0.0139**
+      de rótulos embaralhados (20 permutações) ⇒ **13.2 desvios-padrão** acima do
+      acaso. Não é ruído.
+    - VERIFICADO o FT 3-seed é o MELHOR modelo ali: `FT 0.6854` | `CatBoost
+      0.6786` | `GBDT fresco 0.6580` (HistGradientBoosting, 400 iters, treinado no
+      train inteiro para comparação justa).
+    - VERIFICADO treinar GBDT SÓ no estrato é pior (AUC 0.6338): 1731 linhas não
+      bastam. O estrato se beneficia do contexto global do FT, não de
+      especialização.
+    - VERIFICADO blend FT×GBDT no estrato nunca melhora: w_ft=0.50 → 0.6747;
+      0.70 → 0.6812; 0.85 → 0.6850; 1.00 → 0.6854. O ótimo é FT puro.
+    **Leitura:** há informação ali, o FT já a extrai quase toda, e um GBDT do
+    mesmo porte extrai menos. Isso fecha o eixo por saturação de modelo, não por
+    ausência de sinal — e é uma conclusão mais forte, porque significa que o
+    próximo ganho exigiria representação nova, não outro modelo na mesma feature
+    set. O teto de acerto do estrato (taxa 0.6326) também impede ganho grande:
+    mesmo acertando tudo que a AUC 0.68 permite, o estrato contribui com no
+    máximo ~0.01 no global.
+98. **O projeto está em saturação medida, e o caminho honesto é declarar isso.**
+    Inventário do que está fechado por medição, não por opinião:
+    features (24 grupos, max|Δ| 0.00188) | TFM (TabICL, Mitra, TabPFN gated) |
+    grupo/cabine (0 sobreposição test-train) | calibração (isotonic, Platt,
+    estrato — todas negativas) | fusão FT×Cat (w_ft ótimo = 1.00) | seed-averaging
+    (3→5 projeta +0.0001..0.0005) | seleção gulosa (0.82630 < 0.82756 uniforme) |
+    hiperparâmetro (n_est=4 muda só o estrato aleatório, razão 2.33) | estrato
+    difícil (FT 0.6854 > CatBoost 0.6786 > GBDT 0.6580, blend não ajuda).
+    **Regra:** quando todos os eixos fecham e o melhor modelo satura os estratos,
+    o próximo passo não é "mais um experimento" — é reduzir a EXPECTATIVA e
+    documentar o teto. Perseguir 0.84+ aqui exige dado novo, não método novo.
