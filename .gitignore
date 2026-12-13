@@ -8,3 +8,6 @@ reports/kaggle_gpu/output/
 
 # lock de dedup (runtime, vazio)
 reports/.submitted_hashes.lock
+
+# token TabPFN para o bundle do Colab (NUNCA versionar)
+colab_job/tabpfn_token.txt
