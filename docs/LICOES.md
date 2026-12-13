@@ -1185,3 +1185,24 @@ marque como OBSOLETA e diga por que.
     diferente, a média simples delas supera a melhor isolada *e* é mais robusta
     que escolher a vencedora. Não tunar o peso: média igual tem p menor que o
     grid aninhado e não depende de qual dobra foi sorteada.
+108. **CORREÇÃO da #107: o blend vale +0.00368 contra o `base`, mas só
+    +0.00092 contra o `n_est=4` — que é o que já está no LB.** A #107 comparou
+    a média3 com a referência errada e superestimou o que há a ganhar.
+    - VERIFICADO comparação direta `media3 vs n4` (ambos no limiar 0.5):
+      deltas `-0.00115 / -0.00058 / +0.00518 / +0.00000 / +0.00115`, média
+      **+0.00092**, **t=0.814, p=0.4611, 2/5 dobras**. Não é ganho.
+    - VERIFICADO o mecanismo de por que o blend parecia bom: o `n_est=4` puro tem
+      limiar ótimo em **0.515** (não 0.5), e mover o limiar nele vale +0.00242
+      (p=0.0862, 4/5, com 0.515 escolhido nas 5 dobras — estável). O `media3` já
+      está calibrado em 0.5 (melhor limiar = 0.500), então o blend e o ajuste de
+      limiar estão capturando **o mesmo viés**, não dois ganhos somáveis.
+    - VERIFICADO escolher limiar no `media3` é instável e **negativo**
+      (-0.00357, 0/5, escolhas 0.5/0.515/0.5/0.47/0.515): o blend não deixa
+      margem de limiar, o `n4` deixa.
+    - Brier praticamente idêntico (n4 0.11073 vs media3 0.11093): o blend não
+      melhora calibração, só reposiciona o ponto de corte.
+    **Regra:** ao avaliar uma variante, comparar SEMPRE contra o que está no LB,
+    não contra a baseline original do estudo. Um ganho de +0.0037 sobre o `base`
+    pode virar +0.0009 sobre o ponto atual, e é o segundo número que decide o
+    slot. E: blend e ajuste de limiar disputam o mesmo viés — testar os dois
+    juntos soma zero.
