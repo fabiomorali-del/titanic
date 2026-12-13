@@ -1093,3 +1093,22 @@ marque como OBSOLETA e diga por que.
     as regras da competição proíbem) ou com informação fora do dataset. Não é
     um teto de modelagem a ser quebrado com técnica melhor. O alvo honesto
     segue sendo o que a validação sustenta: ~0.83.
+103. **O erro é ruído branco dentro de cada dobra: não há estrutura latente para
+    um gerador sintético explorar.** Testei a hipótese de que o resíduo carrega
+    sinal recuperável (o que justificaria reconstruir o gerador dos dados).
+    - ARMADILHA que quase me enganou: o runs test GLOBAL sobre `erro` rejeita
+      aleatoriedade com força (`erros=1483`, runs obs 2363 vs esp 2461,
+      **z=-3.715, p=0.0002**) e a autocorrelação lag-1 do erro é **+0.0398**
+      (z=+3.79 contra 200 permutações). Parece estrutura forte.
+    - VERIFICADO é artefato de juntar 5 modelos: a autocorrelação lag-1 DENTRO
+      de cada dobra é `+0.0218 +0.0156 -0.0112 +0.0048 -0.0149` (**média
+      +0.0032**), e o runs test por dobra dá p = 0.361 / 0.512 / 0.644 / 0.744 /
+      0.572 — **5 de 5 sem evidência de estrutura**.
+    - VERIFICADO nenhum resíduo correlaciona com nada do gerador: group_id
+      +0.0042, posição no grupo -0.0010, RoomService +0.0023, FoodCourt +0.0087,
+      ShoppingMall +0.0053, Spa -0.0019, VRDeck -0.0030.
+    **Regra:** medir estrutura do erro SEMPRE por dobra antes de declarar sinal.
+    OOF concatenado de k modelos contém k descontinuidades que fabricam
+    autocorrelação; o teste global mede a costura, não o fenômeno. Um gerador
+    sintético que reproduza a distribuição marginal não acrescenta informação
+    nenhuma sobre o rótulo — só reamostra a mesma P(y|X).
