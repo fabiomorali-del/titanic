@@ -1399,3 +1399,43 @@ marque como OBSOLETA e diga por que.
     **Regra 2:** processo-herói sem saída e sem erro, em `*_lock_inode_wait`, é
     deadlock de reentrância — não é lentidão de rede. `cat /proc/<pid>/wchan` e
     `ls -l /proc/<pid>/fd` apontam o arquivo do lock em segundos.
+119. **O limiar 0.515 FALHOU no LB: 0.82020, pior que 0.82277. O sinal inverteu
+    e o "ganho" de +0.00242 era ruído de 99 linhas.** Todos os testes OOF que o
+    apoiavam eram insuficientes, incluindo a "seleção 100% estável" da #110.
+    - VERIFICADO no LB (ref **59818774**): `0.82940 → 0.82277` (n4@0.500) contra
+      `0.83182 → 0.82020` (n4@0.515). OOF **+0.00242**, LB **−0.00257**:
+      **inversão de sinal**, magnitude 0.00499.
+    - Mecanismo reconstruído do delta: 99 rótulos mudaram e o delta vale
+      **−11,0 linhas**. Com `net = 99 − 2k`, sai **k = 55** ⇒ a taxa real das
+      removidas no test é **0.556**, não 0.431 como no OOF. O limiar cortou
+      positivos verdadeiros.
+    - **O erro estatístico que eu cometi:** sob H0 (taxa 0.5) e 99 mudanças,
+      `sd(net) = 2·√(99·0.25) = 9.95`. O net observado de −11,0 está a
+      **1,1 dp de zero** — plenamente consistente com acaso. A diferença de taxa
+      0.431 vs 0.556 tem p=0.051, também não significativa. Ou seja: **nunca
+      houve sinal a capturar**, e o "+0.00242 OOF" era o mesmo ruído de ~99
+      linhas visto do outro lado.
+    - **O que eu validei errado:** a #110 tratou "seleção estável em 0.515 nas 5
+      dobras" como prova de não-overfit. Não é — a seleção é estável porque o
+      *viés de prior é o mesmo em todas as dobras*, e ele não se transfere para o
+      test, que tem outro prior efetivo na banda. Estabilidade de escolha mede
+      consistência interna, não validade externa.
+    **Regra:** quando a decisão mexe em ~1% das linhas (aqui 99/4277), exigir
+    que o efeito supere `2·√(n_mudanças)/N` **antes** de gastar slot. Com 99
+    linhas o piso de detecção é ~0.0047 de acc — quase o dobro do "ganho" que eu
+    persegui. Um ganho OOF menor que o piso de ruído da própria intervenção não
+    é evidência, por mais estável que a seleção pareça.
+    **Regra 2:** prior-matching/threshold-tuning não transferem entre train e
+    test quando o prior efetivo difere. Preferir sempre o corte neutro 0.500.
+120. **CORREÇÃO da #117: o fator OOF→LB de 0.761 e o "gap constante" eram
+    artefato de n=2. Com o terceiro ponto, o gap varia.** Não usar fator de
+    transferência.
+    - Gap A `0.00619` · B `0.00663` · **C `0.01162`** (o run do thr=0.515). Dois
+      pontos quaisquer definem uma reta, então "gap constante + fator 0.761" era
+      uma conclusão garantida pela construção, não um achado.
+    - Pior: o fator 0.761 *previa* +0.00184 no LB e o resultado real foi
+      **−0.00257**. O modelo de transferência não só era frágil — deu o sinal
+      errado.
+    **Regra:** com n=2 não existe fator de transferência, só uma reta forçada.
+    Exigir ≥4 pontos pareados antes de projetar qualquer coisa, e nunca usar a
+    projeção como base de decisão de slot.
