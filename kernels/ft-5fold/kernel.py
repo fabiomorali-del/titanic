@@ -53,9 +53,10 @@ if _GPU_PRESENT and not torch.cuda.is_available():
             break
 
 # --- token do Prior Labs: secret, nunca hardcoded -------------------------
-for cand in [Path("/kaggle/input/tabpfn-token-fabio/token.txt"),
-             Path("/kaggle/input/tabpfn-token-secret/token.txt"),
-             Path("/kaggle/input/tabpfn-token/token.txt")]:
+# VERIFICADO: o Kaggle monta datasets em /kaggle/input/datasets/<owner>/<slug>/,
+# NAO em /kaggle/input/<slug>/ (medido com o kernel spaceship-diag-mount v2).
+for cand in [Path("/kaggle/input/datasets/fabiomorali/tabpfn-token-fabio/token.txt"),
+             *sorted(Path("/kaggle/input").rglob("token.txt"))]:
     if cand.exists():
         os.environ["TABPFN_TOKEN"] = cand.read_text().strip()
 os.environ["TABPFN_NO_BROWSER"] = "1"

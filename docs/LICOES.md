@@ -919,3 +919,31 @@ marque como OBSOLETA e diga por que.
     **Regra:** em dobra única, um delta abaixo do MDE só conta se (a) a ordem se
     preservar em ≥2 cortes e (b) o delta crescer no corte tipo-TEST. Fora isso é
     sorte de split, e promover config por isso queima a cota de submissão.
+93. **No Kaggle, dataset anexado monta em `/kaggle/input/datasets/<owner>/<slug>/`,
+    NAO em `/kaggle/input/<slug>/` — e o sintoma disso é um erro enganoso.**
+    Custou 4 rodadas de GPU descobrir. A cadeia de erros que isso produz:
+    - o kernel procurava `token.txt` em `/kaggle/input/<slug>/`, não achava,
+      caía no `HAS_TOKEN=False` e abortava com `SEM TOKEN: abortando`;
+    - esse erro PARECE falta de credencial, então a primeira reação é recriar o
+      dataset e trocar o slug (foi o que fiz, gastando duas rodadas);
+    - pior: rodadas anteriores "passavam" sem token porque o token vinha de outro
+      caminho (Colab), mascarando que o mount do Kaggle nunca funcionou.
+    VERIFICADO com um kernel de diagnóstico de 8 linhas (`spaceship-diag-mount`)
+    que só lista `Path("/kaggle/input").rglob("*")`:
+    `['/kaggle/input/datasets/fabiomorali/tabpfn-token-fabio/token.txt 53']`
+    e a estrutura `/kaggle/input/{competitions,datasets}/<...>`.
+    **Regra:** antes de escrever qualquer kernel que leia dataset anexado, rodar
+    um diagnóstico que LISTA o `/kaggle/input` e copiar o caminho literal de lá.
+    E o loader deve varrer com `rglob` em vez de adivinhar o slug:
+    `[*Path("/kaggle/input").rglob("token.txt")]` sobrevive a mudança de layout.
+94. **`kaggle kernels delete` é o único jeito de "cancelar" — e deletar o kernel
+    bloqueador libera a fila.** O CLI 2.2.5 não tem `cancel`/`stop` em
+    `kaggle kernels`; a run em execução não pode ser interrompida. Mas a fila do
+    Kaggle é serial por conta: um kernel `RUNNING` segura os outros em `QUEUED`
+    indefinidamente. A saída prática: se a run que está na frente já produziu os
+    artefatos que você precisa (baixar com `kaggle kernels output` antes!), dele-
+    tar o kernel cancela a run e o próximo da fila começa. Só fazer isso com os
+    outputs JÁ salvos localmente — deletar apaga tudo no Kaggle.
+    Nesta sessão: `spaceship-ft-hp-sweep` segurava `spaceship-ft-5fold` e
+    `spaceship-ft-submit`; os 3 resultados do sweep já estavam commitados, então
+    deletar foi seguro e a fila andou.
