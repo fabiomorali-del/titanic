@@ -1802,3 +1802,72 @@ marque como OBSOLETA e diga por que.
     **Conclusao:** ensembling/seed-averaging/blending esta' esgotado como eixo.
     O erro restante exige FEATURE nova (informacao que nenhum dos dois modelos
     tem), nao combinacao nova. Fecha coerente com LICOES 134.
+140. **A REGRA DE SUBMISSAO ESTAVA ERRADA NA MEMORIA DO PROJETO -- corrigido.**
+    Nao existe "7 submissoes lifetime". A regra real (verificada na pagina de
+    regras e no leaderboard): **10 submissoes por DIA** e **janela movel de
+    2 meses** (submissao com mais de 2 meses e' invalidada). Um participante
+    dedicado mantem ~600 tentativas vivas. Isso invalida a justificativa de
+    "nao gastar slots" que usei em rodadas anteriores. O custo de testar e'
+    **esperar o dia seguinte**, nao queimar um recurso escasso.
+141. **O LEADERBOARD TEM DUAS POPULACOES -- e nos estamos na fronteira delas.**
+    Baixado o CSV completo publico (`kaggle competitions leaderboard
+    spaceship-titanic -d`, 2384 times apos remover `sample_submission.csv`):
+    ```
+    p50 = 0.80383 | p75 = 0.80780 | p90 = 0.81131 | p95 = 0.82534 | p99 = 0.83002
+    nosso OOF 0.82940 -> percentil 99.0
+    nosso LB  0.82277 -> percentil 94.5
+    ```
+    Bandas acima de nos (131 times):
+    `[0.82277,0.825) 9` | `[0.825,0.830) 97` | `[0.830,0.835) 10` |
+    `[0.835,0.845) 12` | `[0.845,0.86) 1` | `[0.90,1.0] 2`.
+    **97 dos 131 (74%) estao em 0.825-0.830** -- a 0.001-0.004 de nos, ou seja
+    dentro do erro amostral do split (SE_LB=0.0058). Nao sao "solucoes
+    melhores"; sao o mesmo modelo com sorte de amostra melhor.
+    - Correlacao score vs n_submissoes (top200): **r=0.3088, Spearman 0.4216**
+      -- existe selecao, mas ela explica ~0.018 no maximo, nao 0.14.
+142. **CADANG NAO EXPLICOU POR SELECAO: 0.96539 com 1 SUBMISSAO.**
+    `#1 CADang, Score 0.96539, SubmissionCount=1`. Com um unico tiro nao ha'
+    vies de selecao possivel. Restricao fisica: `(1-0.96539)*4277 = 148` erros
+    -> **4129/4277 acertos**; nos temos 758 erros. Faltam **610 linhas**.
+    - Se a acc real dele fosse 0.82940, SE=0.0058 e `z=23.6`, `p~7e-124`.
+      Nao e' sorte. **Existe informacao que nao temos** (ou o gerador foi
+      reconstruido, ou houve acesso a rotulos/solucao publica -- a competicao
+      esta' aberta desde 2022 e e' Getting Started, sem premio).
+    - **#2 Andrei Calinescu: 0.93920 com 593 submissoes** -- esse e' o caso de
+      selecao extrema. Os dois primeiros usam mecanismos diferentes.
+    **Consequencia honesta:** os 2 primeiros nao sao reproduziveis por
+    modelagem legitima. Mas os ~120 seguintes SAO, e varios estao a <0.004.
+143. **O GAP CV->LB de -0.0066 NAO E' BUG -- e' ruido de amostragem.**
+    `OOF 0.82940 (n=8693) vs LB 0.82277 (n=4277)`, `SE_dif=0.00708`, `z=-0.94`.
+    Dentro do intervalo normal (|z|<2). Minha acc real e' ~0.826 +- 0.006 e o
+    LB caiu no lado baixo. **Nao ha' o que consertar aqui** -- isso encerra a
+    caca ao "vazamento de CV" que eu persegui por varias rodadas.
+    - Diagnostico do "teste 53.26% True vs treino 50.36%": a **media das
+      probabilidades** no teste e' 0.5094 vs 0.5036 no treino (`0.8 sigma`) --
+      o modelo esta' calibrado. O 53.26% vem da concentracao na faixa
+      0.45-0.55 cortada pela regra @0.5, nao de descalibracao.
+144. **Forcar a taxa positiva do treino no teste: RUIDO (teste pre-especificado).**
+    Regra fixa `k = taxa_do_treino * n`, sem escolher hiperparametro (logo sem
+    vies de selecao): ganhos por fold `-0.00115/+0.00058/+0.00173/-0.00058/
+    -0.00173`, **media -0.00023, t=-0.37**. Descarta o "rank-based @0.505" que
+    parecia dar +0.00219 -- aquele numero era selection bias puro (o rate era
+    escolhido no proprio OOF de avaliacao). Licao: **testar regra fixa, nao
+    regra otimizada, quando o ganho e' da ordem do ruido.**
+145. **Estruturas do gerador testadas e refutadas (inventario final).**
+    - **CryoSleep=True => gasto total 0**: `3037/3037`, **zero excecoes**. O
+      gerador **nao injeta contradicoes** -- logo o rotulo e' deterministico
+      nas features e o erro e' falta de feature, nao ruido do gerador.
+    - **Nome (primeiro) carrega sinal?** NAO. 2707 primeiros nomes, mas so'
+      99 com n>=8 (cobrem 1056 linhas); amplitude 0.875 vs nulo p95 1.0000,
+      **p=0.355**. Sem poder e sem sinal.
+    - **Numero da cabine (dentro do deck)?** NAO. r global -0.0438; dentro dos
+      decks `A +0.021 / B +0.038 / C +0.012 / D -0.044 / E +0.032 / F -0.013 /
+      G +0.073` -- todos despreziveis.
+    - **Colisao de features (sem Name/Cabin)**: 474 grupos duplicados, 33.9%
+      das linhas, consistencia **0.8268**, cobertura train->test **1488/4277
+      (34.8%)**. Consistencia ~ nossa acc (0.8294) por coincidencia, nao por
+      ser teto; com Name incluido so' 17 grupos e consistencia 0.9143.
+    - **Shift treino->teste e' NULO**: PSI <= 0.0056 e KS p >= 0.26 em todas as
+      features numericas (Age, RoomService, FoodCourt, ShoppingMall, Spa,
+      VRDeck); NaN rates identicas (2.0-2.5% em ambos). Nao ha' covariate shift
+      para explorar.
