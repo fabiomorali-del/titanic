@@ -947,3 +947,30 @@ marque como OBSOLETA e diga por que.
     Nesta sessão: `spaceship-ft-hp-sweep` segurava `spaceship-ft-5fold` e
     `spaceship-ft-submit`; os 3 resultados do sweep já estavam commitados, então
     deletar foi seguro e a fila andou.
+95. **Assinatura que separa GANHO REAL de re-sorteio: onde as predições mudam,
+    não quantas mudam.** Comparei a submissão `n_est=4` contra a de 0.82137:
+    52 rótulos diferentes (1.22%). O número é o mesmo tamanho que um ganho
+    plausível teria, então olhei a DISTRIBUIÇÃO das mudanças:
+    - VERIFICADO 52/52 mudanças na faixa de prob **0.4107–0.5536** (média 0.4997)
+    - VERIFICADO direção balanceada: 24 F→T, 28 T→F
+    - VERIFICADO **46.2% das mudanças em Earth+zeroSpend**, que é 19.8% do test
+    No OOF, esse estrato tem AUC **0.6854** e **47.9%** das linhas na faixa
+    incerta; non-Earth tem AUC **0.9698** e só **6.3%** na faixa.
+    - VERIFICADO a razão (fração das mudanças / fração do test) por estrato:
+      `Earth+zero 2.33` | `Earth 1.28` | **`non-Earth 0.25`**. O estrato com
+      AUC 0.97 foi o MENOS tocado; o de AUC 0.68, o MAIS tocado.
+    **Regra:** se um ganho fosse real, as mudanças se concentrariam no estrato
+    APRENDÍVEL (onde há AUC para explorar). Mudar rótulos 50/50 dentro do
+    estrato de AUC 0.68 é re-amostragem de moeda, não aprendizado. Antes de
+    submeter uma variante, medir `(fração das mudanças no estrato difícil) /
+    (fração do test nesse estrato)`; razão >> 1 significa que a variante está
+    mexendo no aleatório e o ganho medido é ruído de split, não sinal.
+96. **`kaggle kernels status` pode oscilar entre ERROR e RUNNING para a mesma
+    run — não tratar o primeiro ERROR como veredito.** Nesta sessão um kernel
+    reportou `ERROR`, e a consulta seguinte devolveu `RUNNING`, três vezes. Nesse
+    estado, `kaggle kernels output` falha silencioso (diretório vazio, exit 0) e
+    `kaggle kernels logs` devolve string vazia, o que parece "job quebrado e sem
+    log". Antes de concluir falha: (a) consultar o status 2-3 vezes com intervalo,
+    (b) só aceitar ERROR como definitivo quando `output` trouxer um JSON de erro
+    com `"error"` preenchido, (c) se `output` vier vazio, o job provavelmente
+    ainda está escrevendo — esperar em vez de re-push (que reinicia do zero).
