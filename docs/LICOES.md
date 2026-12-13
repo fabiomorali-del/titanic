@@ -1518,3 +1518,39 @@ marque como OBSOLETA e diga por que.
     qualquer submissão, calcular `2·√(n_linhas·0.25)/4277` e comparar com o
     delta projetado — se o delta não supera o piso, o slot está sendo queimado
     em ruído, por mais estável que a seleção pareça.
+125. **Especialista na pior célula (G+Earth+Cryo=True) NÃO supera o FT: todos os
+    modelos convergem para "chutar tudo-1" (0.6581) e o FT tem o melhor AUC.**
+    Fecha o eixo do modelo-local.
+    - Referências da célula (n=1322, taxa 0.6581): FT `AUC 0.6850` /
+      `acc@0.5 0.6551`; especialista **GBDT** `AUC 0.6566` / `acc@0.5 0.6430`
+      (melhor t=0.36 → 0.6596); **LogReg** `AUC 0.6093` / 0.6498; **RF**
+      `AUC 0.6447` / 0.6558. Chutar tudo-1 dá **0.6581**.
+    - Todos os três especialistas, no seu melhor limiar, chegam a ~0.658–0.660 —
+      ou seja, **empatam com a constante**. Nenhum vê estrutura que o FT não vê
+      (o FT ainda tem o AUC mais alto, 0.6850).
+    - Combinado com a #123 (consumo vale AUC 0.5000 exato nesta célula; só
+      `Side`/`CNum`/`Destination` carregam algo, e fraco), a leitura é que **a
+      célula está no seu teto informacional**: 0.658 é o máximo que o dado permite.
+    **Regra:** quando vários modelos diferentes convergem para o mesmo valor e ele
+    coincide com a constante da célula (`max(taxa,1−taxa)`), a célula está
+    resolvida. Trocar de algoritmo não é um eixo — é reamostrar o mesmo ruído.
+126. **Balanço dos 12 eixos abertos nesta sessão: 11 refutados, 1 bug corrigido.
+    O score não subiu, e a evidência externa diz que 0.82 é o teto legítimo deste
+    dado.** Fechamento honesto em vez de rodada infinita.
+    - Fechados com medição: blend 3-configs (+0.00092 vs n4, p=0.461), limiar
+      0.515 (**LB −0.00257, refutado no test**), limiar 0.53 por célula (0.79× o
+      piso de ruído), prior-matching (p=0.276, 2/5), prior derivado (idêntico ao
+      prior-matching), roteamento por estrato (p=0.380), top-k por estrato (pior),
+      GBDT na banda ambígua (AUC 0.5107), especialista na célula G (AUC 0.6566 <
+      0.6850), pseudo-labeling (**−0.00081**), imputação determinística
+      (perfeita mas +0.0018 de erro = ruído).
+    - O que sobrevive: **0.82277** (ref 59815803), acima do threshold de ouro do
+      MLE-bench (0.82069). Erro residual é 49% concentrado no Deck G, e a pior
+      célula dele está no teto informacional.
+    - O que fica de ativo: o guardrail de submissão **sem deadlock** (#118,
+      provado com teste) e o piso de ruído `2·√(n·0.25)/4277` como pré-condição
+      para gastar slot (#124).
+    **Regra:** quando o mesmo pipeline varia ~0.018 por execução e 11 eixos
+    independentes falham em superar +0.002, a leitura correta é "o dado está
+    esgotado", não "falta criatividade". Registar o balanço é parte do trabalho —
+    evita reabrir o mesmo eixo na próxima sessão.
