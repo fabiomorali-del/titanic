@@ -1302,3 +1302,38 @@ marque como OBSOLETA e diga por que.
     antes (0.00386 sobre a mesma ordem de grandeza de linhas), e a decisão deu
     o mesmo sinal em 4/5 dobras e no corte limpo. Ainda assim o fator de
     transferência OOF→LB é ~0.5, então a projeção honesta é ~+0.0012 no LB.
+114. **O limiar 0.515 é ~60% correção de prior e ~40% de algo mais — e o limiar
+    DERIVADO do prior reproduz exatamente o prior-matching que já tinha falhado.**
+    Teste que decompõe o achado da #111 por um caminho sem tuning.
+    - Procedimento sem graus de liberdade: escolher `t` tal que `#{p >= t} ==
+      round(prior_do_treino × n)`, usando o prior das dobras de treino (não do
+      fold de validação). Os limiares derivados vêm `0.5136 / 0.5175 / 0.5133 /
+      0.5270 / 0.5145` → **0.5172 ± 0.0057**, sozinho, sem busca.
+    - VERIFICADO esse valor cai a **1 dp** do 0.515 tunado ⇒ o limiar não é um
+      número arbitrário de grid; é onde o prior manda cortar.
+    - VERIFICADO o delta do derivado (+0.00150, p=**0.2762**, **2/5 dobras**) é
+      **idêntico ao prior-matching global medido antes** (+0.00150, p=0.2762,
+      2/5). É o mesmo efeito com outro nome — confirmação cruzada, não ganho novo.
+    - Logo o 0.515 tunado (+0.00242, 4/5) = prior-match (+0.00150) **+ ~0.0009**
+      que o prior puro não captura. O "algo mais" é a forma da distribuição de
+      probabilidades perto do corte, não a contagem de positivos.
+    **Regra:** ao validar um hiperparâmetro, tentar também derivá-lo de uma
+    quantidade conhecida (prior, taxa base, calibração). Se o valor derivado cair
+    perto do tunado, o parâmetro não é livre — e o ganho se decompõe em "correção
+    de viés" + "resto", que têm p-valores diferentes e devem ser reportados
+    separado.
+115. **GBDT especialista na banda ambígua é puro acaso: AUC 0.5107 contra 0.5832
+    do FT. A banda é irredutível com as features atuais.** Último eixo óbvio para
+    quebrar o teto, e ele fecha.
+    - A banda `[0.35, 0.65]` do FT tem **n=2056 (23.7%)** com erro **0.4377**;
+      fora dela **n=6637 (76.3%)** com erro **0.0878**. É onde está quase todo o
+      erro (0.4377×2056 ≈ 900 dos ~1480 erros totais).
+    - Especialista `HistGradientBoosting` com a prob do FT como feature extra,
+      treinado só na banda, 5-fold: `acc so na banda = 0.51167` contra
+      **`0.56226`** do FT (−0.0506), e `AUC 0.5107` contra **`0.5832`**. AUC de
+      0.51 é indistinguível de moeda.
+    - No global o blend degrada para `0.81744` vs `0.82940` (−0.0120).
+    **Conclusão:** dentro da banda o FT já extraiu o que existe; um modelo
+    diferente vê **menos** sinal, não mais. A hipótese de "especialista por
+    estrato" morre aqui, e isso reforça a #90/#97: o resíduo não é falta de
+    capacidade do modelo, é informação ausente da linha.
