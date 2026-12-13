@@ -1,0 +1,13 @@
+{
+  "id": "fabiomorali/spaceship-ft-5fold",
+  "title": "spaceship-ft-5fold",
+  "code_file": "kernel.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": ["fabiomorali/tabpfn-token-fabio"],
+  "competition_sources": ["spaceship-titanic"],
+  "kernel_sources": []
+}

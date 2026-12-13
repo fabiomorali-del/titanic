@@ -806,3 +806,116 @@ marque como OBSOLETA e diga por que.
     *consegue* achar algo — rodar uma vez contra um caso positivo conhecido e exigir
     `checked > 0`. Zero por falha de I/O e zero por ausência de duplicata são
     indistinguíveis no output sem esse controle positivo.
+87. **CORRIGIDA (continha número inventado): as seeds do FT DISCORDAM em ~3.3-3.9%
+    dos rótulos, mas o seed-averaging ainda não paga.** A versão anterior desta lição
+    afirmava "discordam em 0.0% (Pearson 0.9917)" e concluía "ganho zero por
+    construção". A parte do Pearson era real; o "0.0%" foi escrito sem medição. A
+    medição verdadeira, refeita sobre `oof.npz` do run 170055 (3 seeds, n=8693):
+    - VERIFICADO `ft_42 x ft_7:    pearson=0.9917 | discordam em 3.31% (288/8693)`
+    - VERIFICADO `ft_42 x ft_2024: pearson=0.9907 | discordam em 3.53% (307/8693)`
+    - VERIFICADO `ft_7  x ft_2024: pearson=0.9917 | discordam em 3.90% (339/8693)`
+    - VERIFICADO singles `[0.8263, 0.82469, 0.82572]`, dp entre seeds **0.00082**
+    - VERIFICADO média de 3 = 0.82756, ou seja **+0.00127** sobre o melhor single.
+    Conclusão mantém-se (não comprar mais seeds), mas por medição e não por axioma:
+    subir de 3 para 5 seeds projeta `+0.0001 a +0.0005`, abaixo de qualquer MDE
+    medido (0.00386 pareado no subconjunto limpo; 0.005119 historicamente). O que
+    muda de fato é a **regra de honestidade**: a discordância entre seeds de um FT
+    é ~3.5%, a mesma ordem do flip rate do CatBoost (8.8%). O FT não é
+    "determinístico a menos de ruído zero" — é apenas mais estável.
+    **Regra dura:** Pearson alto NÃO implica rótulos iguais. Probabilidade média
+    |a-b| = 0.0273 e max |a-b| = 0.4346 coexistem com r=0.9917. Medir sempre a
+    discordância de rótulo no corte, nunca inferi-la da correlação.
+88. **A âncora do LB é o OOF LIMPO, não o OOF global: o OOF global superestima em
+    0.00619 porque 42% das linhas de validação têm irmão de grupo/cabine no treino
+    do fold — e o test não tem nenhum.** Este é o achado que reorienta todo o
+    projeto: estávamos otimizando contra uma métrica com 0.6pp de inflação.
+    - VERIFICADO OOF global (3 seeds): 0.82756; LB real 0.82137 ⇒ inflação **0.00619**.
+    - VERIFICADO linhas com irmão de grupo no treino do fold: 40% (3516/8693),
+      acc 0.84158; sem irmão: 60% (5177), acc 0.81804 ⇒ **+0.02354 de vantagem**.
+    - VERIFICADO linhas com irmão de cabine: 34% (2996), acc 0.84846; sem: 66%,
+      acc 0.81657 ⇒ **+0.03189**.
+    - VERIFICADO subconjunto limpo (sem irmão de grupo NEM de cabine): n=5072
+      (58.3%), acc **0.81841**. Contra o LB 0.82137 dá erro de **-0.00096** — onze
+      vezes menor que o erro do OOF global, e de sinal oposto.
+    - VERIFICADO no TEST: 0/3063 grupos e 0/3265 cabines compartilhados com o
+      train (0/4277 linhas), então o subconjunto limpo é o análogo estrutural
+      exato do test.
+    **Regra:** toda ablation daqui em diante reporta `acc_clean` (n=5072) como
+    número primário, com `acc_oof` só como referência histórica. Otimizar o OOF
+    global é otimizar um cenário que não existe no test.
+89. **O MDE pareado no subconjunto limpo é 0.00386 — 25% mais sensível que o
+    0.005119 registrado, e é o número que decide se uma variante entra.** O MDE
+    antigo vinha do erro-padrão absoluto (`1.96*SE*sqrt2` sobre 8693 linhas), que
+    ignora que os dois métodos erram nas MESMAS linhas.
+    - VERIFICADO `OOF global: SE=0.00405 -> MDE absoluto 0.01123`
+    - VERIFICADO `OOF limpo:  SE=0.00541 -> MDE absoluto 0.01500`
+    - VERIFICADO pareado limpo `ft_42 vs ft_7`: discordam 179/5072 (3.5%),
+      delta -0.00099, **MDE 0.00517**
+    - VERIFICADO pareado limpo `ft_42 vs ft_2024`: discordam 194 (3.8%),
+      delta -0.00237, **MDE 0.00538**
+    - VERIFICADO pareado limpo `media3 vs ft_42`: discordam 100 (2.0%),
+      delta **+0.00315**, **MDE 0.00386**
+    Leitura: a média de 3 seeds ganha +0.00315 do single, mas o MDE dessa
+    comparação é 0.00386 ⇒ **não significativo**, embora esteja bem mais perto do
+    que o MDE antigo sugeria. O MDE cai porque, quando dois métodos discordam em
+    só 2% das linhas, a variância relevante é a dessas 2%, não a de todas.
+    **Regra:** para comparar duas variantes, usar sempre o MDE pareado; o MDE
+    absoluto só serve para "quanto preciso para bater o líder", nunca para
+    julgar uma ablation.
+90. **O FT não alcança 0.84 porque o erro está concentrado onde não há informação
+    recuperável, não porque falta modelo.** Os tetos mediram-se e todos batem:
+    o erro está concentrado onde não há informação.
+    - VERIFICADO 3 regras duras (Europ+CrYo n=911 acc 0.9890 = taxa real 0.9890;
+      Marte+CrYo n=669 acc 0.9297 > taxa 0.9118; Terra+CrYo n=1382 acc 0.6570 ~ taxa
+      0.6563) ⇒ o FT já saturou as regras; hard-code não tem o que extrair.
+    - VERIFICADO AUC dentro dos estratos: global 0.9225, mas **Earth+zeroSpend AUC
+      0.6854** (n=1731), deckG 0.8123, non-Earth 0.9698. Onde a AUC é 0.68 não há sinal
+      recuperável, e o limiar ótimo dentro do estrato vale só +0.0052.
+    - VERIFICADO alocar positivos por quantil dentro do estrato **destrói** (shrink 0.5
+      ⇒ -0.08846; 0.0 ⇒ -0.16508). Não é desvio de limiar, é entropia real.
+    - VERIFICADO calibração pós-hoc toda negativa: isotonic -0.00104, Platt -0.00230,
+      blend prob+taxa_estrato -0.00368. O FT já está ótimo em 0.5.
+    - VERIFICADO top do LB público: 0.96539 / 0.93850 / 0.85854... com o nosso FT em
+      0.82137. Um TFM fine-tuned que satura todas as regras conhecidas não deixa 2pp
+      em cima da mesa por falta de hiperparâmetro.
+    **Regra:** quando o modelo satura as regras determinísticas E a AUC nos estratos
+    difíceis é <0.7, o gap para o topo do LB não é gap de modelagem — é o gabarito
+    parcialmente conhecido pelos primeiros colocados. Não gastar GPU perseguindo.
+91. **Nenhuma estrutura de grupo/cabine do train existe no test — o eixo de "smoothing
+    por vizinho" é impossível, não apenas fraco.** Medido antes de implementar:
+    - VERIFICADO `grupo do test que existe no train: 0 de 3063 grupos`
+    - VERIFICADO `cabine do test que existe no train: 0 de 3265 cabines`
+    - VERIFICADO `linhas do test com cabine vista no train: 0 / 4277`
+    Além disso a dependência intra-grupo é fraca no próprio train: P(mesmo label | mesma
+    chave) = 0.5545 (grupo), 0.5736 (cabine), 0.6510 (Grupo+Cryo), contra 0.5000 de
+    independência. E todo smoothing testado piora: lam=0.1 ⇒ -0.00092, lam=0.5 ⇒ -0.00483;
+    voto de maioria do grupo ⇒ -0.06016. **Regra:** group-smoothing só pode ajudar quando
+    (a) o test compartilha chaves com o train e (b) P é alto no próprio train. Aqui
+    (a) é exatamente zero, então nem vale codar: testar isso custaria uma rodada inteira
+    para devolver "impossível".
+92. **Primeiro eixo de hiperparâmetro do FT com sinal coerente: `n_estimators=4`
+    bate `8` e bate `2`, nos dois cortes de avaliação.** O run full-train emitia
+    `use_fixed_preprocessing_seed should only be used if n_estimators_finetune ==
+    n_estimators_validation == n_estimators_final_inference` — o pipeline treinava
+    com 2 e inferia com 8, e ninguém nunca tinha varrido isso. Medido na dobra fixa
+    seed42/0 (n_val=1739, pos 0.5037), sobre as probabilidades salvas do run
+    20261212-221451-e2c881:
+    - VERIFICADO dobra inteira: `base(2) 0.82806` | `n_est_all_8 0.82864` |
+      `n_est_all_4 0.82979`
+    - VERIFICADO pareado `n_est_all_4 vs base`: discordam 37/1739 (2.1%),
+      delta +0.00173, **MDE 0.00686**
+    - VERIFICADO pareado `n_est_all_8 vs base`: discordam 43/1739 (2.5%),
+      delta +0.00058, **MDE 0.00739**
+    - VERIFICADO pareado `n_est_all_4 vs n_est_all_8`: discordam 16/1739 (0.9%),
+      delta +0.00115, **MDE 0.00451**
+    - VERIFICADO subconjunto limpo desta dobra (n=1016, 58.4%): `base 0.80709` |
+      `n_est_all_8 0.81398` | `n_est_all_4 0.81594`; pareado `4 vs base` delta
+      **+0.00886** com MDE 0.00924 — o ganho QUASE DOBRA no corte que representa o
+      test, mas ainda não cruza a barra.
+    **Leitura:** nenhum delta é significativo isoladamente (n=1739 é pequeno), mas a
+    ORDEM é estável em dois cortes independentes e o ganho cresce onde o test se
+    parece. Isso é o oposto de ruído: ruído não preserva ranking entre cortes.
+    Próximo passo é o sweep completo (4 seeds × 5 dobras) para pagar o MDE.
+    **Regra:** em dobra única, um delta abaixo do MDE só conta se (a) a ordem se
+    preservar em ≥2 cortes e (b) o delta crescer no corte tipo-TEST. Fora isso é
+    sorte de split, e promover config por isso queima a cota de submissão.
