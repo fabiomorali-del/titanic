@@ -202,6 +202,20 @@ def ledger_record(h: str, ref: str, desc: str) -> None:
         DEDUP_LEDGER.write_text(json.dumps(data, indent=2) + "\n")
 
 
+def ledger_record_locked(h: str, ref: str, desc: str) -> None:
+    """Grava a entrada SEM readquirir o lock.
+
+    `ledger_record()` abre um fd novo e chama `flock(LOCK_EX)` no mesmo arquivo;
+    quando ja' estamos dentro de `with ledger_lock():` isso e' um DEADLOCK — o
+    flock nao e' reentrante entre descritores distintos. Custou dois processos
+    travados por 1h (ver LICOES #118). Use esta funcao dentro do bloco.
+    """
+    data = ledger_read()
+    data[h] = {"ref": ref, "desc": desc,
+               "at": datetime.now().astimezone().isoformat(timespec="seconds")}
+    DEDUP_LEDGER.write_text(json.dumps(data, indent=2) + "\n")
+
+
 def remote_submitted_hashes(lookback: int = 20) -> dict[str, str]:
     """Pareia hash -> ref puxando de volta as submission.csv ja enviadas.
 
@@ -382,7 +396,7 @@ def main() -> int:
         if res["returncode"] == 0:
             m = re.search(r"Submission ref:\s*(\d+)", res["output"])
             ref = m.group(1) if m else "?"
-            ledger_record(digest, ref, args.desc)
+            ledger_record_locked(digest, ref, args.desc)
             print("\nENVIADO. ultimas submissoes:")
             for r in latest_score():
                 print(" ", r)

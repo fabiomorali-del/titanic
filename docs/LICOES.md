@@ -1374,3 +1374,28 @@ marque como OBSOLETA e diga por que.
     **Regra:** projetar ganho OOF no LB usando **diferença de gaps pareados**
     (nível constante), e declarar o fator como INFERIDO enquanto houver menos de
     3 pontos. Não apresentar projeção de LB como número verificado.
+118. **DEADLOCK no guardrail de submissão: `ledger_record()` chamado dentro de
+    `with ledger_lock():` trava para sempre. `flock` não é reentrante entre
+    descritores distintos.** Bug meu, custou ~1h de dois processos parados e
+    silenciosos.
+    - O caminho: `main()` faz `with ledger_lock():` (serializa crons), e dentro
+      do bloco, após enviar, chama `ledger_record()`, que abre **outro fd** no
+      mesmo arquivo e chama `fcntl.flock(fh, LOCK_EX)` de novo. Como o lock é
+      por descritor, o segundo pedido espera o primeiro — que é o próprio
+      processo. Deadlock.
+    - Sintoma: processo em `locks_lock_inode_wait`, sem saída, sem erro, e
+      **nenhuma submissão nova no LB** (a submissão já tinha ido; travou só na
+      hora de gravar o ledger). Dois processos empilhados no mesmo lock, o mais
+      antigo com 1h03.
+    - VERIFICADO com teste reproduzível: `ledger_record` dentro do lock →
+      `SIGALRM` aos 8 s, exit 42 (**TRAVOU**); `ledger_record_locked` → exit 0,
+      imprime "nao travou".
+    - Fix: `ledger_record_locked()` grava sem readquirir o lock; chamado na linha
+      do envio. `ledger_record()` mantido para uso fora de bloco.
+    **Regra:** com `flock`, a gravação tem que ter duas variantes — pública (com
+    lock) e `*_locked` (sem) — e o caminho dentro do `with` só pode usar a
+    segunda. Ao enfileirar efeito externo (submissão) dentro de um lock, mover a
+    gravação de estado para fora do bloco sempre que possível.
+    **Regra 2:** processo-herói sem saída e sem erro, em `*_lock_inode_wait`, é
+    deadlock de reentrância — não é lentidão de rede. `cat /proc/<pid>/wchan` e
+    `ls -l /proc/<pid>/fd` apontam o arquivo do lock em segundos.
