@@ -1225,3 +1225,30 @@ marque como OBSOLETA e diga por que.
     **Regra:** antes de aceitar um threshold ótimo, varrer ±0.01 em passos finos.
     Se só o ponto escolhido tem p baixo e os vizinhos voltam a ~0, é pico de
     seleção — não adotar. Platô = sinal; agulha = sorte.
+110. **CORREÇÃO da #109: o limiar 0.515 NÃO é pico de sorte — a seleção é
+    perfeitamente estável e a faixa vizinha é positiva.** A #109 olhou os
+    p-valores dos vizinhos e concluiu "agulha"; faltou checar duas coisas que
+    desmentem isso.
+    - VERIFICADO seleção estável: grid fino (passos 0.0025) escolhendo o limiar
+      nas OUTRAS 4 dobras retorna **0.515 nas 5 dobras** (valores únicos =
+      {0.515}). Um pico de ruído não se reproduz assim; a escolha depende do
+      sinal, não de qual dobra saiu.
+    - VERIFICADO não é agulha, é platô com máximo no meio: a faixa
+      `0.5125 → +0.00115 (p=0.230)` | `0.515 → +0.00242 (p=0.086)` |
+      `0.5175 → +0.00161 (p=0.216)` | `0.520 → +0.00115 (p=0.489)` — **todos
+      positivos**, decaindo para os dois lados. O #109 leu "vizinhos com p alto"
+      como "vizinhos em zero", mas p alto com delta positivo é efeito fraco, não
+      ausência de efeito.
+    - VERIFICADO o mecanismo é correção de viés sistemático, não sorte: no OOF o
+      `n_est=4` prevê **4547** positivos contra **4378** reais (excesso +169);
+      a 0.515 prevê **4394** (excesso +16), e isso em **todas** as dobras
+      (`+19→-11`, `+36→+8`, `+37→-5`, `+52→+25`, `+25→-1`). No test a média
+      prevê 2278 contra 2154 do prior; a 0.515 dá 2179.
+    **Leitura corrigida:** é um efeito pequeno e real (+0.0024 OOF, p=0.086,
+    4/5 dobras, seleção estável), não um artefato. Continua abaixo do MDE
+    convencional, então a decisão de submissão é de EV, não de significância.
+    **Regra:** "p alto nos vizinhos" só indica pico de sorte se o delta dos
+    vizinhos for ~0. Se os vizinhos têm delta positivo com p alto, o que existe
+    é um efeito fraco de topo achatado — checar o sinal dos deltas, não só os
+    p-valores. E sempre testar estabilidade da SELEÇÃO (o parâmetro escolhido se
+    repete entre folds?), que é o teste direto de overfit de tuning.
