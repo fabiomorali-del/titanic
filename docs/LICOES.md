@@ -1007,3 +1007,21 @@ marque como OBSOLETA e diga por que.
     **Regra:** quando todos os eixos fecham e o melhor modelo satura os estratos,
     o próximo passo não é "mais um experimento" — é reduzir a EXPECTATIVA e
     documentar o teto. Perseguir 0.84+ aqui exige dado novo, não método novo.
+99. **Coerência de grupo existe mas é fraca demais para explorar — e o número
+    que decide é o LÍQUIDO, não a taxa bruta.** Última representação nunca medida:
+    usar o fato de que passageiros do mesmo grupo tendem a compartilhar o rótulo.
+    - VERIFICADO há sinal: `P(mesmo rótulo | mesmo grupo) = 0.5545` (n=4501
+      pares) contra `0.4969` de pares aleatórios. Grupos 100% puros: 43.6%.
+    - VERIFICADO **45.3% do test está em grupo ≥2** (723 grupos, 1937 linhas) —
+      estrutura suficiente para valer o teste, não é caso degenerado.
+    - VERIFICADO smoothing por grupo (`p' = (n·p + k·média_grupo)/(n+k)`) é
+      SEMPRE negativo: k=0.5 → -0.00115 | 1 → -0.00173 | 2 → -0.00288 |
+      3 → -0.00495 | 5 → -0.00989 | média dura → -0.06016.
+    - VERIFICADO nos grupos ≥2 isoladamente o líquido é **-15** (50 acertos onde
+      errava, 65 erros onde acertava), negativo em toda faixa de tamanho:
+      grupo 2 → -0.0078 | 3-4 → -0.0013 | 5-20 → 0.0000.
+    **Regra:** ao avaliar pós-processamento por grupo, olhar o saldo de linhas
+    (acertos novos − erros novos), nunca a taxa do subconjunto. Um smoothing pode
+    "melhorar a coerência" e destruir acurácia, porque acerta casos já errados
+    (baixo valor) e erra casos já certos (alto custo). O FT já resolve a coerência
+    de grupo via contexto, então forçá-la por fora só adiciona erro.
