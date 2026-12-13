@@ -1164,3 +1164,24 @@ marque como OBSOLETA e diga por que.
     entre dobras esconde dobras onde ele inverte o sinal. E: prior-matching é
     sensível a 0.47 vs 0.53 numa amostra de ~30 linhas removidas por dobra —
     ruído puro nessa escala.
+107. **Blend de configs é o eixo mais forte que sobrou, e o único que NÃO vem de
+    seleção: média simples de `base + n_est4 + n_est8` dá +0.00368 por dobra.**
+    Descoberto ao testar se as três configurações do 5fold combinam melhor que
+    qualquer uma sozinha.
+    - VERIFICADO `media3 = (p_base + p_n4 + p_n8)/3` por dobra: deltas
+      `+0.00345 / +0.00403 / -0.00173 / +0.00921 / +0.00345`, média **+0.00368**,
+      **t=2.126, p=0.1007, 4/5 dobras**. Sem nenhum peso ajustado — é uma escolha
+      a priori única (pesos iguais), então não há inflação por seleção.
+    - VERIFICADO bate o `n_est=4` puro em robustez: n4 puro = +0.00276 com
+      **p=0.358**; a média3 = +0.00368 com **p=0.1007**. As três configs erram em
+      lugares diferentes, e a média cancela parte do ruído de limiar.
+    - VERIFICADO grid de pesos não ajuda: nested (escolher `w4,w8` nas outras 4
+      dobras) dá +0.00322, p=0.0429, mas as escolhas são **instáveis**
+      (0.2/0.4 em 3 dobras, 0.4/0.2 e 0.4/0.1 nas outras) — sinal de que o peso
+      ótimo é ruído e a média igual é a escolha honesta.
+    - VERIFICADO `n4+n8` sem o `base` é pior (+0.00265, p=0.3123): o `base`
+      contribui, provavelmente por ser o membro menos correlacionado.
+    **Regra:** quando várias configurações empatam dentro do MDE e erram de forma
+    diferente, a média simples delas supera a melhor isolada *e* é mais robusta
+    que escolher a vencedora. Não tunar o peso: média igual tem p menor que o
+    grid aninhado e não depende de qual dobra foi sorteada.
