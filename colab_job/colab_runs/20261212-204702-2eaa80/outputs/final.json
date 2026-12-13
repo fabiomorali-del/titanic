@@ -1,0 +1,22 @@
+{
+  "seeds": [
+    42,
+    7,
+    2024
+  ],
+  "ctx_per_seed": {
+    "42": 50000,
+    "7": 50000,
+    "2024": 50000
+  },
+  "tag": "tabpfn35-ft-avg-4272024",
+  "n_rows": 4277,
+  "positive_rate": 0.5335515548281505,
+  "mean_prob": 0.5089458227157593,
+  "oof_ref": {
+    "src": "/content/hermes_colab/20261212-204702-2eaa80/work/colab_runs/20261212-170055-7a3a26/outputs/oof.npz",
+    "oof_ref": "absent"
+  },
+  "has_token": true,
+  "used_gpu": true
+}

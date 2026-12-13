@@ -32,11 +32,16 @@ Sem --go, nada e enviado.
 from __future__ import annotations
 
 import argparse
+import fcntl
+import hashlib
 import json
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
+from contextlib import contextmanager
+from datetime import datetime
 from pathlib import Path
 
 import pandas as pd
@@ -46,6 +51,11 @@ COMP = "spaceship-titanic"
 # n_test = 4277 (train = 8693). Conferido contra data/shared/sample_submission.csv.
 N_ROWS = 4277
 CANON = ROOT / "data" / "shared" / "test.csv"
+# Dedup por CONTEUDO (LICOES #85): dois processos/crons concorrentes com o mesmo
+# submission.csv gastam uma cota cada. O guardrail abaixo protege contra arquivo
+# ERRADO; este ledger protege contra arquivo REPETIDO.
+DEDUP_LEDGER = ROOT / "reports" / "submitted_hashes.json"
+DEDUP_LOCK = ROOT / "reports" / ".submitted_hashes.lock"
 # Teste barato de SINAL (LICOES #20 / #19): um modelao de verdade tem probs
 # espalhadas (std OOF ~0.36); um artefato degenerado ("plano em 0.5", base
 # zero-shot / checkpoint ignorado) tem std ~0. Abaixo do piso, nao submeter.
@@ -160,6 +170,75 @@ def submission_limits() -> str:
     return (p.stdout or p.stderr).strip()
 
 
+def file_hash(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+@contextmanager
+def ledger_lock():
+    DEDUP_LOCK.parent.mkdir(parents=True, exist_ok=True)
+    with open(DEDUP_LOCK, "w") as fh:
+        fcntl.flock(fh, fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(fh, fcntl.LOCK_UN)
+
+
+def ledger_read() -> dict:
+    if not DEDUP_LEDGER.exists():
+        return {}
+    try:
+        return json.loads(DEDUP_LEDGER.read_text())
+    except json.JSONDecodeError:
+        return {}
+
+
+def ledger_record(h: str, ref: str, desc: str) -> None:
+    with ledger_lock():
+        data = ledger_read()
+        data[h] = {"ref": ref, "desc": desc,
+                   "at": datetime.now().astimezone().isoformat(timespec="seconds")}
+        DEDUP_LEDGER.write_text(json.dumps(data, indent=2) + "\n")
+
+
+def remote_submitted_hashes(lookback: int = 20) -> dict[str, str]:
+    """Pareia hash -> ref puxando de volta as submission.csv ja enviadas.
+
+    Fecha o buraco entre processos: mesmo que outro cron submeta sem gravar no
+    ledger, o conteudo volta do Kaggle. Falha de rede/API NAO bloqueia o envio
+    (retorna vazio) — o ledger local e a barreira primaria.
+    """
+    p = subprocess.run(["kaggle", "competitions", "submissions", COMP],
+                       capture_output=True, text=True, timeout=180)
+    if p.returncode != 0:
+        print(f"aviso: nao consegui listar submissoes ({p.stderr.strip()[:200]})")
+        return {}
+    out = {}
+    for line in (p.stdout or "").splitlines():
+        m = re.match(r"^\s*(\d{5,})\s+", line)
+        if not m:
+            continue
+        ref = m.group(1)
+        tmp = Path(tempfile.mkdtemp(prefix=f"kaggle_dl_{ref}_"))
+        # CLI 2.2.5 grava `<ref>.raw` (nao `submission.csv`); procurar o nome
+        # errado fazia o dedup remoto sempre contar 0 e nunca bloquear repeticao.
+        d = subprocess.run(["kaggle", "competitions", "submission-download",
+                            ref, "-p", str(tmp), "-q"],
+                           capture_output=True, text=True, timeout=180)
+        target = tmp / f"{ref}.raw"
+        if d.returncode != 0 or not target.exists():
+            print(f"aviso: download ref {ref} falhou: "
+                  f"{(d.stdout + d.stderr).strip()[:160]}")
+            shutil.rmtree(tmp, ignore_errors=True)
+            continue
+        out[file_hash(target)] = ref
+        shutil.rmtree(tmp, ignore_errors=True)
+        if len(out) >= lookback:
+            break
+    return out
+
+
 def submit(staged: Path, desc: str) -> dict:
     """A API exige que o arquivo se chame submission.csv (LICOES de submissao)."""
     tmpdir = Path(tempfile.mkdtemp(prefix="kaggle_sub_"))
@@ -263,6 +342,19 @@ def main() -> int:
 
     print("\nlimites:", submission_limits())
 
+    # Dedup por CONTEUDO (LICOES #85): o guardrail acima pega arquivo ERRADO; este
+    # pega arquivo REPETIDO. Dois crons com o mesmo OUT gastaram 2 cotas numa
+    # predicao so, com 30s de diferenca.
+    digest = file_hash(path)
+    known = remote_submitted_hashes()
+    print(json.dumps({"dedup": {"sha256": digest, "already_on_kaggle":
+                                known.get(digest), "checked": len(known)}},
+                     indent=2, ensure_ascii=False))
+    if digest in known:
+        print(f"\nJA SUBMETIDO: este conteudo ja esta no LB como ref {known[digest]}. "
+              f"Nada enviado (cota preservada).")
+        return 0
+
     if not args.go:
         ok_sinal = (signal or {}).get("ok")
         ok_oof = (oofinfo or {}).get("ok")
@@ -274,12 +366,27 @@ def main() -> int:
               f"Repita com --go para submeter.")
         return 0
 
-    res = submit(path, args.desc)
-    if res["returncode"] == 0:
-        print("\nENVIADO. ultimas submissoes:")
-        for r in latest_score():
-            print(" ", r)
-        return 0
+    # Lock em volta do envio: serializa crons concorrentes e RE-CONFERE o hash ja
+    # com o lock na mao (o outro processo pode ter enviado durante a validacao).
+    with ledger_lock():
+        prev = ledger_read().get(digest)
+        if prev:
+            fail(f"este conteudo ja foi enviado por esta maquina (ref {prev['ref']} "
+                 f"em {prev['at']}). Nada enviado (cota preservada).")
+        known = remote_submitted_hashes()
+        if digest in known:
+            fail(f"este conteudo ja esta no LB como ref {known[digest]} "
+                 f"(submetido por outro processo). Nada enviado.")
+
+        res = submit(path, args.desc)
+        if res["returncode"] == 0:
+            m = re.search(r"Submission ref:\s*(\d+)", res["output"])
+            ref = m.group(1) if m else "?"
+            ledger_record(digest, ref, args.desc)
+            print("\nENVIADO. ultimas submissoes:")
+            for r in latest_score():
+                print(" ", r)
+            return 0
 
     print("\nFALHOU — diagnostico:")
     print("  400 com 'must be named submission.zip' nao se aplica aqui;")

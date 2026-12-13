@@ -759,3 +759,50 @@ marque como OBSOLETA e diga por que.
     O LB 0.80523 do CatBoost s42 (submissão-teste) fica 0.00094 abaixo do 5-seed
     0.80617: single-seed CatBoost regrediu; não informa sobre o FT, que segue
     nunca submetido de test.
+84. **O gap OOF→LB do TabPFN FT é 0.00619, não os 2.01pp que a banda do CatBoost
+    fazia supor — e isso muda o orçamento de decisão.** Primeira medição real do FT
+    em LB (ref 59778998, oof 0.82756 → LB 0.82137):
+    - VERIFICADO `Public Score: 0.82137` / `"oof_acc": 0.82756` → gap 0.00619.
+    - O FT bateu o CatBoost 5-seed (0.80617) por +0.01520 e o CatBoost s42 (0.80523)
+      por +0.01614 — a escolha de modelo foi a decisão certa por 1.5pp, não ruído.
+    - A banda OOF→LB de 2.01pp (usada para fechar a fusão FT×Cat por "ganho <= 0.3pp
+      < banda") era do CatBoost e **superestimava em 3x** o erro do FT. Consequência:
+      ganhos de fusão/seed-avg da ordem de 0.3-0.6pp, que eu havia descartado como
+      abaixo do ruído, PODEM ser reais para o FT. **Regra:** a banda OOF→LB é
+      propriedade do PIPELINE, não da competição — medir por modelo antes de usá-la
+      como critério de descarte (LICOES #81 continua valendo: o veredito de fusion
+      fechada precisa ser reaberto com a banda correta, não com a do CatBoost).
+    - Corolário quantitativo: gap 0.62pp << banda 2.01pp ⇒ o OOF do FT é um preditor
+      bem mais calibrado do LB do que qualquer estimativa vinda do CatBoost. Alvos
+      futuros podem ser dimensionados direto em OOF.
+85. **Cron paralelo submeteu o MESMO arquivo: 2 slots queimados para 1 predição.**
+    Duas entradas na lista com 30s de diferença, descrições diferentes, score idêntico:
+    - VERIFICADO `59778960 ... "TabPFN v3.5 FT 3-seed avg full-train (oof 0.82756)" 0.82137`
+    - VERIFICADO `59778998 ... "TabPFN v3.5 FT full-train 3-seed avg (42/7/2024), OOF 0.82756" 0.82137`
+    A segunda é a minha (`kaggle competitions submission 59778998` → COMPLETE 0.82137).
+    A primeira rodou em outro tick/cron irmão que já tinha o mesmo OUT em disco e não
+    viu sinal de que eu estava submetendo. `submit_csv.py` valida o ARQUIVO mas não
+    pergunta "este conteúdo já foi enviado?". **Regra:** antes do `--go`, calcular o
+    hash do `submission.csv` e comparar com os `submission.csv` das submissões
+    existentes (ou com um `.submitted/<hash>` gravado depois de cada envio bem-sucedido);
+    hash igual ⇒ abortar. Também vale um lock de arquivo em volta do submit — dois
+    processos concorrentes com o mesmo guardrail ainda gastam uma cota cada. Regra de
+    slots: **o guardrail protege contra arquivo errado, não contra arquivo repetido.**
+86. **Um dedup que "funciona" mas lê o arquivo errado é pior que dedup nenhum: dá
+    `checked: 0` e passa.** O dedup por hash remoto (LICOES #85) foi escrito com
+    `submission-download <competicao> -s <ref>`, mas o CLI 2.2.5 assina
+    `submission-download <id> -p <dir>` (sem competição, sem `-s`) e grava o arquivo
+    como **`<ref>.raw`**, não `submission.csv`. Os três erros juntos faziam cada
+    download falhar em silêncio (`if not target.exists(): continue`) e o contador
+    ficar em zero — que o `print` mostrava como se fosse "nada repetido".
+    - VERIFICADO `kaggle competitions submission-download spaceship-titanic -s 59778998 -p .`
+      → `error: argument submission_id: invalid int value: 'spaceship-titanic'`
+    - VERIFICADO `kaggle competitions submission-download 59778998 -p dl` → cria
+      `dl/59778998.raw`, e `sha256sum` desse `.raw` = `53fcb34e…a552` = hash do nosso
+      `submission.csv` (round-trip byte-idêntico).
+    - VERIFICADO (após o fix) `"dedup": {"already_on_kaggle": "59778960", "checked": 4}`
+      → `JA SUBMETIDO: este conteudo ja esta no LB como ref 59778960. Nada enviado.`
+    **Regra:** qualquer verificador que conta zero achados tem que provar que
+    *consegue* achar algo — rodar uma vez contra um caso positivo conhecido e exigir
+    `checked > 0`. Zero por falha de I/O e zero por ausência de duplicata são
+    indistinguíveis no output sem esse controle positivo.
