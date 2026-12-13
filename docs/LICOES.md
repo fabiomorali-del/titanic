@@ -1112,3 +1112,30 @@ marque como OBSOLETA e diga por que.
     autocorrelação; o teste global mede a costura, não o fenômeno. Um gerador
     sintético que reproduza a distribuição marginal não acrescenta informação
     nenhuma sobre o rótulo — só reamostra a mesma P(y|X).
+104. **CONFIRMADO no LB: `n_est=4` vale +0.00140 (0.82137 → 0.82277).** A
+    projeção estratificada previa +0.00277; o LB entregou **metade**. Registrar
+    o viés de projeção, porque ele muda a régua para as próximas decisões.
+    - VERIFICADO ref **59815803**, `0.82277`, `SubmissionStatus.COMPLETE`,
+      2026-12-13 15:24. Anterior **59778998 = 0.82137**. Delta **+0.00140**.
+    - O sinal do delta bateu (a direção prevista estava certa, 4/5 dobras,
+      bootstrap P=0.961), mas a magnitude veio a 50% do previsto.
+    - Causa provável da superestimação: a projeção ponderou o delta do estrato
+      Earth (+0.01149) pela fração do TEST, supondo que o efeito do OOF se
+      transfere integralmente. Ele não transfere: parte do +0.01157 do estrato
+      Earth é específica daqueles folds (a banda 0.4573–0.4890), e o LB é um
+      conjunto novo.
+    **Regra de planejamento:** ao projetar delta de LB a partir de delta de OOF,
+    multiplicar por um fator de transferência ~0.5 e tratar o resultado como
+    TETO, não como centro. Projeção = estimativa otimista; o LB é o número.
+    Isso também recalibra a expectativa: um eixo que promete +0.003 no OOF
+    entrega ~+0.0015 no LB, o que exige um eixo de +0.008 OOF para valer +0.004
+    — e nenhum eixo desse tamanho foi encontrado em 100 lições de busca.
+105. **`kaggle competitions submissions` é a fonte de verdade do score, e a
+    descrição do arquivo é o que identifica a proveniência.** Após o `--go`, o
+    processo local pode demorar >10 min (o dedup baixa 4 refs para comparar
+    sha256), mas a submissão já está no Kaggle. Conferir por
+    `kaggle competitions submissions spaceship-titanic` em vez de esperar o
+    stdout local: a lista traz ref, score e status, e resolve a dúvida em
+    segundos. A descrição default do script é `submission via
+    scripts/submit_csv.py`, então ao usar `--go` vale passar descrição explícita
+    com a config, senão duas submissões distintas ficam indistinguíveis na lista.
