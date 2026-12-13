@@ -1358,3 +1358,19 @@ marque como OBSOLETA e diga por que.
     por conflito de features e (b) erro por generalização. Se (a) é ~0, adicionar
     features não resolve e trocar de modelo também não — o que falta é
     informação, não capacidade.
+117. **O fator de transferência OOF→LB é ~0.76 (INFERIDO, n=2), não 0.5 — o
+    gap OOF−LB é CONSTANTE.** Corrige a premissa que eu vinha usando em todas as
+    projeções.
+    - Os dois únicos pontos pareados reais do projeto:
+      `A: OOF 0.82756 → LB 0.82137` (gap **0.00619**, pipeline default n_est) e
+      `B: OOF 0.82940 → LB 0.82277` (gap **0.00663**, `n_est=4`).
+      Gap estável ⇒ o LB não "comprime" o ganho, só desloca o nível.
+    - `delta OOF = +0.00184`, `delta LB = +0.00140` ⇒ **fator 0.761**.
+      Projeção do `thr=0.515` (`+0.00242` OOF): **+0.00184 → LB ~0.82461**; com
+      o fator 0.5 que eu usava daria 0.82398 (**subestimava em 0.0006**).
+    - **UNVERIFIED / limite duro:** 2 pontos definem uma reta por construção
+      (1 grau de liberdade). 0.761 é estimativa central, não lei; o intervalo é
+      largo. Só um terceiro ponto pareado aperta isso.
+    **Regra:** projetar ganho OOF no LB usando **diferença de gaps pareados**
+    (nível constante), e declarar o fator como INFERIDO enquanto houver menos de
+    3 pontos. Não apresentar projeção de LB como número verificado.
