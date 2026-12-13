@@ -1025,3 +1025,31 @@ marque como OBSOLETA e diga por que.
     "melhorar a coerência" e destruir acurácia, porque acerta casos já errados
     (baixo valor) e erra casos já certos (alto custo). O FT já resolve a coerência
     de grupo via contexto, então forçá-la por fora só adiciona erro.
+100. **O 5fold REFUTOU a leitura de "re-sorteio" da #95 — a #95 comparou dois
+    pipelines diferentes, não duas configurações.** Corrigir aqui, porque a #95
+    está errada na conclusão (o método dela continua válido).
+    - ERRO da #95: comparou a submissão `n_est=4` (kernel novo) contra o arquivo
+      antigo de 0.82137 (pipeline anterior). Além de `n_est`, mudaram versão de
+      código, dados de contexto e seeds de geração. Atribuir as 52 mudanças ao
+      `n_est` foi confundimento.
+    - MEDIÇÃO LIMPA (5 dobras, mesma dobra/seed/ctx, SÓ `n_est` muda, 15 fits
+      todos `ok`): `base 0.82664` | `n_est_all_8 0.82745` | `n_est_all_4 0.82940`.
+      Delta pareado `n_est4 - base` = **+0.00276** (dp 0.00596, t=1.037,
+      **p=0.3583**, 4/5 dobras) — global não cruza.
+    - **Mas o efeito é real e concentrado:** no estrato **Earth** o delta é
+      **+0.01157** (dp 0.00692, t=3.737, **p=0.0202**, **5/5 dobras**, IC95%
+      [+0.00298, +0.02017]); no corte limpo **+0.01219** (p=0.0171, 5/5).
+    - VERIFICADO o ganho é correção real, não moeda: no estrato Earth, 95
+      mudanças → **64 viram acerto** (base errava) contra **31 viram erro**,
+      **líquido +33**. As que viram acerto tinham prob-base média 0.4573; as que
+      viraram erro, 0.4890 — isto é, ele corrige os casos em que a base estava
+      errada com *mais* confiança, o oposto da assinatura de re-sorteio.
+    - Bootstrap global (2000 reamostragens): delta +0.00275, IC95%
+      [-0.00023, +0.00575], P(delta>0)=0.961.
+    - Projeção ponderada pela composição do TEST: Earth+zero (+0.00058×0.1983) +
+      Earth (+0.01149×0.3308) + non-Earth (−0.00244×0.4709) = **+0.00277** no LB,
+      ou seja 0.82137 → ~0.82414.
+    **Regra:** comparar configurações exige o MESMO pipeline e o MESMO conjunto
+    de avaliação; dois CSVs de origens diferentes não são um teste pareado. E:
+    um delta global abaixo do MDE pode esconder um delta por estrato acima dele —
+    estratificar é o que converte "p=0.36" em "p=0.02 com 5/5 dobras".
