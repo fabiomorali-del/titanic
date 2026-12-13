@@ -1206,3 +1206,22 @@ marque como OBSOLETA e diga por que.
     pode virar +0.0009 sobre o ponto atual, e é o segundo número que decide o
     slot. E: blend e ajuste de limiar disputam o mesmo viés — testar os dois
     juntos soma zero.
+109. **O limiar 0.515 é um PIQUE ISOLADO, não um efeito: a varredura fina
+    desmonta.** Parecia o achado mais sólido (p=0.086, 4/5 dobras), e caiu ao
+    olhar os vizinhos.
+    - O que parecia: `thr=0.515` no `n_est=4` dá +0.00242, **p=0.0862, 4/5
+      dobras**, e a taxa real das linhas removidas fica <0.5 em **4 de 5**
+      (0.467 / 0.464 / 0.381 / 0.370 / 0.500) — passaria o critério da #106.
+      No teste ele remove 99 positivos e deixa 2179, contra 2154 do prior.
+    - VERIFICADO que é pico: a varredura em passos de 0.005 dá
+      `0.500: 0.000 | 0.505: -0.00058 (p=0.497) | 0.510: +0.00081 (p=0.475)
+      | 0.515: +0.00242 (p=0.086) | 0.520: +0.00115 (p=0.489)
+      | 0.525: +0.00023 (p=0.859) | 0.530: +0.00046 (p=0.654)`.
+      O valor 0.515 é **uma agulha cercada de zeros** em todos os vizinhos.
+    - Um efeito real de limiar produz platô (uma faixa de thresholds com p baixo),
+      porque mexer o corte muda o resultado de forma contínua. Um pico cercado de
+      p>0.45 é o que seleção sobre ~30 linhas removidas por dobra produz por
+      acaso.
+    **Regra:** antes de aceitar um threshold ótimo, varrer ±0.01 em passos finos.
+    Se só o ponto escolhido tem p baixo e os vizinhos voltam a ~0, é pico de
+    seleção — não adotar. Platô = sinal; agulha = sorte.
