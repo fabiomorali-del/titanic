@@ -1554,3 +1554,29 @@ marque como OBSOLETA e diga por que.
     independentes falham em superar +0.002, a leitura correta é "o dado está
     esgotado", não "falta criatividade". Registar o balanço é parte do trabalho —
     evita reabrir o mesmo eixo na próxima sessão.
+127. **A variância de execução (~0.018) domina qualquer ganho de modelagem:
+    reduzir a variância de split é pré-requisito, não otimização.** Por isso o
+    kernel `ft-cvrepeat` (2 reps × 5 dobras).
+    - Medido: o **mesmo** pipeline em 5 dobras dá `0.82059 / 0.82118 / 0.82921 /
+      0.83266 / 0.84235` — amplitude **0.02176**, dp **0.00877**. Só mudando o
+      split. E o ruído de seed entre 3 seeds no test é **0.01304** (~56 linhas).
+    - Comparação: os deltas que persegui nesta sessão foram `+0.00242` (OOF) e
+      `−0.00257` (LB real). Ambos são **menores que o dp de split**. Não havia
+      como distingui-los de zero com 5 dobras.
+    - Custo real medido no T4: **10 min/fit** (15 fits = 9074 s = 2.5 h). Um
+      desenho 2×5 = 10 dobras custa **1.7 h** — cabe várias vezes nas 25.5 h.
+      Não havia desculpa de orçamento para rodar com estatística insuficiente.
+    **Regra:** antes de procurar ganho, medir a dispersão do próprio pipeline
+    (dobras × seeds). Se `dp_split > delta_procurado`, nenhuma A/B com poucas
+    dobras pode decidir — repetir a CV é obrigatório, e é mais barato que o
+    contrário (queimou 1 slot em ruído).
+128. **Sinal sistemático vs ruído de split: a separação que diz se há algo a
+    ganhar.** Se o erro de alta confiança é consistente entre dobras, é
+    informação faltante; se muda de dobra para dobra, é ruído puro.
+    - Metodologia: pegar pares `(prob, acertou?)` com `p>=0.9` ou `p<=0.1`
+      (decisão confiante) e comparar entre dobras as mesmas regiões de feature.
+      Alta concordância ⇒ erro estrutural; baixa ⇒ ruído que mais dobras não
+      resolvem.
+    **Regra:** modelar não corrige erro aleatório. Se a taxa de erro em linhas de
+    alta confiança não varia entre dobras, mais capacidade/mais seeds não move o
+    placar — o que falta é coluna, não algoritmo.
