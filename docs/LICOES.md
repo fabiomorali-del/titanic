@@ -1252,3 +1252,19 @@ marque como OBSOLETA e diga por que.
     é um efeito fraco de topo achatado — checar o sinal dos deltas, não só os
     p-valores. E sempre testar estabilidade da SELEÇÃO (o parâmetro escolhido se
     repete entre folds?), que é o teste direto de overfit de tuning.
+111. **`n_est=4` com limiar 0.515 é a melhor combinação de todos os eixos: +0.00242
+    sobre o que está no LB, e bate todos os blends.** Varredura config × limiar
+    contra a referência real (`n4@0.500`, LB 0.82277):
+    - `n4 @0.500 +0.00000` | `@0.510 +0.00081 (p=0.475)` | **`@0.515 +0.00242
+      (p=0.086, 4/5)`** | `@0.520 +0.00115 (p=0.489)`
+    - `media3 @0.500 +0.00092` | `@0.510 -0.00081` | `@0.515 +0.00092` |
+      `@0.520 -0.00035` — o blend **não acrescenta** em nenhum limiar, e em dois
+      deles é negativo. Confirma a #108 por outro caminho.
+    - Viés no test por limiar: `@0.500 → 2278 pos (+124)` | `@0.510 → 2203 (+49)`
+      | `@0.515 → 2179 (+25)` | `@0.520 → 2149 (-5)`, contra 2154 do prior.
+    **Conclusão:** o eixo é o **limiar no `n_est=4`**, não o blend. Os dois
+    disputam o mesmo viés e o limiar ganha porque preserva a resolução do modelo
+    em vez de diluí-la em três médias.
+    **Decisão de submissão:** +0.00242 OOF com fator de transferência ~0.5
+    (licão #104) projeta ~+0.0012 no LB. Custa 1 de 7 slots restantes e o arquivo
+    é um recorte de um já validado (troca `>=0.5` por `>=0.515`).
