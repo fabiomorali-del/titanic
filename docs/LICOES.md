@@ -1766,3 +1766,39 @@ marque como OBSOLETA e diga por que.
     ou "lei", (a) verificar se e' identidade trivial da propria definicao, e
     (b) buscar a literatura pelo nome do conceito (ECE, MDE, scan statistic,
     Darling-Erdos, Kish) -- em 3 rodadas seguidas o que eu derivei ja' existia.
+138. **10 dobras reais (2 repeticoes de 5-fold): dp=0.00614 e AMBIGUIDADE=0.000771.
+    Encerra o eixo de ensembling com numero, nao com opiniao.**
+    O kernel `spaceship-ft-cvrepeat` **rodou inteiro** (o ERROR era cosmetico:
+    `KeyError: 'base'` na tabela de resumo final, depois de gravar os 20 .npy).
+    Resultado bruto do proprio kernel: `n_est_all_4 n=10 media=0.82802 dp=0.00614`.
+    Detalhe por dobra: 0.82921 / 0.81599 / 0.83094 / 0.83890 / 0.82106 /
+    0.82576 / 0.82864 / 0.82921 / 0.82969 / 0.83084. Amplitude **0.02291**,
+    SE da media **0.00194**, IC95% da media **[0.82422, 0.83183]**.
+    - As duas repeticoes NAO reusam a mesma particao (intersecao ~20% de cada
+      dobra com a correspondente) e cada linha e' prevista **exatamente 2x**
+      (cobertura 8693/8693). Entao servem como dois modelos independentes.
+    - **Poder do meu desenho:** para detectar delta=0.005 a 80% de poder preciso
+      de `n >= (2.8016*dp/delta)^2 = 12` dobras. **Tenho 10.** Logo qualquer
+      diferenca abaixo de ~0.008 e' indistinguivel daqui. Isso e' limitacao da
+      minha amostra de validacao, nao do leaderboard.
+139. **Decomposicao de ambiguidade de Krogh-Vedelsby: nao ha' ganho de ensemble
+    disponivel nesta fronteira.** `E_ens = E_media - Ambiguidade` (exato p/
+    perda quadratica), com `Ambiguidade >= 0`.
+    ```
+    Brier A = 0.111092 | B = 0.110628 | media = 0.110860 | ensemble = 0.110089
+    AMBIGUIDADE = 0.000771  ( 0,7% do erro medio )
+    ```
+    Em acuracia: `acc A=0.82722 | B=0.82883 | media=0.82802 | ensemble=0.82768`
+    -> o ensemble **piora** `-0.00035` sobre a media e `-0.00115` sobre o melhor.
+    - **95,7% das linhas os dois concordam** (acc 0.8429 ali); so' **4,3%**
+      discordam, e nesses o ensemble acerta **49,2%** -- chute puro, sem sinal
+      na discordancia.
+    - **87,2% do erro do ensemble (1306 de 1498) esta' onde AMBOS concordam e
+      ambos erram.** Isso e' irredutivel por qualquer combinacao de previsoes.
+    - O "oraculo A-ou-B" (saber qual dos dois acertou) daria 0.84976, ganho
+      teorico +0.02209 -- mas e' INALCANCAVEL, por definicao. E' o teto de
+      qualquer blend, e a distancia ate' ele (0.022) nao e' ganhavel somando
+      previsoes.
+    **Conclusao:** ensembling/seed-averaging/blending esta' esgotado como eixo.
+    O erro restante exige FEATURE nova (informacao que nenhum dos dois modelos
+    tem), nao combinacao nova. Fecha coerente com LICOES 134.
