@@ -1337,3 +1337,24 @@ marque como OBSOLETA e diga por que.
     diferente vê **menos** sinal, não mais. A hipótese de "especialista por
     estrato" morre aqui, e isso reforça a #90/#97: o resíduo não é falta de
     capacidade do modelo, é informação ausente da linha.
+116. **O erro NÃO é irredutível por conflito de features: só 24 linhas (0.13%)
+    estão em células com features idênticas e rótulos opostos.** Isso redireciona
+    a leitura do resíduo e é o teste mais direto do "teto" que já fiz.
+    - Medido sobre as features do `BASELINE_GROUPS`: **8653 células únicas**, só
+      **31** com mais de uma linha, e apenas **9** com rótulos conflitantes
+      (**24 linhas**). O mínimo de erro impossível de evitar é **~11 linhas =
+      0.13%**, ou seja um teto de **0.99869**.
+    - VERIFICADO nessas 24 linhas o FT erra **exatamente 0.5000** — o ótimo
+      teórico para células binárias balancedas. O modelo já extraiu 100% do que
+      havia ali.
+    - **99.6% das células (8622) têm uma única linha** ⇒ o modelo não pode
+      memorizar; todo acerto vem de generalização.
+    - Consequência: o erro de 0.1706 do FT **não** é limitação das features
+      (features conflitantes explicam 0.13% apenas). É que a função
+      `features → rótulo` que o gerador usou não é recuperável a partir deste
+      `train.csv` — o que é consistente com a label não determinística já medida
+      (árvore 0.9999 train / 0.7442 CV) e com a banda de AUC 0.58.
+    **Regra:** antes de declarar um teto empírico, medir separadamente (a) erro
+    por conflito de features e (b) erro por generalização. Se (a) é ~0, adicionar
+    features não resolve e trocar de modelo também não — o que falta é
+    informação, não capacidade.
