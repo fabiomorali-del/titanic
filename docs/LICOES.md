@@ -1053,3 +1053,43 @@ marque como OBSOLETA e diga por que.
     de avaliação; dois CSVs de origens diferentes não são um teste pareado. E:
     um delta global abaixo do MDE pode esconder um delta por estrato acima dele —
     estratificar é o que converte "p=0.36" em "p=0.02 com 5/5 dobras".
+101. **O roteamento por estrato NÃO sobrevive à auditoria: o único sinal sólido
+    é `n_est=4` no estrato Earth, e ele é frágil.** Depois de achar +0.00380 com
+    seleção leave-one-fold-out (p=0.0185, 5/5), auditei cada componente:
+    - VERIFICADO a "piora" do `n_est=4` no non-Earth, que justificava rotear,
+      é **ruído**: delta -0.00254, dp 0.00576, **t=-0.987, p=0.3797**, 1/5
+      dobras, com 3 das 5 dobras exatamente 0.00000. Não há regressão a evitar.
+    - VERIFICADO o efeito no Earth+zeroSpend, que parecia "neutro", também é
+      ruído: +0.00058.
+    - Logo o "híbrido" = `n_est=4` em todo lugar + um roteamento que só adiciona
+      variância de seleção. O ganho aparente de +0.00380 vem de escolher, por
+      dobra, o config que venceu nas outras 4 — com 3 configs e 3 estratos são
+      9 escolhas sobre ~1700 linhas cada, o que infla o delta.
+    - O único fato que sobra, medido e replicado: no estrato **Earth**
+      `n_est=4` dá +0.01157 (p=0.0202, 5/5 dobras, IC95% [+0.0030, +0.0202]).
+      Reproduzível, mas **um estrato de três**, e o IAS apontou o mecanismo:
+      não é variância de contexto (o estrato de pior sinal, Earth+zero, não se
+      moveu) — é redistribuição de rótulos na banda 0.4573–0.4890, ou seja
+      linhas cara-ou-coroa decididas por um deslocamento de 0.03 de prob.
+    **Regra:** antes de adotar um roteamento por estrato, testar se a regressão
+    que ele evita é estatisticamente real. Se a piora tem p>0.35, o roteamento
+    está protegendo contra ruído e o ganho medido é inflado por seleção.
+102. **O teto é de INFORMAÇÃO, e está medido: 0.96539 no topo deste LB não é
+    alcançável por modelo nenhum, e a prova é aritmética.** Esta é a resposta
+    dura à pergunta "dá para ultrapassar o topo".
+    - VERIFICADO a label **não é função determinística** das features: árvore
+      sem limite de profundidade memoriza **0.9999 no treino** e generaliza
+      **0.7442 em CV**. Se houvesse regra, treino≈CV.
+    - VERIFICADO o teto do otimizador com as probabilidades do FT:
+      `E[max(p, 1-p)] = 0.82735` e a acurácia real é **0.82940** — o modelo já
+      opera *acima* do que suas próprias probabilidades permitem (sinal de que a
+      curva é conservadora, não de que há folga).
+    - VERIFICADO o orçamento de erro: o Top1 tem 0.96539×4277 = 4129 acertos,
+      isto é **148 erros em 4277**. Só o bloco `CryoSleep=True` (n=3037, taxa
+      0.8176) tem **554 erros irredutíveis** caso a taxa seja a verdade
+      condicional — 3,7x o orçamento total do Top1. Qualquer modelo que respeite
+      a distribuição do treino **não pode** chegar a 148 erros.
+    **Conclusão:** 0.96539 é compatível com overrides por linha no test (o que
+    as regras da competição proíbem) ou com informação fora do dataset. Não é
+    um teto de modelagem a ser quebrado com técnica melhor. O alvo honesto
+    segue sendo o que a validação sustenta: ~0.83.
