@@ -1580,3 +1580,84 @@ marque como OBSOLETA e diga por que.
     **Regra:** modelar não corrige erro aleatório. Se a taxa de erro em linhas de
     alta confiança não varia entre dobras, mais capacidade/mais seeds não move o
     placar — o que falta é coluna, não algoritmo.
+129. **Engenharia reversa do gerador: 3 leis recuperadas, e a única que é NOSSA
+    é a do grupo. As outras duas já estão publicadas, e nenhuma melhora o FT.**
+    Inventário honesto de prioridade, com verificação externa de novidade.
+    - **LEI 1 (já publicada, dev.to "Pocket Data Science II", autor malcolmlow):**
+      sobrenome → HomePlanet é 1:1. Confirmado aqui: 2209 sobrenomes, **todos**
+      com planeta único, acurácia **1.0000** (n=7911). Recupera 71/87 NaN.
+    - **LEI 2 (já publicada, mesmo post, e eu confirmei mais forte que o texto):**
+      Deck determina HomePlanet — **A/B/C/T = 100% Europa** (252/766/734/4, **zero**
+      exceções) e **G = 100% Earth** (2498/2498). O post dizia "Deck A/B/C/T
+      exclusivamente Europa" mas não dava a contagem de exceções; é lei exata.
+      Sozinha recupera **todos os 87** NaN de HomePlanet do test (sobrenome
+      recuperaria 0 que o Deck não recupere). Decks D/E/F são mistos
+      (D: 282 Mars / 186 Europa; E: 395 Earth / 330 Mars / 128 Europa;
+      F: 1614 Earth / 1110 Mars) — ali não há lei.
+    - **LEI 3 (NOVA — não encontrei na web): a coerência de grupo segue
+      `P(mesmo|k) = q + (1−q)·0.5^(k−1)` com `q = 0.1037`.** Medido em 4501 pares
+      dentro de grupo: `k=2 0.5541 | k=3 0.3294 | k=4 0.2427 | k=5 0.1321`;
+      acaso `0.5000 / 0.2500 / 0.1250 / 0.0625`. Resíduo máximo do ajuste
+      **0.0277**. Leitura: **~10% dos grupos compartilham destino; ~90% são
+      independentes** — NÃO é "família compartilha destino".
+    - **LEI 4 (já publicada):** `CryoSleep=True ⇒ gasto total == 0`, zero
+      violações (n=3037); e `VIP=True ⇒ HomePlanet≠Earth` (Earth tem
+      VIP = 0.0000 em 4602 linhas). Ambas usadas como imputação no post.
+    - **Por que nada disso melhora o placar:** lei logit aditiva
+      `Transported ~ CryoSleep + Zero + HomePlanet` (com HomePlanet já imputado
+      pelas leis 1–2) dá **0.73745** contra **0.82911** do FT nas mesmas 8368
+      linhas (−0.0917). Blend só piora monotonicamente
+      (`0.2*logit+0.8*FT = 0.82804` … `0.6/0.4 = 0.80402`). E a suavização por
+      grupo com `q=0.104` é ótima em `lam=0.10` com **+0.00023** — ruído.
+    **Regra:** recuperar a lei do gerador é satisfatório e não é o mesmo que
+    ganhar acurácia. Se um modelo flexível já domina a lei condicional, escrever
+    a lei em forma fechada serve para *explicar*, não para prever. Antes de
+    declarar descoberta, buscar o post/repo público — duas das quatro leis já
+    estavam publicadas e eu teria reivindicado como novas.
+130. **Coeficientes da lei (úteis como explicação e como sanity-check):**
+    logit `= −1.1580 + 0.9188·CryoT + 1.4203·Zero + 0.9659·Europa + 0.3048·Mars`.
+    `Zero` (nunca gastou) pesa **mais** que `CryoSleep`, e `Europa` pesa 3.2×
+    `Mars`. Ordem consistente com as taxas por célula
+    (`Earth 0.2974 < Europa 0.3734` no regime acordado-gastou;
+    `Earth 0.6563 < Mars 0.9118 < Europa 0.9890` no regime dormindo).
+    **Regra:** quando o gerador é paramétrico simples, o logit aditivo é o
+    "gabarito interpretável". Se ele fica 9 pontos abaixo do modelo flexível, o
+    gerador aplicou interações (provavelmente por deck/cabine) que a forma
+    aditiva não contém.
+131. **LEI DO PODER DE SUBMISSAO — o achado metodologico do projeto.**
+    Documento: `docs/LEI-PODER-SUBMISSAO.md`. Codigo: `scripts/submission_power.py`.
+    Testes: `tests/test_submission_power.py` (28/28).
+    - **A lei:** um candidato que flipa `k` rotulos tem `sd(Δacc)=√(k·Deff)/N` e
+      z-maximo **`√(k/Deff)`, independente da qualidade do modelo**. Com 5σ exige
+      `k ≥ 25·Deff = 27` linhas **mesmo acertando todas**. `φ_min(k=100)=0.517`;
+      `φ_min(k=1)=5.17` (impossivel). E' o mesmo que dizer: ganho por submissao
+      cresce como `√k`, entao **agregue edicoes** em vez de enviar varias pequenas.
+    - **Deff medido neste dataset: 1.0690** (`MSB=0.151272`, `MSW=0.117002`,
+      `n0=1.398160`, `m̄=1.398263`, `ICC=0.173208`, confirmado por forca bruta
+      `SSw=289.696429`, `dfw=2476`). Infla a variancia 6,9%; deixa o piso iid
+      3,4% otimista. `sd(99)=0.002405`; o LB `-0.00257` do thr 0.515 e' **z=-1.07**
+      (ruido).
+    - **Teorema da agregacao:** edicao `(g,k)` melhora o SNR sse
+      `(G+g)²/(K+k) > G²/K`; no limite `K≫k` vira **`φ > μ/2`** (meia-eficiencia).
+      Do incumbente (`μ=0`), qualquer `g>0` serve — o gargalo nao e' escolher a
+      edicao, e' o ganho nao transferir do OOF para o LB.
+    - **NAO e' nosso:** `MDE=(z_a+z_b)·SE` e' MDE padrao (tmls.nyc, pacote
+      `errorbars`, Datadog); McNemar e' padrao; Kish `Deff` e' classico; media de
+      amplitudes/Hellinger e Fisher-Rao ja existem (arXiv 2510.02537, 2611.18141).
+    **Tres erros meus, corrigidos e registrados:**
+    - v1 usou **`Deff=1.1574`** por atalho errado: para grupo binario a variancia
+      interna e' `n·m(1−m)/(n−1)`, e eu usei `(n−1)·m(1−m)`. O certo e' 1.0690.
+    - v1 afirmou "o eixo limiar e' indetectavel por aritmetica". **Falso** —
+      `thr=0.515` tinha `φ=+0.137`, muito acima de `e_min(153)=0.0084`. O culpado
+      e' **selection bias**, nao falta de poder: `φ_ef = φ_hat − √(2·Deff·ln m/k)`;
+      com `m=6`, `φ_ef(0.515) = −0.0209` e a previsao de LB foi de `+0.00318`
+      (sinal errado) para `−0.00048` (observado `−0.00257`). Monte Carlo: com
+      `k=153, m=6, φ_true=0`, o vencedor tem `φ̂` medio `+0.1024` e
+      `P(φ̂≥0.137)=0.278`.
+    - tentei uma **"identidade de Hellinger"** `1−Σ√(a_i b_i) = k/N`. **Falsa** —
+      contraexemplo `a=(1,1,0,0)`, `b=(1,0,0,1)`: da 0 mas `k/N=0.5` (conta os
+      dois-zeros como discordancia). A media de amplitudes (`∝(Σ√p)²`) bateu a
+      media aritmetica em `+0.00023` = **2 linhas de 4277** — nao e' sinal.
+    **Regra:** antes de publicar uma "lei", testar a propria algebra com
+    contraexemplo numerico e reconferir cada constante do texto contra o codigo.
+    Eu teria publicado tres afirmacoes falsas se nao tivesse testado.
