@@ -1661,3 +1661,52 @@ marque como OBSOLETA e diga por que.
     **Regra:** antes de publicar uma "lei", testar a propria algebra com
     contraexemplo numerico e reconferir cada constante do texto contra o codigo.
     Eu teria publicado tres afirmacoes falsas se nao tivesse testado.
+132. **ESCOPO DA LEI: o LB do Spaceship Titanic avalia TODO o teste -> a nota e'
+    DETERMINISTICA, e eu apliquei o modelo estatistico errado.**
+    Prova aritmetica (3 submissoes reais):
+    ```
+    0.82277 x 4277 = 3518.99  ->  3519 acertos exatos
+    0.82020 x 4277 = 3508.00  ->  3508 acertos exatos
+    0.82137 x 4277 = 3513.00  ->  3513 acertos exatos
+    ```
+    Inteiros exatos. Resolucao da nota 1e-5 contra 1/4277=2.34e-4 por linha =
+    **23 niveis de quantizacao por linha**: o canal distingue UMA linha.
+    - Consequencia: o `z=-1.07` que calculei para `thr=0.515` (LICOES #131) e'
+      aplicacao indevida. `G=-11` em 99 linhas (44 acertos, 55 erros) **nao
+      flutuou** -- ele E' o resultado. A incerteza nao esta' na nota; esta' na
+      minha ignorancia sobre QUAIS linhas estao erradas.
+    - A Lei do Poder continua valida onde o LB avalia uma AMOSTRA do teste
+      (a aleatoriedade vem da amostragem). Aqui nao.
+    **Regra:** antes de aplicar qualquer piso de ruido, checar se o leaderboard
+    avalia amostra ou conjunto inteiro. Conjunto inteiro => nao existe piso
+    estatistico; o problema e' de INFORMACAO, nao de hipotese.
+133. **Leaderboard probing: a estrutura e' real, e' publicada, e NAO vamos usar.**
+    Reconhecer o canal como oraculo deterministico leva direto ao ataque
+    (cada submissao = equacao linear exata sobre o vetor de acertos u).
+    Busca na web encontrou a tecnica ja' publicada e nomeada:
+    - Blum & Hardt, "The Ladder" (ICML 2015) -- ataque e defesa formais.
+    - "Climbing the Kaggle Leaderboard by Exploiting the Log-Loss Oracle"
+      (arXiv 1707.01825) -- #4 de 848 sem baixar os dados.
+    - ARC Prize 2024, time `alijs`: usou feedback do LB para podar codigo;
+      resultado autodescrito como "extremely overfitted to the given test-set".
+    - Regra B.5 desta competicao (docs/DOSSIE-COMPETICAO.md) proibe usar
+      informacao derivada dos registros do teste. Em competicoes recentes
+      "leaderboard probing" e' motivo explicito de desqualificacao.
+    **Decisao:** nao usar. Nao por incapacidade tecnica -- por regra e por
+    honestidade do resultado. Registrar que a estrutura existe e que a recusa
+    e' deliberada, para nao parecer que nao a encontramos.
+134. **Encerramento honesto da frente de sinal: 8 caminhos independentes, todos
+    negativos.** Inventario do que foi testado contra o campeao `n4@0.500`
+    (LB 0.82277 / OOF 0.82940):
+    | caminho | resultado |
+    |---|---|
+    | lei do gerador (logit aditivo) | 0.73745 vs 0.82911 (-0.0917) |
+    | blend media3 | +0.00092 (p=0.4611) |
+    | limiar global 0.515 (LB real) | -0.00257 |
+    | limiar na celula G (nested) | +0.00184 global, agulha |
+    | especialista GBDT/LogReg/RF na celula G | empata com a constante 0.6581 |
+    | sobrenome/imputacao por deck | so' imputacao, sem sinal novo |
+    | destino compartilhado em grupo | q=0.1037, lam*=0.10 -> +0.00023 |
+    | superposicao de amplitudes (quantica) | +0.00023 = 2 linhas de 4277 |
+    **Conclusao:** o TabPFN fine-tuned ja' extraiu o que os dados contem. O
+    gargalo nao e' metodo, e' sinal disponivel. Parar de gastar slots nisto.

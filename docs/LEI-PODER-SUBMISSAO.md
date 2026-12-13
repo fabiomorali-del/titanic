@@ -299,3 +299,57 @@ Deff = 1 + (m̄ - 1) * ICC
 Resultados: `MSB=0.151272`, `MSW=0.117002`, `n0=1.398160`, `m̄=1.398263`,
 `ICC=0.173208`, `Deff=1.0690`. Confirmado por força bruta
 (`SSw=289.696429`, `dfw=2476`, `MSW=0.117002`).
+
+---
+
+## 9. Correção de escopo: quando esta lei NÃO se aplica
+
+Esta lei pressupõe que o delta de placar é uma **variável aleatória**. Isso vale
+quando o leaderboard avalia uma *amostra* do teste (a aleatoriedade vem da
+amostragem). **Não vale quando o leaderboard avalia o teste inteiro** — aí a
+nota é determinística e o delta é uma medição exata, não uma estimativa.
+
+Nesta competição o LB usa todo o test set, e a aritmética confirma:
+
+    0.82277 × 4277 = 3518.99   →  3519 acertos exatos
+    0.82020 × 4277 = 3508.00   →  3508 acertos exatos
+    0.82137 × 4277 = 3513.00   →  3513 acertos exatos
+
+Inteiros exatos nas três. A nota publicada (5 decimais) tem resolução de
+`1e-5`, enquanto uma linha vale `1/4277 = 2.34e-4` — ou seja, **23 níveis de
+quantização por linha**. O canal distingue uma única linha.
+
+**Consequência para o §5.4.** O `z = −1.07` que calculei para a tentativa
+`thr=0.515` é uma aplicação indevida da lei: eu tratei uma medição exata
+(`G = −11` em 99 linhas, exatamente 44 acertos e 55 erros) como se fosse ruído
+amostral. O número `−11` não flutuou — ele **é** o resultado. O que é incerto
+não é a nota, é a minha ignorância sobre *quais* linhas estão erradas.
+
+**Regra:** antes de aplicar qualquer piso de ruído, verifique se o leaderboard
+avalia uma amostra ou o conjunto inteiro. Se for o conjunto inteiro, não existe
+piso estatístico — existe apenas ignorância sobre o vetor de acertos, e o
+problema correto é de *informação*, não de *hipótese*.
+
+### 9.1 Nota sobre leaderboard probing (e por que não usamos)
+
+Reconhecer que o canal é um oráculo determinístico leva imediatamente à
+pergunta: dá para *consultar* esse oráculo para recuperar rótulos? Dá — e isso
+se chama **leaderboard probing**, já publicado:
+
+- Blum & Hardt, *The Ladder: A Reliable Leaderboard for Machine Learning
+  Competitions* (ICML 2015) — descreve formalmente o ataque e a defesa.
+- *Climbing the Kaggle Leaderboard by Exploiting the Log-Loss Oracle*
+  (arXiv 1707.01825) — atingiu #4 de 848 sem baixar os dados.
+- ARC Prize 2024: o time `alijs` usou feedback do LB para remover caminhos de
+  código que não subiam a nota, e descreveu o resultado como "extremely
+  overfitted to the given test-set".
+
+**Não é nosso, e é vedado aqui.** A regra B.5 desta competição
+(`docs/DOSSIE-COMPETICAO.md`) proíbe usar informação derivada dos registros do
+teste: *"Submissions may not use or incorporate information from hand labeling
+or human prediction of the validation dataset or test data records."* Em
+competições recentes, "leaderboard probing" consta explicitamente como motivo
+de desqualificação.
+
+Portanto: a estrutura é real, está publicada, e a decisão de **não** usá-la é
+deliberada, não técnica.
