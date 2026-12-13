@@ -1139,3 +1139,28 @@ marque como OBSOLETA e diga por que.
     segundos. A descrição default do script é `submission via
     scripts/submit_csv.py`, então ao usar `--go` vale passar descrição explícita
     com a config, senão duas submissões distintas ficam indistinguíveis na lista.
+106. **Prior-matching (forçar a fração de positivos) NÃO sobrevive ao teste
+    pareado por dobra: +0.00196 global é sorte de 2 dobras.** Eixo testado porque
+    o modelo tem viés positivo medido.
+    - VERIFICADO há viés: no OOF o `n_est=4` prevê **0.5231** positivos contra
+      **0.5036** reais (+0.0194); o `base` prevê 0.5215 (+0.0178). A submissão de
+      0.82277 previu **2278** positivos (0.5326) quando o prior do train daria
+      **2153**.
+    - VERIFICADO o mecanismo do ganho aparente: as **169** linhas que o
+      prior-match remove (as de menor prob, todas em 0.5001–0.5188) têm taxa real
+      **y=1 de 0.450** no OOF concatenado — abaixo de 0.5, logo removê-las lucra.
+      Resultado global: 0.82940 → 0.83136 (**+0.00196**).
+    - VERIFICADO por dobra o efeito **desaparece**: deltas
+      `-0.00058 / 0.00000 / +0.00518 / +0.00345 / -0.00058`, média **+0.00150**,
+      **t=1.260, p=0.2762, 2/5 dobras**. A taxa real nas removidas por dobra é
+      0.526 / 0.500 / 0.378 / 0.442 / 0.520 — **2 de 5 acima de 0.5**, ou seja,
+      nas dobras 0 e 4 o prior-match *perde*. O número global era a dobra 3
+      (+0.00518) puxando a média.
+    - VERIFICADO top-k POR ESTRATO é pior que global (0.82653 vs 0.83136):
+      forçar o prior dentro de cada estrato destrói acurácia porque a taxa do
+      estrato estimada no train não é a do test.
+    **Regra:** um post-process de prior só é adotável se a taxa real das linhas
+    que ele remove ficar abaixo de 0.5 em TODAS as dobras, não na média. A média
+    entre dobras esconde dobras onde ele inverte o sinal. E: prior-matching é
+    sensível a 0.47 vs 0.53 numa amostra de ~30 linhas removidas por dobra —
+    ruído puro nessa escala.
