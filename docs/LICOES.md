@@ -1439,3 +1439,46 @@ marque como OBSOLETA e diga por que.
     **Regra:** com n=2 não existe fator de transferência, só uma reta forçada.
     Exigir ≥4 pontos pareados antes de projetar qualquer coisa, e nunca usar a
     projeção como base de decisão de slot.
+121. **Não há vazamento nos dados e não há espaço em imputação determinística —
+    o topo 0.84+ não vem de nenhum dos dois.** Dois eixos fechados com medição.
+    - **Vazamento: zero.**
+      `0` matches exatos train↔test em todas as 12 colunas raw;
+      `0` duplicatas dentro do train (8693 células para 8693 linhas, nenhuma
+      conflitante); `0` PassengerIds e `0` grupos em comum; match parcial só com
+      `6398` colunas descartadas (10 cols → 447 matches, são pares de features
+      sem identificador). Isto confirma a #116 por outro caminho: não existe
+      coluna de ligação a explorar.
+    - **Imputação determinística: existe e é perfeita, mas não muda nada.**
+      VERIFICADO que `sobrenome → HomePlanet` tem acurácia **1.0000** (n=7911; só
+      2209 sobrenomes e **todos** têm HomePlanet único) e recupera **71 dos 87**
+      NaN de HomePlanet no test. VERIFICADO que `CryoSleep=True ⇒ gasto total == 0`
+      sem **nenhuma** violação (n=3037, 100%), recuperando **55 dos 93** NaN de
+      CryoSleep. Juntas cobrem **124 linhas do test (2.90%)**.
+    - **Por que não paga:** o erro do FT nas linhas recuperáveis é **0.1716**
+      (n=303) contra **0.1706** global — idêntico. E o teste direto "NaN causa
+      erro?" dá, por coluna, `HomePlanet +0.0342 (p=0.203)`,
+      `CryoSleep −0.0190 (p=0.463)`, `Destination −0.0564 (p=0.045, a favor do
+      NaN)`, `Age +0.0198 (p=0.487)`, `VIP −0.0082 (p=0.758)`,
+      `Cabin +0.0105 (p=0.696)`. Agregado: linhas com **qualquer** NaN
+      (n=1121, 12.9%) erram **0.1722** contra **0.1704** sem NaN — diff
+      **+0.0018**, ruído.
+    **Regra:** features ausentes só custam erro se o erro nelas for maior que no
+    resto. Medir `erro | NaN` vs `erro | preenchido` antes de investir em
+    imputação; se o modelo consome NaN nativamente (FT, CatBoost, LGBM), a
+    imputação "perfeita" é cosmetica — ela reconstrói a coluna, não a informação
+    que a linha não tem.
+122. **O alvo realista do projeto não é 0.96539; é 0.84.** Evidência externa que
+    reancora a expectativa.
+    - O **MLE-bench** (harness que reproduz competições reais) usa **0.82069 como
+      threshold de ouro** para esta competição. Um agente autônomo rodando o
+      **mesmo código 8 vezes** produziu `0.80230 / 0.80345 / 0.80460 / 0.80460 /
+      0.81149 / 0.81609 / 0.82069` — variância de ~0.018 só por seed/execução.
+      Nosso **0.82277** está acima do threshold de ouro.
+    - Top-6% público documentado: `0.8163` CV → `0.80967` LB (#98 de 1597);
+      outro relato com stack CatBoost+SVM+pseudo-label+threshold chega a
+      **0.80874**. Ou seja: **0.82277 já é top-6%/ouro**, e a faixa 0.838–0.842
+      da LB é a fronteira dos mortais.
+    **Regra:** antes de perseguir um score de topo, checar o threshold de ouro do
+    benchmark e a variância de repetição do mesmo pipeline. Aqui a variância de
+    execução (~0.018) é **7×** o ganho que perseguimos (+0.0024) — perseguir
+    deltas abaixo da variância de seed é ruído por construção.
