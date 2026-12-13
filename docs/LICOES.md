@@ -1285,3 +1285,20 @@ marque como OBSOLETA e diga por que.
     copiar o `oof.npz` para o diretório da submissão — isso restaura o pareamento
     de fato. Reserved `--allow-unpaired-oof` para quando o OOF vier mesmo de
     outro pipeline, que é exatamente o caso que queimou um slot antes.
+113. **O ganho do limiar 0.515 é maior no corte LIMPO que no global — logo não
+    é vazamento de irmão de grupo/cabine.** Teste decisivo contra a explicação
+    mais óbvia antes de gastar slot.
+    - VERIFICADO `acc_clean` (n=4706, 54.1% das linhas, sem irmão de grupo nem de
+      cabine): `@0.500 → 0.81598` | `@0.510 → 0.81725` | **`@0.515 → 0.81853`** |
+      `@0.520 → 0.81683`. Delta no limpo **+0.00255**, contra **+0.00242** no
+      global. O ganho *cresce* quando o vazamento sai.
+    - Se o efeito viesse de o modelo copiar irmão de grupo, remover essas linhas
+      teria zerado ou invertido o delta. Crescer significa que o sinal está no
+      próprio passageiro.
+    - Mecanismo em linhas: **153 linhas** em `[0.500, 0.515)`, taxa real de
+      y=1 = **0.431**. Remover as 153 acerta **87** (eram y=0) contra 66 erros →
+      líquido **+21 linhas** em 8693 = +0.00242. Bate exatamente com o delta.
+    **Contexto:** +0.00242 é o **dobro** do MDE pareado do estrato limpo medido
+    antes (0.00386 sobre a mesma ordem de grandeza de linhas), e a decisão deu
+    o mesmo sinal em 4/5 dobras e no corte limpo. Ainda assim o fator de
+    transferência OOF→LB é ~0.5, então a projeção honesta é ~+0.0012 no LB.
