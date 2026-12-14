@@ -2857,3 +2857,42 @@ marque como OBSOLETA e diga por que.
     com o shift de prevalencia ser pequeno mas nao nulo, e explica parte da
     diferenca de acuracia viavel entre OOF e LB. Nao e' corrigivel por limiar
     (licao 215); e' composicao da amostra.
+217. **`oracle_pair` (0.85989 no job.py) E' UMA ILUSAO DE METRICA -- e o
+    projeto o vinha lendo como potencial.** O job.py registra
+    `oracle_pair: 0.85989` (seed 42) ao lado de `acc_ft: 0.82779`. A leitura
+    tentadora e' "ha' +0.032 para capturar". **Nao ha'.**
+    O oraculo escolhe, LINHA A LINHA, qual dos dois modelos acertou -- usando o
+    rotulo. Nenhum modelo em producao tem acesso a isso. Seu valor mede a
+    DESCORRELACAO DOS ERROS, nada mais.
+
+    O teste que decide e' o inverso: **nas linhas onde A e B discordam, quem
+    acerta?** Se ~50%, o segundo modelo so' joga moeda. Medido com 6 modelos
+    estruturalmente distintos (3 seeds x 5 dobras):
+    ```
+    par                    n_disc  accA  accB
+    lgbm ~ gnb              1859   0.696 0.304   <- 30/70: o gnb e' SISTEMATICAMENTE pior
+    knn  ~ gnb              2098   0.614 0.386
+    lgbm ~ extratrees        775   0.561 0.439
+    rf   ~ extratrees        542   0.526 0.474   <- 50/50: moeda pura
+    logit_spline ~ knn       721   0.512 0.488   <- moeda pura
+    ```
+    Nas discordancias o melhor lado NAO e' 50/50 aleatorio: e' o modelo
+    melhor. Mas **nao ha' nada no lado "ruim" que o desempatador possa
+    aprender** -- a regiao onde ele erra e' justamente a que o modelo melhor
+    tambem erra ou evita. Prova: ensemble por media deu **-0.00058** (pior que
+    lgbm sozinho) mesmo com oraculo de +0.065.
+    **Consequencia: fechar ensemble/stacking por motivo ESTRUTURAL.** A
+    descorrelacao e' real, mas nao ha' sinal para explorar -- os erros
+    descorrelacionados estao centrados na fronteira onde ninguem tem informacao.
+218. **6 familias de modelo testadas, a melhor e' a que ja' se usava.**
+    ```
+    lgbm          0.81376   <- melhor
+    rf            0.80548
+    extratrees    0.80387
+    logit_spline  0.78707
+    knn           0.78511
+    gnb           0.73013
+    ```
+    Nenhuma familia nova (spline-logistica, Random Forest, ExtraTrees, k-NN,
+    Naive Bayes) chega perto. O GBDT nao e' um vies deste projeto -- e' o
+    melhor estimador disponivel neste dataset entre as familias classicas.
