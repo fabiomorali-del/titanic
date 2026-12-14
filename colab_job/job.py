@@ -93,6 +93,20 @@ sys.path.insert(0, str(Path(__file__).parent))
 from features import BASELINE_GROUPS, build_features  # noqa: E402
 
 HAS_TOKEN = bool(os.environ.get("TABPFN_TOKEN"))
+if not HAS_TOKEN:
+    # O arquivo viaja no bundle (gitignored, chmod 600) mas nada setava a env:
+    # o braco TabPFN era PULADO em silencio e o job terminava "succeeded" com
+    # CatBoost apenas. Foi exatamente o que aconteceu no run 20261214-005359.
+    for _cand in (Path(__file__).parent / "tabpfn_token.txt",
+                  Path(__file__).parent / ".tabpfn_tok",
+                  Path("/content/colab_job/tabpfn_token.txt")):
+        try:
+            if _cand.exists() and _cand.read_text().strip():
+                os.environ["TABPFN_TOKEN"] = _cand.read_text().strip()
+                HAS_TOKEN = True
+                break
+        except OSError:
+            pass
 USE_GPU = torch.cuda.is_available()
 # TabPFNCUDAOutOfMemoryError NAO herda de torch.cuda.OutOfMemoryError (LICOES #54)
 OOM = (torch.cuda.OutOfMemoryError, TabPFNCUDAOutOfMemoryError)
@@ -236,7 +250,13 @@ def main() -> int:
             acc = accuracy_score(y, p > 0.5)
             log(f"finetune seed {seed}: {acc:.5f}")
     else:
-        log("braco TabPFN pulado (sem token de licenca ou sem GPU)")
+        # NAO terminar "succeeded" sem o braco que o job existe para medir.
+        # O run 20261214-005359 fez exatamente isso: reportou exit 0 entregando
+        # so' CatBoost (0.81594), que e' 0.013 abaixo do baseline FT.
+        log("ABORTANDO: braco TabPFN indisponivel "
+            f"(token={HAS_TOKEN}, gpu={USE_GPU}). Sem ele o job nao mede o "
+            "que se propos; recusando entregar CatBoost como resultado.")
+        return 3
 
     # ---- analise pareada ----
     def nb_paired(d, n_tr, n_te):
