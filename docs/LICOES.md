@@ -2896,3 +2896,49 @@ marque como OBSOLETA e diga por que.
     Nenhuma familia nova (spline-logistica, Random Forest, ExtraTrees, k-NN,
     Naive Bayes) chega perto. O GBDT nao e' um vies deste projeto -- e' o
     melhor estimador disponivel neste dataset entre as familias classicas.
+219. **O TETO DA ALAVANCA "MEXER NA SAIDA" E' ~0.8310 -- medido pela primeira
+    vez, e 0.838 so' sai IN-SAMPLE.** O projeto tinha piso provado (0.82916) e
+    fronteira empirica (0.82940), mas nunca teto. Medi a classe C = {regras de
+    decisao que so' veem o score p}, a qual o modelo pertence.
+    Estimativa honesta por CV (3 seeds x 5 dobras), refinar a particao em k bins
+    e aprender a maioria por bin fora da amostra:
+    ```
+    nest4 (argmax 0.82940)
+      k     in-sample    CV honesto
+      2       0.83032      0.83032   <- maximo honesto
+      16      0.83032      0.83032
+      64      0.83055      0.82507
+      100     0.83113      0.82384
+      160     0.83469      0.82453
+      320     0.83872      0.82154   <-- 0.83872!!!
+    ```
+    **O in-sample cresce sem limite** (k=n daria 1.0). Em k=320 ele marca
+    **0.83872**, praticamente o alvo 0.83820 -- ou seja, **o numero do top-10 e'
+    fabricavel por granularidade in-sample**. Isso e' a demonstracao de que a
+    "fronteira empirica" do projeto nunca foi teto: era um ponto arbitrario numa
+    curva que sobe com a liberdade da regra.
+    O teto honesto e' o maximo interior do CV: **k=2 -> 0.83032**, e a isotonica
+    (melhor mapa monotonico possivel) da' 0.83098. **Teto da saida ~0.8310.**
+    Alvo 0.83820 -> gap 0.0072 que NENHUMA regra de decisao sobre o score atual
+    fecha. Fecha o eixo "pos-processar a previsao" com numero, nao com retorica.
+    **Regra:** qualquer "fronteira"/"teto" calculado como max sobre uma familia
+    de regras precisa vir com CV; sem CV, refinar a regra sempre "melhora".
+220. **ISOTONICA fecha a calibracao de vez -- e a licao 184 estava sub-testada,
+    nao errada.** A 184 refutou transformacoes monotonicas testando DUAS
+    familias parametricas (`norm.cdf` e `power`). Isotonic regression e' a
+    familia monotonica UNIVERSAL e domina ambas. Testada com 50 dobras pareadas:
+    ```
+    base   delta_medio -0.00269  dp 0.0034  t=-5.57   (9/50 dobras melhoram)
+    nest4  delta_medio +0.00117  dp 0.0028  t=++2.93  (27/50 melhoram)
+    MDE do desenho = 0.005119 -> ambos ABAIXO do MDE
+    ```
+    Para o `base` a isotonica e' significativamente PIOR (t=-5.57). Para o
+    `nest4` ha' um +0.00117 nominalmente significativo mas **abaixo do MDE** --
+    e o teste que decide e' o nested: se a decisao "usar isotonica" tambem tiver
+    de vir de CV interno, o PROCEDIMENTO da' **-0.00041, t=-1.08**. Ou seja, o
+    ganho existe apenas quando voce sabe de antemao, olhando o resultado, que
+    aquele modelo especifico se beneficia. Nao e' aprendivel.
+    Confirmacao geometrica: a regra muda em **153 de 8693 linhas (1.76%)** e o
+    ganho liquido e' **21 linhas** -- e 153 x 0.137 = 21, entao o "ganho" e' o
+    proprio desequilibrio dessas 153 linhas ajustado in-sample.
+    **Fechado: calibracao, limiar, binning e isotonica estao todos no teto.**
