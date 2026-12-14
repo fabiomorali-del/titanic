@@ -2716,3 +2716,40 @@ marque como OBSOLETA e diga por que.
     17 grupos com 3 de rotulo misto. Nao da' cota util -- mas o fato em si e'
     informativo: e' por isso que a acuracia pode continuar subindo com
     features derivadas (nenhuma linha e' duplicata exata).
+208. **INTERACOES NAS CONTINUAS TAMBEM SAO NULAS -- mas agora com o diagnostico
+    certo, e ele fecha o eixo.** A licao 206 apontou que o sinal esta' nas
+    continuas; testei 31 construcoes sobre elas (produtos de pares, razoes pelo
+    total, log/sqrt/cbrt do total, A^2, A*T, HHI de gasto, fracao do maior
+    gasto, contagem de gastos nao-nulos, crianca x total):
+    ```
+    (A) residuo: 0 de 30 passam sqrt(2 ln 30)=2.61 sigma
+                 maior |z| = 1.29 (Kids_x_T, r=-0.0138)
+    (B) feature: base 0.80390 +- 0.00342
+                 +interacoes 0.80375 +- 0.00111
+                 delta -0.00015  t=-0.11
+    ```
+    **A leitura que importa esta' no |r| maximo = 0.0138.** Se a melhor de 31
+    interacoes correlaciona 0.014 com o RESIDUO de um modelo de 0.82756, entao
+    o modelo ja' extraiu ~98% da variancia que essas construcoes carregam --
+    nao sobrou nada para elas explicarem. Isso e' coerente com um GBDT de
+    profundidade 31: ele ja' aproxima interacoes por splits sucessivos.
+    **Fechar o eixo de engenharia de feature sobre as features existentes.**
+    A frase "procure outro caminho" nao se satisfaz com mais uma derivada;
+    precisa de INFORMACAO NOVA, e o dataset nao tem outra coluna.
+209. **Onde o projeto realmente esta', em numeros (fim desta rodada):**
+    ```
+    [PROVADO]    piso de Bayes       >= 0.82916   (Jensen; sem premissa)
+    [MEDIDO]     melhor OOF           = 0.82940   (nest4)
+    [MEDIDO]     melhor LB            = 0.82277   (nest4 @ 0.500)
+    [CALCULADO]  acc_max(5 categoricas) = 0.743
+    [FECHADO]    9 configs de hiperparametro  -> 0 sobrevivem
+    [FECHADO]    interacoes categoricas (55+216 testes) -> 0
+    [FECHADO]    interacoes continuas (31 construcoes)   -> 0
+    [FECHADO]    celula, tipo de linha, posicao no grupo -> 0
+    [FECHADO]    stacking, pesos, transdutivo, self-training -> 0
+    ```
+    O unico delta que restou sem validacao completa e' `n_est_all_4`
+    (0.82979 em dobra unica; run ft-nest4-3seed5fold lancada). Se cair como os
+    outros, **nao ha mais eixo de modelagem neste dataset** -- e a resposta
+    honesta passa a ser: o teto do top-10 exige informacao que nao esta' nas
+    colunas.
