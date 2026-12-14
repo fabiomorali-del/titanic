@@ -2463,3 +2463,34 @@ marque como OBSOLETA e diga por que.
     fim por construcao. Corrigido fixando a validacao e variando o pool de treino
     de verdade (`learncurve2.py`). **Regra: ao medir uma curva de aprendizado,
     fixe a validacao e varie so' o treino -- nunca varie os dois.**
+189. **SELF-TRAINING SO' NAS CONFIANTES: falso positivo de novo -- nao sobrevive a
+    15 seeds nem a dois esquemas de folds.** Motivacao: `conf>0.99` tem erro de
+    apenas 0.0028, entao esses pseudo-rotulos sao praticamente verdade; diferente
+    do pseudo-label antigo (que usava todas as linhas, incluindo ambiguas).
+    Preliminar (5 seeds, 3 folds):
+    ```
+    conf>=0.950  base 0.81053  self 0.81118  delta +0.00064  t=+1.01
+    conf>=0.990  base 0.81053  self 0.81109  delta +0.00056  t=+0.93
+    conf>=0.995  base 0.81053  self 0.81189  delta +0.00136  t=+3.23  <== "SINAL"
+    ```
+    O `+3.23` era o **melhor de 3 limiares testados** com so' 5 seeds.
+    Revalidado com 15 seeds e folds de 3 e 5:
+    ```
+    kf=3 conf>=0.990  delta +0.00089  t=+1.71
+    kf=3 conf>=0.995  delta +0.00059  t=+0.94
+    kf=3 conf>=0.999  delta +0.00000  (nenhuma linha passa do limiar)
+    kf=5 conf>=0.990  delta +0.00033  t=+0.64
+    kf=5 conf>=0.995  delta -0.00022  t=-0.35
+    kf=5 conf>=0.999  delta +0.00000
+    ```
+    **`conf>=0.995` vai de +0.00136 (t=3.23) para +0.00059 (t=0.94) e -0.00022
+    (t=-0.35).** Colapsa. Fechado.
+190. **PADRAO RECORRENTE DESTA SESSAO: "melhor de k variantes" com poucas seeds
+    sempre parece sinal.** Ocorreu 3 vezes:
+    - limiar por subgrupo: +0.00161 com 1 particao -> -0.005 em 10 particoes
+    - self-training conf>=0.995: +0.00136 t=3.23 com 5 seeds -> +0.0006 t=0.94
+    - onda do id: amplitude 0.166, mas `corr(residuo)` |z|<=0.10
+    **Regra pratica para este repo:** qualquer delta abaixo de ~0.003 exige
+    (a) >=10 seeds, (b) >=2 esquemas de folds, (c) teste do efeito em
+    validacao *fora* do fold que escolheu o hiperparametro. Sem os tres, o
+    numero e' ruido com cara de descoberta.
