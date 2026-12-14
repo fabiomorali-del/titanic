@@ -2086,3 +2086,59 @@ marque como OBSOLETA e diga por que.
     nao cruza a fronteira, entao o argmax e' invariante.
     **Consequencia:** nao existe ganho de acuracia por calibracao neste modelo,
     nem teoricamente (usando a taxa real de cada bin, que e' oraculo).
+164. **FURO NO MEU ARGUMENTO DE CALIBRACAO -- fechado, e o teto se mantem.**
+    Reconheci a falha logica: a tabela de calibracao agrupa por `p`, o que NAO
+    prova que dentro de um bin nenhuma feature prediz `y`. Se predissesse, minha
+    `posterior` estaria incompleta e o teto seria falso.
+    Teste correto: `corr(y - p_hat, feature | bin de p)`. Varredura de 11 features
+    x 5 bins = **55 testes**; limiar honesto `sqrt(2 ln 55) = 2.8 sigma`.
+    ```
+    maiores: zero [0.30,0.45) r=-0.092 z=-2.18 | dest [0.55,0.70) r=-0.066 z=-2.21
+             deck [0.55,0.70) r=+0.065 z=+2.18 | vip [0.45,0.55) r=-0.070 z=-1.99
+    ```
+    **Nenhum passa de 2.21 sigma** contra limiar de 2.8. O teto de Bayes
+    permanece 0.82916. Argumento agora robusto: condicionado em `p`, nao sobra
+    informacao linear em nenhuma feature.
+165. **ARTEFATOS DE VALOR NAO EXISTEM -- os numeros sao todos inteiros.**
+    A pista vinha do repo `mlnchlc/kaggle`, que atribui o topo do LB a
+    "decimal-digit and per-value encodings of generator artifacts" (contexto:
+    outro dataset, mas mecanismo testavel). Testado neste:
+    ```
+    Age          n=8514  fracao .0 = 1.000  unicos=80
+    RoomService  n=8512  fracao .0 = 1.000  unicos=1273
+    FoodCourt    n=8510  fracao .0 = 1.000  unicos=1507
+    (idem ShoppingMall, Spa, VRDeck)
+    ```
+    **Todos os valores tem fracao decimal exatamente 0**. Nao ha' digito decimal
+    para codificar. Falso o mecanismo de encoding decimal aqui.
+166. **INDICE DA LINHA: dp por bloco maior que H0, mas a correlacao nao sustenta.**
+    `corr(indice, y) = +0.0218` (`z=+2.03`, abaixo do limiar para teste unico ~2.0
+    e sem correcao). Dp da taxa por bloco de 500: **0.052 vs 0.0224 esperado**
+    (2.3x). Isso e' intrigante e nao foi explicado -- mas a correlacao linear e'
+    fraca e nao sobrevive como mecanismo. Registro como **aberto**, nao como sinal.
+167. **ANCORA INTRA-GRUPO (forma correta): negativa em 6 configuracoes.**
+    Reanalisei a suavizacao de grupo com a construcao que faltava: usar so' os
+    membros de ALTA confianca como ancora, sobrescrevendo so' os de baixa
+    (a media de todos diluia o sinal). Base 0.82883:
+    ```
+    HI>=0.90 LO<=0.60  -> 0.82630 (-0.00253)   156 mudaram
+    HI>=0.90 LO<=0.70  -> 0.82377 (-0.00506)   262 mudaram
+    HI>=0.95 LO<=0.60  -> 0.82802 (-0.00081)    81 mudaram
+    HI>=0.95 LO<=0.70  -> 0.82699 (-0.00184)   136 mudaram
+    HI>=0.99 LO<=0.60  -> 0.82825 (-0.00058)    39 mudaram
+    HI>=0.99 LO<=0.70  -> 0.82756 (-0.00127)    67 mudaram
+    ```
+    Validacao por fold (HI=.95 LO=.60): `delta=-0.00023 +- 0.00051, t=-1.00`.
+    **Negativa em todas.** 44.7% das linhas estao em grupo >=2, entao havia espaco;
+    o ICC=0.1732 nao transfere para o rotulo via voto de vizinho.
+168. **SUPER-PREDICAO DE True e' REAL mas nao e' corrigivel.** O modelo prediz
+    **51.90% True no OOF** contra **50.36% real** (+1.54 pontos; +1.9 a +2.8 em 4
+    dos 5 folds). No teste: 53.26% True = 2278 de 4277.
+    Forcar a taxa do treino no fold de validacao (honesto, taxa vista so' no treino):
+    ```
+    fold 0 +0.00058 | fold 1 +0.00230 | fold 2 +0.00518 | fold 3 -0.00345 | fold 4 +0.00000
+    media +0.00092 +- 0.00317  t=+0.65  -> RUIDO
+    ```
+    **E o LB ja' refutou:** `thr=0.515` deu `0.82020`, pior que `0.82277` a `thr=0.5`.
+    O desvio de prevalencia e' variacao de amostra do split, nao vies corrigivel.
+    Forcar 0.5036 no teste mudaria **124 linhas** -- e' um risco grande por ganho nulo.
