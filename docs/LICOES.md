@@ -3006,3 +3006,30 @@ marque como OBSOLETA e diga por que.
     unico canal de indice aponta para o vazio), **o eixo E esta' fechado nos 3
     caminhos**: E-1 adversarial (221), E-2 curriculum (222-C), E-3 multi-task
     (222-B).
+223. **`n_est_all_4` NAO E' MELHOR QUE O BASE -- a vantagem e' sorte de variante.
+    O ultimo item "nao validado" do projeto (`nest4` em 3seed x 5dobras) foi
+    resolvido SEM GPU, porque os dois OOF existem no MESMO conjunto de rotulos
+    e o teste decisivo e' local.
+    ```
+    nest4 0.829403   base 0.827562   delta +0.001841 = 16 linhas
+    discordam em 226 linhas (2.60%)   corr(p_nest4, p_base) = 0.99387
+
+    nas 226 em disputa: nest4 acerta 121 | base acerta 105
+    binomial H0=moeda: p = 0.3184      IC95 das disputadas [0.468, 0.602]
+    bootstrap pareado (4000): IC95 [-0.001380, +0.005177]   P(delta>0)=0.854
+    ```
+    **p=0.318: 50/50 dentro do erro amostral.** E o delta de 16 linhas e' apenas
+    **1.08 dp da pool de variantes** (licao 214, dp=0.00171) e **36% do MDE**
+    (0.005119). Ou seja: o `n_est_all_4` -- que produziu o LB 0.82277 e era o
+    unico positivo do sweep original -- e' exatamente a "variante mais sortuda"
+    que a licao 214 previu. Nao ha' hiperparametro ganhando; ha' sorte de
+    amostra.
+
+    **Consequencia:** nao ha' mais nenhum item pendente de validacao por GPU no
+    projeto. O eixo de hiperparametro do FT esta' fechado em 10 configs, com o
+    mais promissor refutado por binomial exata.
+
+    **Metodo que vale registrar:** quando dois modelos ja' existem no mesmo
+    conjunto de rotulos, comparar acuracia e' desperdicio -- o teste certo e'
+    binomial NAS LINHAS EM DISPUTA (`n_disc` >> `|delta|*n`). Ganha poder
+    estatistico de graca e nao custa GPU.
