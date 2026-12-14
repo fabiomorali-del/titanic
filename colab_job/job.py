@@ -101,8 +101,18 @@ CB = dict(iterations=600, learning_rate=0.05, depth=6, l2_leaf_reg=3.0,
           verbose=0, allow_writing_files=False)
 # Receita FT_FULL do probe (src/tabpfn_finetune_probe.py:56) - identica, sem
 # n_estimators reduzidos: aqueles so valem no modo smoke.
-FT = dict(epochs=30, learning_rate=1e-5, early_stopping=True,
-          early_stopping_patience=8, validation_split_ratio=0.2)
+#
+# Parametrizavel por ambiente (FT_LR / FT_VAL_SPLIT) para validar em 3 seeds x
+# 5 dobras um achado de sweep de dobra unica SEM editar o arquivo a cada vez.
+# Motivo: o sweep_ft.py mede 1 dobra fixa; um delta de +0.0069 la' nao vale
+# nada ate' passar pelo pareado Nadeau-Bengio aqui (LICOES #179: um preliminar
+# de +0.0016 virou -0.0053 em 10 particoes).
+FT = dict(epochs=30,
+          learning_rate=float(os.environ.get("FT_LR", 1e-5)),
+          early_stopping=True,
+          early_stopping_patience=8,
+          validation_split_ratio=float(os.environ.get("FT_VAL_SPLIT", 0.2)))
+log(f"FT recipe: lr={FT['learning_rate']} val_split={FT['validation_split_ratio']}")
 
 
 def make_folds(y, seed, n_splits=5):

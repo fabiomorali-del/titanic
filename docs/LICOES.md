@@ -2577,3 +2577,37 @@ marque como OBSOLETA e diga por que.
     origin/master` (vazio = tudo no remoto). **`git ls-remote | grep <sha>` NAO
     serve para isso** -- so' lista ponteiros de branch e acusa falsamente
     commits antigos como ausentes do remoto.
+198. **A receita FT herdada estava em `lr=1e-5` e DOIS vizinhos sao melhores em
+    dobra unica -- `lr=3e-5` e `val_split=0.3`. Mas e' dobra unica: NAO e'
+    resultado ate' passar pelo pareado.** O sweep de 10 configs foi interrompido
+    na 4a em 12/dez (licao 194); completado em 14/dez no Colab com 1 config por
+    processo. Medido na MESMA dobra fixa (treino 6954 / val 1739):
+    ```
+    val_split_0.3      0.83496   delta +0.00690
+    lr_3e-5            0.83439   delta +0.00633
+    epochs_60          0.83036   delta +0.00230
+    val_split_0.1      0.82979   delta +0.00173
+    lr_3e-6            0.82921   delta +0.00115
+    n_est_ft_4_inf_8   0.82921   delta +0.00115
+    base (lr=1e-5)     0.82806   delta  0.00000
+    n_est_all_8        0.82864   delta +0.00058
+    n_est_all_4        0.82979   delta +0.00173
+    ```
+    Leitura: a direcao e' COERENTE (lr maior ajuda, lr menor que a base piora,
+    val_split maior ajuda) -- isso e' mais que ruido de uma medida so'. Mas
+    `+0.0069` numa dobra de 1739 linhas e' 12 linhas; a licao 179 mediu um
+    preliminar de +0.0016 que virou -0.0053 em 10 particoes. **Obrigatorio:**
+    3 seeds x 5 dobras + pareado Nadeau-Bengio contra MDE 0.005119 antes de
+    qualquer conclusao. Runs lancados: ft-val-split03-3seed5fold e
+    ft-lr3e5-3seed5fold.
+199. **`n_est_ft_4_inf_8` (treina com 4, infere com 8) NAO resolve o aviso do
+    `use_fixed_preprocessing_seed`.** Deu 0.82921, identico a `lr_3e-6` e
+    abaixo de `n_est_all_4` (0.82979). A hipotese era que alinhar treino e
+    inferencia melhoraria; nao melhorou. O ganho de `n_est_all_4` vem de
+    INFERIR com 4, nao de treinar com 4.
+200. **A GPU local nunca rodou o sweep; o `base` e' o controle que prova.**
+    Registro operacional: ao rodar `SWEEP_ONLY=base` na RTX 3050 ele falha com
+    OOM em ctx 50000/16384/8192/4096, igual a todas as outras configs. Se o
+    baseline nao cabe, nenhuma variante cabe -- logo toda comparacao de FT
+    neste projeto tem de ser feita no Colab, e qualquer numero local e'
+    suspeito por construcao.
