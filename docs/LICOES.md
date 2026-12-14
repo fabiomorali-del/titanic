@@ -1909,3 +1909,60 @@ marque como OBSOLETA e diga por que.
     codifica a incerteza, entao parte da AUC e' circular -- mede "dificuldade
     da linha", nao "feature faltando". Interpretacao correta: ha' gradiente de
     dificuldade, nenhuma feature nova identificada.
+150. **PRNG de semente simples NAO reproduz o alvo -- refutado com correcao de
+    multiplas comparacoes.** Teste: se `y_i = 1[u_i < p_i]` com `u ~ U(0,1)` de
+    semente fixa, entao `corr(y - p_hat, u)` deve ser NEGATIVO.
+    Varri `m = 4000 sementes x 12 configs (numpy legacy MT19937 / PCG64) x
+    (random/permutation/binomial) x 2 ordens de linha = 48000 hipoteses`.
+    - `T_min observado = -0.04042` (pcg, random, seed 3375)
+    - Com `sd(T) = 1/sqrt(8693) = 0.01073`, isso parece **-3.77 sigma** e um
+      script ingenuo declararia SINAL.
+    - **E' O MINIMO ESPERADO DO RUIDO.** Valor esperado do minimo de 48000
+      normais: `z_crit = -Phi^-1(1-1/48000) = 4.10 sigma` -> `T_crit = -0.04395`.
+      O observado (-0.04042) e' MENOS negativo que o limiar. `p corrigido = 1.000`.
+    **Licao operacional:** este e' exatamente o erro que a licao 137 documenta
+    (maldicao do vencedor). Testar 48 mil sementes e reportar a melhor e' olhar
+    o minimo de 48 mil ruidos. Sempre calcular `T_crit(m)` antes de anunciar.
+    Consequencia: o #1 nao chegou a 0.96539 reconstruindo um PRNG de semente
+    simples do numpy. Se houve leak, foi por outra via (artefato/rotulos).
+151. **ARMADILHA GRAVE: `GroupKFold(5)` sem shuffle e' DETERMINISTICO.**
+    Repeti "10 particoes independentes" chamando `GroupKFold(5)` com
+    `random_state` variado. **`GroupKFold` nao aceita shouffle nem
+    `random_state`** -- todas as 10 repeticoes foram A MESMA particao, e os
+    deltas sairam identicos a 5 casas. O t-statistic explodiu para
+    `4.26e9` (e `3.34e9`), que e' a assinatura matematica do erro:
+    numerador fixo / desvio-padrao zero.
+    - **Regra:** um t da ordem de 1e9 nao e' sinal, e' prova de que a variancia
+      amostrada e' zero porque a particao foi repetida. Sempre imprimir os
+      deltas por repeticao e olhar se variaram antes de acreditar no t.
+    - **Correcao:** embaralhar os GRUPOS e fatiar em 5 blocos:
+      `p = rng.permutation(ug); chunks = np.array_split(p, 5)`.
+152. **Posicao relativa no grupo (`pos_rel = pos/gsz`) NAO sobrevive a validacao.**
+    Na caca de 16 features novas com GroupKFold, `B_pos_rel` deu `+0.00426,
+    t=+2.66` -- o unico positivo (acima de `sqrt(2 ln 16) = 2.36`). Parecia o
+    primeiro sinal real da rodada. **Revalidado com 10 particoes genuinamente
+    diferentes (grupos embaralhados): `delta = +0.00023 +- 0.00216, t = 0.34`.**
+    Nao sobrevive -- era sensibilidade da particao. Delatos por seed:
+    `+0.00322 / -0.00250 / +0.00302 / +0.00064 / +0.00207 / -0.00071 /
+    -0.00116 / -0.00083 / -0.00275 / +0.00135` -- metade negativa.
+    Nenhuma das outras 15 features passou (`last_len +0.00334 t=1.14`,
+    `grp_age_mean +0.00207 t=0.90`, resto abaixo).
+153. **Suavizacao de grupo transdutiva: NEGATIVA em todas as formas.**
+    Aproveitar ICC=0.1732 no TESTE (grupos intactos, intersecao train<->test=0):
+    base `0.82883`; media do grupo com peso `a=1.0` -> `0.76958` (**-0.05924**);
+    logit-mean -> `0.76855` (-0.06028); mediana -> `0.76993` (-0.05890);
+    conf-weighted `a=0.5` -> `0.82791` (-0.00092). O modelo ja' usa a informacao
+    de grupo internamente; suavizar por fora so' apaga sinal individual.
+    (44.7% das linhas estao em grupo >1, entao havia espaco para o efeito.)
+154. **Pseudo-labeling / semi-supervisao: ruido.** Validacao honesta (treina em
+    A, pseudo-rotula B com confianca >0.9, retreina em A+B_pseudo, avalia em B;
+    o modelo nunca ve y de B): base `0.80984`, pl_hard `0.80846` (delta -0.00138,
+    t=-0.38), pl_soft `0.81007` (delta +0.00023, t=0.13). Fechado.
+155. **Recalibracao antes do argmax: nula, e corrige um diagnostico anterior.**
+    Out-of-fold duplo (calibrador em 4 folds, aplicado no 5o):
+    `iso 0.82595 (-0.00288)`, `platt 0.82871 (-0.00012)`,
+    `sharpening 1.2/1.5/2.0 -> +0.00000` (o argmax e' invariante a escala
+    monotona do logit, como esperado).
+    **Correcao importante:** neste split `E[max(p,1-p)] = 0.82916 > acc = 0.82883`.
+    O modelo NAO e' sub-confidente -- ao contrario do que a licao 136 sugeria.
+    Aquele numero vinha de misturar dobras diferentes num unico array.
