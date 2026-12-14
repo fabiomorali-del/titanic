@@ -2978,3 +2978,31 @@ marque como OBSOLETA e diga por que.
     `AUC(id -> y)`. Se o segundo for ~0.5, o weighting nao tem objeto. A ordem
     e' SEMPRE essa: identificar o canal, medir se ele toca no alvo, so' entao
     considerar remover.
+222. **MULTI-TASK COM ALVO AUXILIAR: NULO. CURRICULUM POR DIFICULDADE: MUITO
+    PIOR.** Eixo E caminhos 2 e 3, na forma que o GBDT aceita (15 dobras cada):
+    ```
+    A_base         acc=0.81142  dp=0.00595
+    B_multitask    acc=0.81138  delta=-0.00004  t=-0.03   11/15 melhoram
+    C_curr_hard    acc=0.79884  delta=-0.01258  t=-6.22    0/15 melhoram
+    D_curr_rare    acc=0.81134  delta=-0.00008  t=-0.06    7/15 melhoram
+    ```
+    - **B (multi-task)**: preditores OOF para `CryoSleep`, `HomePlanet`,
+      `Destination` empilhados como features novas. **Zero.** O GBDT ja extrai
+      tudo o que esses alvos auxiliares codificam -- coerente com a licao 208
+      (interacoes nas continuas nulas, `|r|` max 0.0138): nao ha' representacao
+      latente a ganhar porque as 13 colunas sao rasas e o modelo ja as esgota.
+    - **C (curriculum)**: pesar exemplos dificeis 2x. **-0.01258, t=-6.22, 0/15
+      dobras melhoram.** E' o efeito mais forte e mais NEGATIVO de toda a
+      sessao. Mecanismo: os "dificeis" sao irredutiveis (ruido do gerador), nao
+      exemplos subajustados -- reponderar so' desloca o fit na direcao do ruido.
+      **Isto e' evidencia direta contra a premissa do caminho 2:** se houvesse
+      estrutura nao aprendida em exemplos dificeis, focalizar neles ajudaria.
+    - **D (peso por raridade de grupo)**: nulo.
+
+    **Leitura:** a premissa do eixo E ("o gargalo e' *qual* estrutura e'
+    aprendida") esta' refutada por C. Reponderar a amostra nao revela estrutura
+    nova -- move o fit na direcao que o peso escolhe, e nenhuma das duas
+    direcoes (dificeis, raros) encontra sinal. Combinado com a licao 221 (o
+    unico canal de indice aponta para o vazio), **o eixo E esta' fechado nos 3
+    caminhos**: E-1 adversarial (221), E-2 curriculum (222-C), E-3 multi-task
+    (222-B).
