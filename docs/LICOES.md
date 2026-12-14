@@ -2288,3 +2288,36 @@ marque como OBSOLETA e diga por que.
     As distribuicoes sao indistinguiveis. O gap e' ruido amostral do LB
     (confirma o `z=-0.94` da licao antiga), nao shift -- importance weighting
     nao tem o que corrigir.
+179. **LIMIAR POR SUBGRUPO: falso positivo que EU quase reportei. Deltas preliminares
+    +0.00127 a +0.00161 NAO sobrevivem a particoes genuinas -- viram negativos.**
+    O preliminar (uma particao `GroupKFold(5)` deterministica) deu:
+    ```
+    por deck -0.00023 | por hp +0.00127 | por zero +0.00138
+    por cryo +0.00161 | por dest +0.00127 | por gszb +0.00161
+    ```
+    5 de 6 "positivos", com 31-66 linhas mudando. Parecia a primeira alavanca real
+    da rodada. **Revalidado com 10 particoes genuinamente diferentes:**
+    ```
+    por cryo  delta=-0.00444 +- 0.00119  t=-11.77
+    por zero  delta=-0.00370 +- 0.00137  t= -8.57
+    por gszb  delta=-0.00527 +- 0.00109  t=-15.27
+    por hp    delta=-0.00204 +- 0.00127  t= -5.07
+    por dest  delta=-0.00062 +- 0.00195  t= -1.00
+    por deck  delta=-0.00408 +- 0.00178  t= -7.26
+    ```
+    **Todas as 6 negativas**, e 5 com |t|>5. O ganho preliminar era overfit da
+    particao unica -- exatamente o erro da licao 228 (`GroupKFold` deterministico
+    tomado por repeticao). **A regra fica: nunca reportar ganho de mineracao de
+    hiperparametro por subgrupo com uma unica particao.**
+180. **DOIS BUGS MEUS na construcao do teste de limiar -- registrados porque
+    ambos produzem "resultado" silencioso, nao erro.**
+    - `out[val][mva] = ...` com `out` ndarray e `val` booleano: a indexacao
+      booleana retorna **copia**, entao a atribuicao encadeada nao escreve nada.
+      Sintoma: delta **exatamente 0.00000** em todas as variantes. Corrigido com
+      `vi = np.where(val)[0]; sel = vi[mva]; out[sel] = ...`.
+    - Comparar `np.mean(accuracy_por_fold)` com `(out == y).mean()`: as duas
+      quantidades sao diferentes (media de razoes vs razao global), o que gerou
+      `delta = -0.82882` e `t = -80906`. Corrigido computando a acc global da
+      mesma particao (`correct[seen].mean()`).
+    **Sinal de alerta:** delta identicamente zero ou |t| absurdamente grande
+    (10^4) significa bug de indice, nao descoberta.
