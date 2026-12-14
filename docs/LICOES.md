@@ -2643,3 +2643,24 @@ marque como OBSOLETA e diga por que.
     Consequencia pratica: **nada impede empiricamente 0.83820 (top-10)**, e a
     frase "distancia 0.00033 = 2.9 linhas ao teto" mede distancia ao proprio
     nivel de incerteza, nao a um limite do dataset.
+202. **`val_split=0.3` FALHOU na validacao honesta: o +0.00690 de dobra unica
+    colapsou para -0.00138.** Exatamente o padrao da licao 190, agora com o
+    proprio achado do sweep de 14/dez:
+    ```
+    mesma dobra fixa (n=1739):        val_split_0.3  0.83496  delta +0.00690
+    3 seeds x 5 dobras (n=8693):      val_split_0.3  0.82618  delta -0.00138
+                                      baseline        0.82756
+    per_seed: ft_42 0.82779 | ft_7 0.82572 | ft_2024 0.82365
+    ```
+    O pareado interno do run contra CatBoost deu `t=+4.18` e `verdict=entra`
+    -- mas ISSO NAO e' evidencia a favor do val_split=0.3: e' o FT batendo o
+    CatBoost (delta +0.01235), que ja' se sabia. A comparacao que importa e'
+    contra a receita BASE, e ali deu -0.00138. **Ler o veredito do run como se
+    ele validasse o hiperparametro e' o erro de leitura a evitar.**
+    Custo do falso positivo: 2 runs de ~50 min + 3 tentativas perdidas em
+    infra. Barato perto de submeter e perder slot.
+203. **Delta de dobra unica superestima por ~3x-4x e troca de sinal.** Registro
+    acumulado deste projeto: `+0.0016 -> -0.0053` (limiar por subgrupo),
+    `+0.00136 -> +0.00059/-0.00022` (self-training),
+    `+0.00690 -> -0.00138` (val_split). **Todo delta medido em 1 dobra deve ser
+    tratado como ruido ate' 3 seeds x 5 dobras.** Nenhuma excecao observada.
