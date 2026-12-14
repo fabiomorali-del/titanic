@@ -1998,3 +1998,57 @@ marque como OBSOLETA e diga por que.
     um slot contra a evidencia; submeter ao acaso e' exatamente o comportamento
     que a lei do poder de submissao (docs/LEI-PODER-SUBMISSAO.md) quantifica
     como deficit esperado.
+158. **VIES POR CELULA: nao existe. Todas as celulas `cryo x zero x hp x deck`
+    somam +0.00058 no melhor caso, e esse e' o mais profundo = mais overfit.**
+    Correcao honesta (minerar em 4 folds, aplicar no 5o):
+    ```
+    cryo+zero                  -0.00115
+    cryo+hp+deck               -0.00219
+    cryo+zero+hp               -0.00173
+    cryo+zero+deck+hp          -0.00161
+    zero+hp+deck+ageb          -0.00322
+    cryo+zero+hp+dest+deck     +0.00058
+    ```
+    E so' **1 celula** em todo o dataset tem `|real - media| > 0.10`
+    (`F|0|N|F`, n=52, vies +0.103). Nao ha' viés sistematico de nivel a corrigir.
+159. **RUIDO DE ROTULO E' BAIXO (0.5-1.3%) -- o modelo esta' CALIBRADO.** Este e'
+    o achado que reorienta o diagnostico. Erro por faixa de confianca:
+    ```
+    conf>0.90  n=4389  erro=0.0246  prob_media=0.9719
+    conf>0.95  n=3324  erro=0.0126  prob_media=0.9863
+    conf>0.99  n=1775  erro=0.0045  prob_media=0.9969
+    conf>0.995 n=1302  erro=0.0008  prob_media=0.9984
+    ```
+    `prob_media` (o que o modelo DIZ) casa com `1-erro` (o que ele FAZ) em todas
+    as faixas. **O rotulo nao e' ruidoso.** Portanto o erro NAO e' ruido de
+    rotulo -- e' falta de informacao, concentrada onde o modelo nao sabe.
+    - Nao confundir com a estimativa por k-NN (que deu `r=0.1503`, teto 0.84966):
+      aquela estava INFLADA porque `E[dist]=0.947` -- os "vizinhos" estavam
+      longe. k-NN com distancia media ~1 em espaco padronizado nao e' vizinho,
+      e' o dataset inteiro. **Descartar o r=0.15.**
+160. **97.2% DO ERRO ESTA' NA ZONA DE BAIXA CONFIANCA, e ela NAO tem estrutura
+    recuperavel por especialista.** `conf<=0.95`: 5369 linhas, 1446 dos 1498
+    erros (97.2%); `conf>0.95`: 3324 linhas, so' 42 erros (2.8%).
+    Especialista treinado SO' nessa zona e aplicado nela:
+    ```
+    w_esp=0.0 -> acc_total 0.82883  acc_zona 0.73068
+    w_esp=0.3 -> acc_total 0.82779  acc_zona 0.72900
+    w_esp=0.5 -> acc_total 0.82561  acc_zona 0.72546
+    w_esp=1.0 -> acc_total 0.80996  acc_zona 0.70013
+    ```
+    Monotonicamente pior. **O modelo global ja' e' otimo nessa zona** -- treinar
+    so' nela perde o sinal que vem das linhas faceis. O erro na zona varia por
+    deck (0.196 a 0.325) e por HomePlanet (0.215 a 0.286), mas isso e'
+    composicao, nao subgrupo recuperavel.
+161. **FORMA FUNCIONAL DO GERADOR NAO TEM INTERACOES LOGISTICAS.** Ajustei a
+    familia `sigmoid(a + b*zero + c*log(tot) + d*zero*log(tot) + e*cryo +
+    f*cryo*zero + g*zero*age + h*zero*gsz + ...)` e variantes:
+    ```
+    aditivo (zero + log tot)       0.73714
+    + zero*log(tot)                0.73714  (identico)
+    + cryo, cryo*zero              0.73714  (identico)
+    + TODAS as interacoes          0.73726
+    ```
+    Praticamente identico ao logit aditivo ja conhecido (0.73745, licao antiga).
+    **O gerador nao e' logit com interacoes explicitas.** Combinar com o FT
+    so' piora (w=0.1 -> 0.82860; w=0.3 -> 0.82607). Eixo fechado.
