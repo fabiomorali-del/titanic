@@ -2664,3 +2664,30 @@ marque como OBSOLETA e diga por que.
     `+0.00136 -> +0.00059/-0.00022` (self-training),
     `+0.00690 -> -0.00138` (val_split). **Todo delta medido em 1 dobra deve ser
     tratado como ruido ate' 3 seeds x 5 dobras.** Nenhuma excecao observada.
+204. **O SWEEP DE FT INTEIRO FOI VAZIO: 9 configs medidas, ZERO sobreviveram.**
+    Fechamento dos dois candidatos que pareciam fortes:
+    ```
+    config            dobra unica   3 seeds x 5 dobras   delta vs baseline
+    val_split=0.3      0.83496        0.82618             -0.00138
+    lr=3e-5            0.83439        0.82710             -0.00046
+    baseline           0.82806        0.82756              0.00000
+    ```
+    Os dois deltas de dobra unica (+0.00690 e +0.00633) tinham o mesmo sinal
+    e magnitude -- pareciam confirmacao mutua. Ambos colapsaram ou inverteram.
+    **Duas medidas com o mesmo sinal NAO sao duas evidencias quando vem da
+    MESMA dobra**: o erro de particao e' compartilhado. Isso e' a armadilha
+    que fez o sweep parecer coerente ("lr maior ajuda, lr menor piora" era
+    leitura de ruido correlacionado).
+    Consequencia para o projeto: a receita FT (lr=1e-5, val_split=0.2,
+    epochs=30) e' otima ou indistinguivel dentro de +-0.002. **Nao ha ganho
+    de hiperparametro disponivel.** Fechar este eixo.
+205. **A GPU do Colab e' o gargalo de throughput, e o gateway do Hermes e'
+    instavel.** Fatos operacionais medidos nesta rodada: limite de 1 runtime
+    T4 simultaneo na conta (a 2a run fica `waiting_gpu` ate' a 1a terminar);
+    `UnscopedSecretError` derrubou 3 runs em 5 (a run morre com a GPU ainda
+    alocada e o checkpoint e' o que salva); 1 run de 3 seeds x 5 dobras =
+    ~50-56 min e ~1.8 unidades de computa ~ $0 (T4 gratis).
+    **Auto-resume funciona** (state.json com done_ft/done_cat retoma a run
+    seguinte), mas o retry automatico do plugin nao atravessa o
+    UnscopedSecretError -- e' preciso relancar manualmente com o MESMO nome de
+    env para o checkpoint ser aproveitado.
