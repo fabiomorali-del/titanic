@@ -1,8 +1,14 @@
 data/
 .venv/
-submission.csv
 __pycache__/
 *.pyc
+
+# `submission.csv` era ignorado globalmente, mas os runs do Colab guardam a
+# submissao de cada experimento como evidencia (qual arquivo foi com qual
+# score). O padrao antigo `submission.csv` casava em qualquer nivel e apagava
+# esses artefatos do indice. Agora so' o da raiz (rascunho) fica fora.
+/submission.csv
+
 # checkpoints/outputs de GPU (9-12 GB, fora do git)
 reports/kaggle_gpu/output/
 
@@ -11,3 +17,10 @@ reports/.submitted_hashes.lock
 
 # token TabPFN para o bundle do Colab (NUNCA versionar)
 colab_job/tabpfn_token.txt
+colab_job/.tabpfn_tok
+
+# download cru da competicao (reproduzivel via `kaggle competitions download`)
+spaceship-titanic.zip
+
+# saida local do catboost (log de treino, recriado a cada run)
+catboost_info/

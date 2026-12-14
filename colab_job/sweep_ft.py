@@ -138,7 +138,22 @@ def fit_config(name: str, over: dict, Xtr, y, cat_idx, tri, vai) -> dict:
         from tabpfn.finetuning import OOM as _OOM
     except Exception:  # noqa: BLE001
         _OOM = (RuntimeError,)
-    OOM = (torch.cuda.OutOfMemoryError,) + (tuple(_OOM) if isinstance(_OOM, type) else _OOM)
+    if isinstance(_OOM, type):
+        OOM = (torch.cuda.OutOfMemoryError, _OOM)
+    elif isinstance(_OOM, (tuple, list)):
+        OOM = (torch.cuda.OutOfMemoryError,) + tuple(_OOM)
+    else:
+        OOM = (torch.cuda.OutOfMemoryError,)
+    # TabPFNCUDAOutOfMemoryError nao herda de torch.cuda.OutOfMemoryError e o
+    # import de `OOM` acima pode falhar (shim do sklearn), entao ela caia no
+    # except generico e NAO disparava o recuo de ctx. Detecta pelo nome.
+    def _is_oom(exc: BaseException) -> bool:
+        if isinstance(exc, OOM):
+            return True
+        n = type(exc).__name__.lower()
+        s = str(exc).lower()
+        return ("outofmemory" in n or "out_of_memory" in n
+                or "out of memory" in s or "cuda oom" in s)
 
     kwargs = {**BASE, **over}
     kwargs.setdefault("use_fixed_preprocessing_seed", True)
@@ -157,8 +172,8 @@ def fit_config(name: str, over: dict, Xtr, y, cat_idx, tri, vai) -> dict:
             # ("CUDA out of memory with 1,390 test samples ... split into
             # batches"). O fit cabe, a inferencia do fold inteiro nao.
             p = np.concatenate([
-                m.predict_proba(Xtr.iloc[vai][i:i + 100])[:, 1]
-                for i in range(0, len(vai), 100)])
+                m.predict_proba(Xtr.iloc[vai][i:i + 50])[:, 1]
+                for i in range(0, len(vai), 50)])
             acc = float(((p >= 0.5) == y[vai]).mean())
             rec = {"config": name, "overrides": over, "ctx": ctx,
                    "acc": round(acc, 5), "ok": True}
@@ -167,16 +182,16 @@ def fit_config(name: str, over: dict, Xtr, y, cat_idx, tri, vai) -> dict:
             gc.collect()
             torch.cuda.empty_cache()
             return rec
-        except OOM as exc:  # noqa: BLE001
+        except Exception as exc:  # noqa: BLE001
+            if not _is_oom(exc):
+                gc.collect()
+                torch.cuda.empty_cache()
+                return {"config": name, "overrides": over, "ok": False,
+                        "error": f"{type(exc).__name__}: {exc}"[:300]}
             last = f"OOM ctx={ctx}: {type(exc).__name__}"
             log(f"  [oom] {name} ctx={ctx}, reduzindo")
             gc.collect()
             torch.cuda.empty_cache()
-        except Exception as exc:  # noqa: BLE001 — config invalida: registra e segue
-            gc.collect()
-            torch.cuda.empty_cache()
-            return {"config": name, "overrides": over, "ok": False,
-                    "error": f"{type(exc).__name__}: {exc}"[:300]}
     return {"config": name, "overrides": over, "ok": False,
             "error": last or "nenhum ctx coube"}
 
@@ -226,6 +241,12 @@ def main() -> int:
     for name, over in CONFIGS.items():
         if name in done:
             log(f"[skip] {name} ja medido")
+            continue
+        # SWEEP_ONLY permite rodar UMA config por processo. Necessario no GPU
+        # local: os pesos do TabPFN v3.5 (~4 GB) nao voltam ao allocator entre
+        # configs, entao a 4a config em diante falha com OOM mesmo em ctx=4096.
+        only = os.environ.get("SWEEP_ONLY", "").strip()
+        if only and name != only:
             continue
         if SMOKE and name not in ("base", "n_est_all_8"):
             continue
