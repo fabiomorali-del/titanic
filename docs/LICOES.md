@@ -2186,3 +2186,27 @@ marque como OBSOLETA e diga por que.
     a unica leitura informativa e' a noul de 88%. Ela aponta para
     "por qualquer meio", que inclui leaderboard probing -- **vedado pela regra
     B.5 da competicao**, recusa mantida.
+172. **A ONDA NO ID DO GRUPO E' REAL, GRANDE, E JA' ESTA' ABSORVIDA PELO MODELO.**
+    Detalhamento completo: os IDs de treino e teste **se intercalam perfeitamente**
+    (intersecao de ids = 0, mas **66.1% dos vizinhos +-2 de um grupo de teste sao
+    de treino**). E a taxa media por faixa de 500 ids desenha uma onda inequivoca:
+    ```
+    id 1500-1999: 0.4023   id 2500-2999: 0.4207   id 3500-3999: 0.5229
+    id 2000-2499: 0.3933   id 4500-4999: 0.5299   id 5500-5999: 0.5594  <- max
+    id 6500-6999: 0.5359   id 7000-7499: 0.4610   id 8500-8999: 0.4348
+    ```
+    **Amplitude 0.166** (0.3933 a 0.5594). Existencia confirmada: chi2=75-145,
+    p~0.0000 em blocos de 100/250/500/1000, e a MESMA razao (2.42) aparece nas
+    probs do teste -> e' do gerador, nao do split.
+    **POR QUE NAO E' ALAVANCA -- dois testes independentes:**
+    1. Prever a taxa de um grupo pela janela de ids ao redor (leave-one-out,
+       ponderada por membros): melhor razao MSE = **0.990** (W=1000) contra a
+       taxa global. Ganho de 0.003 em MSE -> 0.2 linhas de acuracia. `W=100..2000`
+       todos entre 0.990 e 0.995: a onda existe mas explica quase nada da
+       variancia (que e' dominada por grupos de 1.4 membros, sd 0.4689).
+    2. **`corr(residuo_do_modelo, taxa_da_janela) = -0.0002 a +0.0011`
+       (|z| <= 0.10) em W=500/1000/2000.** O modelo ja' capturou a onda
+       inteiramente -- nao sobra nada dela no residuo.
+    **Conclusao:** o achado e' o mais forte desta rodada (estrutura real no dado,
+    nao antes medida) e mesmo assim **nao muda nenhuma predicao**. Registrado por
+    completude: e' evidencia de que o modelo esta' saturado, nao de que falta algo.
