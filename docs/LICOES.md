@@ -2378,3 +2378,41 @@ marque como OBSOLETA e diga por que.
     **maior |z| = 1.11 < 2.67 -> SEM SINAL.** Nenhum subgrupo tem vies de nivel.
     Isso fecha o eixo "vies sistematico por subgrupo" por um angulo novo
     (agregado, nao residuo linha-a-linha).
+184. **RANKING NAO E' MELHOR QUE NIVEL -- as transformacoes monotonas sao nulas.**
+    Hipotese: se a informacao estivesse no ranking e o nivel estivesse deslocado,
+    uma transformacao monotona (que preserva o ranking) recuperaria. AUC=0.92423
+    contra ACC=0.82883. 10 particoes por grupo:
+    ```
+    base         0.82883 +- 0.00000     (delta +0.00000)
+    iso          0.82680 +- 0.00117     (delta -0.00202)
+    platt        0.82880 +- 0.00032     (delta -0.00002)
+    rank_linear  0.82889 +- 0.00068     (delta +0.00006)
+    power        0.82776 +- 0.00056     (delta -0.00107)
+    ```
+    **Nenhuma melhora; as duas calibracoes monotonas pioram.** O ranking e' o
+    nivel -- nao ha' informacao no ordenamento que o 0.5 perca. (O melhor limiar
+    oraculo, in-sample, e' thr=0.5174 -> 0.83009 = +0.00127; ja' refutado no LB
+    com thr=0.515 -> 0.82020 < 0.82277.)
+185. **UNDERFIT DO GBDT: o otimo e' n_est=200, e todo o espectro fica --0.017
+    abaixo do FT; o FT e' calibrado muito melhor.** Nunca variou o numero de
+    arvores sob validacao por grupo, e a motivacao era o viés do argmax (licao
+    182): um modelo menos ajustado pode ter `sum(p)` e argmax mais coerentes.
+    ```
+    n_est   acc        dp
+    20      0.79571    0.00107
+    50      0.80459    0.00182
+    100     0.80992    0.00168
+    200     0.81147    0.00365   <- otimo
+    300     0.81029    0.00379
+    500     0.80877    0.00246
+    800     0.80441    0.00260
+    ```
+    E a calibracao do LGBM:
+    ```
+    n=50   sum(p)=4372.6 real=4378  erro -5.4   argmax 4586
+    n=100  sum(p)=4370.7 real=4378  erro -7.3   argmax 4539
+    n=300  sum(p)=4339.4 real=4378  erro -38.6  argmax 4366
+    ```
+    **O melhor LGBM (0.81147) fica 0.0174 abaixo do FT**, e o erro de agregado
+    cresce com n_est (-1.3 no FT vs -38.6 no LGBM n=300). Underfit nao resolve o
+    viés do argmax e custa acuracia. Eixo fechado.
