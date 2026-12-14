@@ -2534,3 +2534,46 @@ marque como OBSOLETA e diga por que.
     A ordenacao total explica por que o "indice de linha" e o "id do grupo" sao
     essencialmente a mesma variavel aqui (licoes 166/172) -- nao ha' dois eixos
     independentes, ha' um so'.
+193. **A GPU LOCAL NAO RODA O FINE-TUNE DO TabPFN v3.5 — e o controle que prova
+    isso e' o `base` dar OOM.** Ate' agora o projeto tratava "GPU local nao
+    cabe" como folclore das licoes #51/#56. Medido nesta rodada:
+    ```
+    RTX 3050: total 5.67 GiB | livres 4.53 GiB (apos alocar/liberar 1.5 GiB)
+    base (epochs=30, lr=1e-5, a receita que FUNCIONOU no Colab):
+      OOM ctx=50000 -> 16384 -> 8192 -> 4096, todos OOM
+    ```
+    O `base` e' a config mais leve do sweep. Se ele nao cabe, nenhuma cabe --
+    logo as 3 configs do `sweep_ft.json` (base 0.82806, n_est_all_8 0.82864,
+    n_est_all_4 0.82979) vieram TODAS do Colab, e a GPU local nunca rodou FT.
+    **Consequencia pratica: qualquer resultado de FT neste repo so' pode ser
+    produzido no Colab (ou Kaggle). Nao gastar rodada tentando local.**
+194. **Sweep de FT no mesmo processo morre na 4a config por acumulo de CUDA
+    context, nao por tamanho da config.** Run 20261212-221451-e2c881 mediu 3
+    configs e morreu em `n_est_ft_4_inf_8`. Diagnostico: os pesos de ~4 GB do
+    v3.5 nao voltam ao allocator entre configs. `del m; gc.collect();
+    torch.cuda.empty_cache()` NAO resolve -- o context CUDA sobrevive.
+    **Solucao: 1 config por subprocesso** (`SWEEP_ONLY` + driver
+    `colab_job/sweep_all.py`). Assinatura de bug: a N-esima config falha com
+    OOM identico em TODOS os contextos enquanto a primeira passou.
+195. **`TabPFNCUDAOutOfMemoryError` NAO herda de `torch.cuda.OutOfMemoryError`,
+    e o import de `tabpfn.finetuning.OOM` falha neste venv** (shim do sklearn:
+    `is_pandas_df` nao existe em `sklearn.utils._dataframe`). Efeito: o
+    `except OOM` nunca pegava, a excecao caia no `except Exception` generico e
+    **o recuo de ctx nao disparava** -- um OOM de ctx=50000 era registrado como
+    erro definitivo da config, escondendo que ctx menor resolveria.
+    Detectar OOM por nome de classe e por mensagem (`_is_oom`), nunca so' por
+    isinstance. Corolario: `from x import OOM` pode devolver CLASSE em vez de
+    tupla -- `tuple(_OOM)` estoura com TypeError se nao checar isinstance.
+196. **`submission.csv` no .gitignore SEM ANCORA apaga evidencia de
+    experimento.** O padrao `submission.csv` casa em qualquer nivel, entao as
+    submissoes guardadas em `colab_job/colab_runs/<run>/outputs/` ficavam fora
+    do git -- justamente o arquivo que liga "qual submissao" a "qual score".
+    Usar `/submission.csv` para o rascunho da raiz.
+197. **`git repack`/`gc` interrompido deixa `tmp_pack_*` orfaos que o git
+    IGNORA no count mas que ocupam disco.** Neste repo: 2 arquivos somando
+    6.92 GiB (`.git` de 7.0 GB com historico real de 8.66 MiB). `git
+    count-objects -vH` denuncia em `garbage: N` / `size-garbage:`. Antes de
+    apagar, provar alcancabilidade com `git rev-list --all --not
+    origin/master` (vazio = tudo no remoto). **`git ls-remote | grep <sha>` NAO
+    serve para isso** -- so' lista ponteiros de branch e acusa falsamente
+    commits antigos como ausentes do remoto.
