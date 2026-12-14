@@ -1920,6 +1920,11 @@ marque como OBSOLETA e diga por que.
     - **E' O MINIMO ESPERADO DO RUIDO.** Valor esperado do minimo de 48000
       normais: `z_crit = -Phi^-1(1-1/48000) = 4.10 sigma` -> `T_crit = -0.04395`.
       O observado (-0.04042) e' MENOS negativo que o limiar. `p corrigido = 1.000`.
+    - **Confirmacao nao-parametrica (permutacao, 40 reamostragens):**
+      nulo do minimo `media -0.03857`, `sd 0.00360`, `p5 -0.04511`, `min -0.04756`
+      -> **`p = 0.250`**. E ainda: `limiar sqrt(2 ln m) = 4.64 sigma` da
+      `T_crit = -0.04980`, tambem acima do observado. Duas construcoes
+      independentes (analitica Bonferroni e permutacao) concordam: sem sinal.
     **Licao operacional:** este e' exatamente o erro que a licao 137 documenta
     (maldicao do vencedor). Testar 48 mil sementes e reportar a melhor e' olhar
     o minimo de 48 mil ruidos. Sempre calcular `T_crit(m)` antes de anunciar.
