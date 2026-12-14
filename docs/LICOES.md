@@ -2142,3 +2142,47 @@ marque como OBSOLETA e diga por que.
     **E o LB ja' refutou:** `thr=0.515` deu `0.82020`, pior que `0.82277` a `thr=0.5`.
     O desvio de prevalencia e' variacao de amostra do split, nao vies corrigivel.
     Forcar 0.5036 no teste mudaria **124 linhas** -- e' um risco grande por ganho nulo.
+169. **ESTRUTURA DE BLOCO NO ALVO EXISTE E ESTA' NO TREINO *E* NO TESTE --
+    mas nao e' exploravel.** Nunca antes medido: `y` nao e' iid na ordem das linhas.
+    ```
+    B=100   obs_sd=0.0657 exp_sd=0.0500 razao=1.31 chi2=145.1 dof=85 p=0.0001
+    B=250   obs_sd=0.0564 exp_sd=0.0316 razao=1.78 chi2=104.4 dof=33 p=0.0000
+    B=500   obs_sd=0.0532 exp_sd=0.0224 razao=2.38 chi2= 90.3 dof=16 p=0.0000
+    B=1000  obs_sd=0.0518 exp_sd=0.0158 razao=3.27 chi2= 75.0 dof= 7 p=0.0000
+    ```
+    **A MESMA estrutura aparece nas probs do teste** (razão 2.42 no B=1000 contra
+    2.42 no treino) -> e' do GERADOR, nao do split. E confirmada pela onda do
+    id_grupo: taxa media por faixa de 1000 ids = `0.464 0.417 0.407 0.485 0.526
+    0.553 0.539 0.464 0.440`.
+    **POR QUE NAO AJUDA:**
+    - `corr(y_i, y_{i+1}) = +0.0494 (z=+4.61)` parecia exploravel, mas separando:
+      `mesmo grupo r=+0.1056` e `grupos diferentes r=+0.0183 (z=+1.44, nulo)`.
+      Era o efeito de grupo ja' conhecido, nao dependencia sequencial nova.
+    - **Condicionado em `p`, o lag-1 residual e' ZERO**: todos `r=+0.0023 z=+0.21`;
+      grupos diferentes `r=-0.0084 z=-0.66`; mesmo grupo `r=+0.0322 z=+1.60`.
+    - O indice da linha como feature: `delta=-0.00008 +- 0.00175, t=-0.11` (**ruido**).
+    **Conclusao:** o modelo ja' absorve a estrutura de bloco (ela entra pelo
+    id_grupo e pelas features correlacionadas). O achado e' real e documentado,
+    mas nao e' uma alavanca.
+170. **Laya 0.6.0 -- API correta, registrada apos 4 tentativas.**
+    `agent.predict(estado, {qid: {"type","instructions","criteria"}})`. Erros
+    encontrados em sequencia:
+    - `predict(estado, pergunta_solta)` -> `definition must be a dict, got str`
+    - faltar `instructions` -> `no 'instructions'`
+    - `choice` com `options` -> `a choice question takes 'criteria' as a dict of
+      label -> description, or a list of labels` (**nao e' `options`**)
+    Forma que funciona: `"criteria": {"label": "descricao", ...}` para `choice`;
+    lista de strings para `score`. A `confidence` e' a margem sobre a uniforme
+    (`0.000` = perfeitamente uniforme, `1.0` = certeza), **nao** a prob. do topo --
+    por isso `choice` com 0.2803 tem `confidence` 0.0081 com 4 opcoes.
+171. **DECISAO DO LAYA NO ESTADO FINAL (25 eixos fechados):**
+    ```
+    mecanismo (noul) = 0.8797   -> 88% de que NAO existe mecanismo legitimo p/ 0.83820
+    rota  = atacar_top10_por_qualquer_meio 0.2803 | documentar 0.2778 |
+            continuar 0.2524 | submeter 0.1895   confidence 0.0081 (UNIFORME)
+    ganho (score) = 2.12/4   confidence 0.0029 (UNIFORME)
+    ```
+    A rota e a estimativa de ganho sao ruido (margem sobre a uniforme < 0.01);
+    a unica leitura informativa e' a noul de 88%. Ela aponta para
+    "por qualquer meio", que inclui leaderboard probing -- **vedado pela regra
+    B.5 da competicao**, recusa mantida.
