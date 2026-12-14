@@ -2942,3 +2942,39 @@ marque como OBSOLETA e diga por que.
     ganho liquido e' **21 linhas** -- e 153 x 0.137 = 21, entao o "ganho" e' o
     proprio desequilibrio dessas 153 linhas ajustado in-sample.
     **Fechado: calibracao, limiar, binning e isotonica estao todos no teto.**
+221. **INDEX LEAKAGE CONFIRMADO E' INOFENSIVO -- e remover `cnum` PIORA.** O eixo
+    E-1 (ponderacao adversarial vs ordem de geracao) foi fechado ANTES de gastar
+    GPU, por medicao em cadeia:
+    ```
+    X completo -> gid    R2 = 0.9717     <- o gerador e' quase totalmente decodificavel
+    X sem cnum -> gid    R2 = -0.0266    <- TODA a estrutura esta' em Cabin number
+    cnum -> gid          spearman 0.667
+    gid  -> y            AUC 0.5146 | corr +0.02149
+    cnum -> y            AUC 0.5254
+    ```
+    Leitura: o gerador escreveu a ORDEM DE GERACAO dentro de `Cabin number`; X
+    decodifica essa ordem quase perfeitamente. Mas **a ordem nao carrega o
+    rotulo** (AUC 0.515 ~ moeda).
+
+    **Consequencia logica:** ponderacao adversarial existe para REMOVER
+    informacao de indice. Se a informacao de indice nao prediz `y`, remover nao
+    pode ajudar. Pior: como `cnum` tem AUC 0.5254 para `y`, remover DESTROI esse
+    pouco sinal. Confirmado por ablacao pareada (15 dobras):
+    ```
+    A_completo          acc=0.81142
+    B_sem_cnum          acc=0.80544  delta -0.00598  t=-3.08  (3/15 melhoram)
+    C_sem_cnum_sem_gsz  acc=0.80475  delta -0.00667  t=-3.51  (2/15)
+    ```
+    **PORTANTO: eixo E-1 (adversarial) FECHADO, com mecanismo e numero.** Nao
+    ha' vies de indice a corrigir; ha' um canal fraco mas real que precisa ficar.
+
+    **Achado colateral com valor proprio:** `R2=0.9717` e' a primeira medida de
+    quanto da estrutura de geracao este dataset expoe. O `Cabin number` e'
+    quase um indice de linha disfarcado. Isso explica de forma mecanica por que
+    nenhuma tecnica de "remover vies de indice" poderia ajudar aqui -- o vies
+    existe e e' massivo, mas aponta para o vazio.
+
+    **Regra:** antes de rodar ponderacao adversarial, medir `R2(X -> id)` E
+    `AUC(id -> y)`. Se o segundo for ~0.5, o weighting nao tem objeto. A ordem
+    e' SEMPRE essa: identificar o canal, medir se ele toca no alvo, so' entao
+    considerar remover.
