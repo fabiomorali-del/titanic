@@ -2254,3 +2254,37 @@ marque como OBSOLETA e diga por que.
     reajusta para o treino e perde na validacao. Registro a assimetria: aqui a
     hipotese nula (nao ha' informacao extra) e' confirmada por um teste que
     PODERIA ter dado positivo com folga.
+176. **PESOS POR AMOSTRA: a perda uniforme ja' e' otima.** O FT trata todas as
+    linhas igual; testei se o erro nao-uniforme justifica reponderar.
+    ```
+    uniforme        0.81010 +- 0.00300
+    foco_ambiguo    0.80453 +- 0.00310   delta -0.00557  t=-7.61  PIORA
+    ignora_ambiguo  0.81038 +- 0.00260   delta +0.00028  t=+0.31  ruido
+    por_grupo       0.80831 +- 0.00283   delta -0.00179  t=-3.03  PIORA
+    sqrt_grupo      0.81043 +- 0.00342   delta +0.00033  t=+0.21  ruido
+    ```
+    **Focar nas ambiguas e' o pior possivel (t=-7.61)**: as ambiguas nao contem
+    sinal escondido, e ao subir o peso delas o modelo abandona o que sabe.
+    Ponderar por tamanho de grupo tambem piora (t=-3.03).
+177. **TIPOS DE LINHA: o chi2 era composicao, nao regra faltando.** Combinacao
+    exata de 9 categoricas (`cryo|zero|hp|deck|dest|vip|ageb|gsz|side`):
+    `chi2=283.9 dof=66 p=0.0000` -> erros "concentrados em tipos". Mas:
+    - `corr(erro_do_tipo, ambiguidade_do_modelo) = -0.682` -- os tipos com mais
+      erro sao os que o modelo ja' marca como ambiguos.
+    - Nenhum tipo com >=60 linhas passa de **25.2% de erro** (o pior:
+      `F|0|Earth|F|TRAPPIST-1e|0|2|0|P`, n=155, erro 0.252). **Zero tipos com
+      erro>0.5.**
+    - Teste decisivo (`+freq_combo` como feature): `delta=-0.00069, t=-1.04`
+      -> **RUÍDO**. O tipo nao adiciona nada alem das features.
+    Controle do mesmo run: `+p` deu `+0.00703 t=+6.46`, mas isso e' contra o LGBM
+    fraco (0.81010), nao contra o FT (0.82883) -- nao e' novidade.
+178. **NAO HA' COVARIATE SHIFT entre treino e teste.** O gap OOF 0.82940 -> LB
+    0.82277 (-0.0066) nunca tinha sido explicado por distribuicao.
+    ```
+    Age    -0.013 sd | tot  -0.008 sd | cnum +0.018 sd | gsz -0.024 sd
+    HomePlanet TV=0.0139 | Destination TV=0.0113 | deck TV=0.0231 | side TV=0.0039
+    ```
+    **Classificador treino-vs-teste: AUC = 0.4822 +- 0.0015** (abaixo de 0.5!).
+    As distribuicoes sao indistinguiveis. O gap e' ruido amostral do LB
+    (confirma o `z=-0.94` da licao antiga), nao shift -- importance weighting
+    nao tem o que corrigir.
