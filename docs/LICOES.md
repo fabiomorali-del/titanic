@@ -2210,3 +2210,47 @@ marque como OBSOLETA e diga por que.
     **Conclusao:** o achado e' o mais forte desta rodada (estrutura real no dado,
     nao antes medida) e mesmo assim **nao muda nenhuma predicao**. Registrado por
     completude: e' evidencia de que o modelo esta' saturado, nao de que falta algo.
+173. **TRANSDUTIVO MEDIDO HONESTAMENTE PELA PRIMEIRA VEZ: nulo.**
+    O pseudo-label anterior foi avaliado no OOF do **treino**, onde nao pode
+    funcionar por construcao (o teste nao tem rotulo; adicionar pseudo-labels do
+    teste ao treino nao muda a avaliacao OOF do treino). Teste correto com 3
+    partes por grupos: `A -> prediz B (sem y_B) -> retreina em A+B_pseudo ->
+    avalia C intocado`, 6 seeds:
+    ```
+    seed  base(A)  transd_hard  soft     delta
+    0     0.79068  0.79643     0.79298  +0.00575
+    1     0.80896  0.80728     0.80224  -0.00168
+    2     0.80874  0.81044     0.80931  +0.00170
+    3     0.80740  0.81621     0.81386  +0.00881
+    4     0.81658  0.81204     0.81317  -0.00454
+    5     0.80834  0.80660     0.80428  -0.00174
+    media base=0.80678  hard=0.80817  soft=0.80598
+    hard: delta=+0.00138 +- 0.00507  t=+0.67  -> RUIDO
+    soft: delta=-0.00081 +- 0.00483  t=-0.41  -> RUIDO
+    ```
+    3/6 seeds positivas, 3/6 negativas. **Nao ha' efeito transdutivo.**
+174. **INTERACOES DE PARES NO RESIDUO: sem sinal. O teto resiste ao furo.**
+    Faltava testar o furo mais serio do argumento de calibracao: medira
+    `corr(residuo, feature)` isolada, nunca `corr(residuo, f1*f2)`. Varredura de
+    55 pares x 4 bins de p = **216 testes**:
+    ```
+    limiar honesto sqrt(2 ln 216) = 3.28 sigma
+    maiores: tot*cnum [0.65,1.01) z=+2.78 | Age*zero z=+2.57 |
+             deck*tot z=+2.50 | Destination*gsz z=-2.50
+    ```
+    **maior |z| = 2.78 < 3.28.** Nenhuma interacao de par carrega informacao
+    residual sobre o rotulo. O teto de Bayes 0.82916 sobrevive ao furo.
+175. **STACKING DE 2a CAMADA: significativamente PIOR -- tres meta-modelos.**
+    Teste direto (nao estatistico) do mesmo furo: dar `p` + features a uma 2a
+    camada. Se `p` estivesse incompleto, a 2a camada bateria.
+    ```
+    base (p direto)   0.82882 +- 0.00003
+    meta logistico    0.82587 +- 0.00077   delta -0.00295  t=-9.56  SINAL
+    meta lgbm         0.82375 +- 0.00193   delta -0.00507  t=-6.42  SINAL
+    meta +conf        0.82569 +- 0.00073   delta -0.00313  t=-10.41 SINAL
+    ```
+    **Piora com t de -6 a -10** -- nao e' ruido, e' dano sistematico. O `p` do
+    modelo forte e' estimador tao completo que qualquer meta-modelo apenas
+    reajusta para o treino e perde na validacao. Registro a assimetria: aqui a
+    hipotese nula (nao ha' informacao extra) e' confirmada por um teste que
+    PODERIA ter dado positivo com folga.
