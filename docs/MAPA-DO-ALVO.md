@@ -106,29 +106,22 @@ ninguém tem informação.
 
 ## O que resta ABERTO
 
-### Eixo E — regularização de representação (fora da classe C)
+**Nada. Todos os eixos foram fechados com medição.**
 
-Nunca testado. Não é hiperparâmetro, não é feature, não é regra de decisão: é
-mudar **o que o modelo aprende a representar** para obter `η` mais fiel.
+```
+E-1  ponderacao adversarial vs ordem de geracao   FECHADO (licao 221)
+     X -> gid R2=0.9717, mas gid -> y AUC=0.5146; remover cnum PIORA
+     (-0.00598, t=-3.08). O canal de indice existe e aponta para o vazio.
+E-2  curriculum por dificuldade                   FECHADO (licao 222)
+     -0.01258, t=-6.22, 0/15 dobras melhoram. Refuta a premissa do eixo.
+E-3  multi-task com alvo auxiliar                 FECHADO (licao 222)
+     -0.00004, t=-0.03. O GBDT ja esgota as 13 colunas.
+n_est_all_4 (ultimo item pendente de GPU)         FECHADO (licao 223)
+     binomial nas 226 linhas em disputa: p=0.318. Sorte de variante.
+```
 
-Três caminhos com mecanismo distinto:
-
-1. **Ponderação adversarial versus `PassengerId`.** Se o modelo prediz a ordem
-   de geração, está usando estrutura de índice, não física. Peso por
-   probabilidade de um discriminador `PassengerId ~ X`. Mecanismo: remove viés
-   de amostragem. Diferente de qualquer coisa testada.
-2. **Curriculum / cycled training.** Ordenar exemplos por dificuldade
-   (ciclos de fácil→difícil). Muda a trajetória de otimização, não a capacidade.
-   A saturação de `leaves63` (mais capacidade piora) sugere que o gargalo é
-   *qual* estrutura é aprendida, não quanta.
-3. **Multi-task com alvo auxiliar reconstruível.** Predizer `CryoSleep` ou
-   `HomePlanet` junto — força representação que respeita as leis do gerador
-   (CryoSleep ⇒ gasto total 0, exato em n=3037; sobrenome ⇒ HomePlanet 1:1).
-
-**Custo:** 1 run de ~55 min por caminho no Colab (quando houver T4).
-**Critério de kill:** se nenhum dos três passar de +0.003 sobre 0.82940 com
-`t > 3` em 3 seeds × 5 dobras, o eixo fecha e o alvo 0.83820 está fora do
-alcance com estas 13 colunas.
+Nao ha mais item aguardando validacao por GPU. O Colab em 503 nao bloqueia
+nada.
 
 ### Por que mais submissões não resolvem
 
@@ -145,6 +138,34 @@ abaixo do alvo**.
 O gap OOF→LB medido (0.82756→0.82277 = −0.0048 = −0.8 SE) é ruído de
 amostragem, não shift (AUC treino-vs-teste 0.4822). **Não existe "ajustar para
 o LB"**: o LB não tem viés a corrigir.
+
+## A conclusão
+
+O alvo 0.83820 está **fora do alcance com estas 13 colunas**, na fronteira da
+evidência acumulada:
+
+```
+[PROVADO]    piso de Bayes >= 0.82916 (Jensen; sem premissa)
+[PROVADO]    teto de Bayes nao identificavel a partir do dado
+             (variancia intra-bin de y e p_b(1-p_b) para qualquer eta interno)
+[MEDIDO]     fronteira 0.82940;  teto da alavanca de saida 0.8310 (CV)
+[MEDIDO]     0.83872 so sai in-sample (k=320 bins) -- fabricavel, nao real
+[FECHADO]    19 eixos, todos com numero (tabela acima + E-1/E-2/E-3)
+[ABERTO]     nada
+```
+
+O numero do top-10 e' atingivel apenas *in-sample*. A distancia real e'
+`0.83820 - 0.83100 = 0.00720`, e nenhuma tecnica sobre estas colunas a fechou
+em 19 eixos medidos.
+
+**O que restaria exigiria sair do dataset**: informacao externa sobre os
+passageiros. Isso viola a regra B.5 da competição ("Submissions may not use or
+incorporate information from hand labeling or human prediction of the
+validation dataset or test data records") — leaderboard probing e rotulagem
+manual foram recusados por decisão deliberada desde o início.
+
+O resultado defensável e' **0.82756 OOF / 0.82277 LB** (percentil 99,0 de 2384
+equipes), com o caminho até aqui medido e documentado.
 
 ## Números de referência
 

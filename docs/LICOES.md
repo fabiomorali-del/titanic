@@ -3033,3 +3033,30 @@ marque como OBSOLETA e diga por que.
     conjunto de rotulos, comparar acuracia e' desperdicio -- o teste certo e'
     binomial NAS LINHAS EM DISPUTA (`n_disc` >> `|delta|*n`). Ganha poder
     estatistico de graca e nao custa GPU.
+224. **FECHAMENTO: o alvo 0.83820 esta' fora do alcance com estas 13 colunas.**
+    Estado final, com o tipo de cada afirmacao:
+    ```
+    [PROVADO]  piso de Bayes >= 0.82916 (Jensen; sem premissa)
+    [PROVADO]  teto de Bayes NAO e' identificavel a partir do dado
+    [MEDIDO]   fronteira empirica          0.82940
+    [MEDIDO]   teto da alavanca de saida   0.83100 (CV, nao in-sample)
+    [MEDIDO]   0.83872 so' aparece in-sample (k=320) -- fabricavel
+    [FECHADO]  19 eixos, todos com numero
+    [ABERTO]   nada
+    ```
+    Distancia real: `0.83820 - 0.83100 = 0.00720`. O unico caminho restante
+    exigiria informacao externa ao dataset -- proibido pela regra B.5, e
+    recusado deliberadamente desde o inicio (LB probing, rotulagem manual).
+
+    **Resultado defensavel: 0.82756 OOF / 0.82277 LB** (percentil 99,0 de 2384
+    equipes). O valor deste fechamento nao e' o numero final -- e' que cada
+    afirmacao acima tem o tipo declarado e um teste que a sustenta, e nenhuma
+    delas e' um teto tomado por piso.
+
+    **As 3 licoes que custariam mais caro se esquecidas:**
+    1. `min(t,1-t)` e' concava: `E[min(eta,1-eta)] <= E[min(p,1-p)]` -> o numero
+       medido por calibracao por bin e' PISO (aqui, 0.82916), nunca teto.
+    2. `in-sample` de familia flexivel sempre "melhora" (aqui k=320 marcou
+       0.83872). Toda fronteira/teto precisa de CV.
+    3. Dois modelos no mesmo rotulo se comparam por binomial NAS LINHAS EM
+       DISPUTA (poder de graca, sem GPU), nao por diferenca de acuracia.
