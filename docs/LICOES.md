@@ -2437,3 +2437,29 @@ marque como OBSOLETA e diga por que.
     cabine e' feature. Fechado como nao-alavanca, registrado como estrutura real.
     **Fato util para features:** `Cabine => Grupo` (0 pares cruzados), entao
     qualquer feature de cabine e' redundante com a de grupo.
+187. **CURVA DE APRENDIZADO: saturou em ~85% dos dados -> o OOF de 5 folds e'
+    HONESTO, nao subestima.** Motivacao: o FT final usa full-train, mas o OOF vem
+    de folds de 80%; se o modelo ainda melhorasse com mais dados, o OOF mentiria
+    para baixo. Validacao FIXA (20% dos grupos), treino variando 25%->100% do pool
+    restante, 6 particoes:
+    ```
+    frac_treino  n_grupos  acc       dp
+    0.25         1243      0.78791   0.00870
+    0.40         1989      0.79229   0.01244
+    0.55         2735      0.80130   0.00685
+    0.70         3481      0.80561   0.00647
+    0.85         4227      0.80637   0.00765
+    1.00         4974      0.80869   0.01437
+    inclinacao 0.85->1.00: delta +0.00232 +- 0.00855  t=+0.67  -> ESTAGNOU
+    ```
+    **t=+0.67 na cauda.** A curva sobe forte ate ~55% e achata; de 85% para 100%
+    o ganho e' indistinguivel de zero. Consequencia: o `OOF 0.82940` nao esta'
+    subestimando o modelo de full-train, entao nao ha' "folga escondida" entre o
+    OOF e o LB que justifique esperar mais do que 0.82277.
+188. **CURVA DE APRENDIZADO: um erro de construcao meu, corrigido antes de
+    reportar.** Na primeira versao, "frac=1.0" significava apenas os folds
+    completos de **80%** do total, nao 100%: eu comparava fracoes do fold de
+    treino e rotulava o topo como "dados completos". A curva parecia subir ate o
+    fim por construcao. Corrigido fixando a validacao e variando o pool de treino
+    de verdade (`learncurve2.py`). **Regra: ao medir uma curva de aprendizado,
+    fixe a validacao e varie so' o treino -- nunca varie os dois.**
