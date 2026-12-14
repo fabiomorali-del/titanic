@@ -1,0 +1,11 @@
+{
+  "seeds": [
+    42,
+    7,
+    2024
+  ],
+  "n": 8693,
+  "has_token": false,
+  "used_gpu": true,
+  "per_seed": {}
+}

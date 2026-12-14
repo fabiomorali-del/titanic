@@ -1,0 +1,14 @@
+$ /usr/bin/python3 -m pip install -q --disable-pip-version-check -r requirements.txt
+$ /usr/bin/python3 -u job.py
+FT recipe: lr=1e-05 val_split=0.3
+resume=False | gpu=True | token=False
+X (8693, 16) | cat 4 | y (8693,)
+HERMES_PROGRESS {"step": 1, "total": 15, "label": "catboost seed 42 acc=0.81100"}
+catboost seed 42: 0.81100
+HERMES_PROGRESS {"step": 2, "total": 15, "label": "catboost seed 7 acc=0.81594"}
+catboost seed 7: 0.81594
+HERMES_PROGRESS {"step": 3, "total": 15, "label": "catboost seed 2024 acc=0.81318"}
+catboost seed 2024: 0.81318
+braco TabPFN pulado (sem token de licenca ou sem GPU)
+submission.csv escrito (catboost-s42)
+HERMES_PROGRESS {"step": 15, "total": 15, "label": "concluido"}

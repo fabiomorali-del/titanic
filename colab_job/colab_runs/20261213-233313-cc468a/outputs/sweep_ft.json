@@ -1,0 +1,78 @@
+{
+  "design": {
+    "fold": "seed42/0",
+    "ctx_chain": [
+      50000,
+      16384,
+      8192,
+      4096
+    ],
+    "n_val": 1739,
+    "base": {
+      "epochs": 30,
+      "learning_rate": 1e-05,
+      "early_stopping": true,
+      "early_stopping_patience": 8,
+      "validation_split_ratio": 0.2
+    },
+    "smoke": false,
+    "warning": "1 dobra = triagem, nao ganho fino"
+  },
+  "results": [
+    {
+      "config": "lr_3e-6",
+      "overrides": {
+        "learning_rate": 3e-06
+      },
+      "ctx": 50000,
+      "acc": 0.82921,
+      "ok": true
+    },
+    {
+      "config": "lr_3e-5",
+      "overrides": {
+        "learning_rate": 3e-05
+      },
+      "ctx": 50000,
+      "acc": 0.83439,
+      "ok": true
+    },
+    {
+      "config": "epochs_60",
+      "overrides": {
+        "epochs": 60
+      },
+      "ctx": 50000,
+      "acc": 0.83036,
+      "ok": true
+    },
+    {
+      "config": "val_split_0.1",
+      "overrides": {
+        "validation_split_ratio": 0.1
+      },
+      "ctx": 50000,
+      "acc": 0.82979,
+      "ok": true
+    },
+    {
+      "config": "val_split_0.3",
+      "overrides": {
+        "validation_split_ratio": 0.3
+      },
+      "ctx": 50000,
+      "acc": 0.83496,
+      "ok": true
+    },
+    {
+      "config": "n_est_ft_4_inf_8",
+      "overrides": {
+        "n_estimators_finetune": 4,
+        "n_estimators_validation": 4
+      },
+      "ctx": 50000,
+      "acc": 0.82921,
+      "ok": true
+    }
+  ]
+}

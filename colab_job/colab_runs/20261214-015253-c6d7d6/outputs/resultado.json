@@ -1,0 +1,59 @@
+{
+  "seeds": [
+    42,
+    7,
+    2024
+  ],
+  "n": 8693,
+  "has_token": true,
+  "used_gpu": true,
+  "per_seed": {
+    "42": {
+      "acc_catboost": 0.811,
+      "acc_ft": 0.82779,
+      "delta_ft": 0.0168,
+      "delta_blend": 0.01208,
+      "jaccard_errors": 0.6337,
+      "oracle_pair": 0.85989
+    },
+    "7": {
+      "acc_catboost": 0.81594,
+      "acc_ft": 0.82572,
+      "delta_ft": 0.00978,
+      "delta_blend": 0.00978,
+      "jaccard_errors": 0.6578,
+      "oracle_pair": 0.85782
+    },
+    "2024": {
+      "acc_catboost": 0.81318,
+      "acc_ft": 0.82365,
+      "delta_ft": 0.01047,
+      "delta_blend": 0.00771,
+      "jaccard_errors": 0.6625,
+      "oracle_pair": 0.85529
+    }
+  },
+  "paired_ft": {
+    "mean": 0.01235,
+    "se_corrected": 0.002954896038220807,
+    "t": 4.179504063850634,
+    "p_value": 0.052757342620721036,
+    "ci95_corrected": [
+      0.006558403765087218,
+      0.01814159623491278
+    ]
+  },
+  "paired_blend": {
+    "mean": 0.009856666666666666,
+    "se_corrected": 0.0016694372710530305,
+    "t": 5.904185103312915,
+    "p_value": 0.02750847840431083,
+    "ci95_corrected": [
+      0.006584569615402727,
+      0.013128763717930605
+    ]
+  },
+  "mde_corrected_r1": 0.005119,
+  "verdict_ft": "entra",
+  "verdict_blend": "entra"
+}
