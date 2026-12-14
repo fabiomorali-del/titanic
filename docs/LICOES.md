@@ -2834,3 +2834,26 @@ marque como OBSOLETA e diga por que.
     cota de submissoes, e' o gap de OOF. Precisa de modelo ~0.838 (+0.009 sobre
     a fronteira), e 18 hiperparametros + 8 eixos fechados dizem que nao vem de
     ajuste sobre estas colunas.
+215. **LIMIAR 0.500 JA' E' OTIMO -- a curva inteira confirma.** O LB melhor
+    (0.82277) usa argmax em 0.500. Varri t em 0.44..0.56 (24 valores):
+    ```
+    t=0.495  acc=0.82607    t=0.500  acc=0.82756  <- MAXIMO
+    t=0.505  acc=0.82526    t=0.530  acc=0.82745
+    t=0.520  acc=0.82687    t=0.540  acc=0.82653
+    ganho aparente (t* na amostra) = +0.00000
+    validacao honesta (escolher t* em 2 seeds, avaliar na 3a):
+      hold=42 t*=0.495 delta +0.00000
+      hold=7  t*=0.535 delta +0.00219
+      hold=2024 t*=0.540 delta +0.00035
+      media +0.00084  t=+1.24  -> RUIDO
+    ```
+    0.500 e' o maximo global da curva, nao por sorte: o modelo esta'
+    calibrado o suficiente (chi2=12.88/9 gdl) para que o ponto de decisao
+    bayesiano coincida com o limiar natural. **Nao ha ganho de limiar.**
+    Nota: os t* escolhidos fora da amostra (0.495, 0.535, 0.540) variam muito
+    entre si -- assinatura de que estao ajustando ruido, nao estrutura.
+216. **teste tem 53.36% de positivos previstos vs 50.36% no treino.** O
+    `test_prob` do melhor modelo da' 2282/4277 acima de 0.5. Isso e' coerente
+    com o shift de prevalencia ser pequeno mas nao nulo, e explica parte da
+    diferenca de acuracia viavel entre OOF e LB. Nao e' corrigivel por limiar
+    (licao 215); e' composicao da amostra.
