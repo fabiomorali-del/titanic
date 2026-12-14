@@ -126,7 +126,18 @@ FT = dict(epochs=30,
           early_stopping=True,
           early_stopping_patience=8,
           validation_split_ratio=float(os.environ.get("FT_VAL_SPLIT", 0.2)))
-log(f"FT recipe: lr={FT['learning_rate']} val_split={FT['validation_split_ratio']}")
+# n_estimators: se FT_N_EST for setado, treina/valida/infere todos com o mesmo
+# valor (silencia o aviso do use_fixed_preprocessing_seed e alinha o que o
+# early-stopping ve com o que a inferencia usa). Foi o unico positivo do sweep
+# de dobra unica (n_est_all_4 = 0.82979) e e' a receita do LB 0.82277; falta
+# validar em 3 seeds x 5 dobras.
+_n_est = os.environ.get("FT_N_EST", "").strip()
+if _n_est:
+    FT["n_estimators_finetune"] = int(_n_est)
+    FT["n_estimators_validation"] = int(_n_est)
+    FT["n_estimators_final_inference"] = int(_n_est)
+log(f"FT recipe: lr={FT['learning_rate']} val_split={FT['validation_split_ratio']} "
+    f"n_est={_n_est or 'default(2/8)'}")
 
 
 def make_folds(y, seed, n_splits=5):
