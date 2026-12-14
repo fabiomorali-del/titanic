@@ -1966,3 +1966,30 @@ marque como OBSOLETA e diga por que.
     **Correcao importante:** neste split `E[max(p,1-p)] = 0.82916 > acc = 0.82883`.
     O modelo NAO e' sub-confidente -- ao contrario do que a licao 136 sugeria.
     Aquele numero vinha de misturar dobras diferentes num unico array.
+156. **DESCOBERTA DEFINITIVA: as 4 seeds do FT produzem a MESMA predicao binaria
+    no teste (4277/4277 identicas).** Comparei `test_prob.npy` (seed base),
+    `_s42`, `_s7`, `_s2024`:
+    ```
+    FT 3seed media  -> 2278 True, concordancia 4277/4277 com a media
+    FT seed base    -> 2278 True, concordancia 4277/4277
+    mediana  -> 2274 True (difere em 18 linhas da media)
+    voto maj -> 2293 True (difere em 15 linhas)
+    ```
+    O FT fine-tuned e' praticamente **deterministico** na fronteira de decisao:
+    variar a seed nao move nenhuma das 4277 predicoes binarias. Todo o "seed
+    averaging" que persegui nao existe como alavanca -- a ambiguidade de 0.000771
+    medida (licao 139) e' a expressao numerica disso.
+    **Consequencia:** o espaco de submissao esta' exaurido. Nao ha' variante do
+    modelo atual (seed, ensemble de probs, threshold) que produza outro conjunto
+    de rotulos. Mediana e voto so' mexem 15-18 linhas = 0.0035 de acc.
+157. **Nenhuma submissao nova foi enviada nesta rodada -- por decisao baseada em
+    evidencia.** Tres candidatas foram consideradas e rejeitadas pelo proprio
+    OOF antes de gastar o slot:
+    - blend FT+LGBM w=0.9: OOF `0.82733` vs FT puro `0.82883` (**piora**)
+    - blend w=0.95: OOF `0.82860` (ainda piora)
+    - peso otimo global: `w_ft=1.00` (licao 148)
+    Regra que passei a aplicar: **nao submeter o que o OOF reprova**, mesmo com
+    orcamento de 10/dia disponivel. Orcamento livre nao e' razao para queimar
+    um slot contra a evidencia; submeter ao acaso e' exatamente o comportamento
+    que a lei do poder de submissao (docs/LEI-PODER-SUBMISSAO.md) quantifica
+    como deficit esperado.
