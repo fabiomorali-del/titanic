@@ -2321,3 +2321,17 @@ marque como OBSOLETA e diga por que.
       mesma particao (`correct[seen].mean()`).
     **Sinal de alerta:** delta identicamente zero ou |t| absurdamente grande
     (10^4) significa bug de indice, nao descoberta.
+181. **CATBOOST e XGBOOST com categoricas NATIVAS + stats de grupo: piores, e o
+    blend otimo e' w=0.0 (zero contribuicao).** As familias refutadas antes eram
+    LGBM e HGB com one-hot/codes. CatBoost faz *ordered target statistics*
+    internamente -- mecanismo diferente, nunca testado aqui. Inclui tambem
+    estatisticas de grupo que os GBDT nao fabricam sozinhos (`tot_gmean`,
+    `tot_gmax`, `tot_gstd`, `n_cryo_g`, `n_vip_g`):
+    ```
+    FT (referencia)  0.82883
+    catboost         0.81602 +- 0.00288   delta -0.01281   blend otimo w=0.0
+    xgboost_cat      0.81012 +- 0.00346   delta -0.01871   blend otimo w=0.0
+    ```
+    **w=0.0 em ambos** -> nem uma fracao de peso ajuda. Fecha o eixo "familia de
+    modelo", que agora cobre 4 familias (LGBM, HGB, CatBoost, XGBoost) e 2
+    estrategias de categorica (one-hot/codes e nativa).
