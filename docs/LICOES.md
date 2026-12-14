@@ -1871,3 +1871,41 @@ marque como OBSOLETA e diga por que.
       features numericas (Age, RoomService, FoodCourt, ShoppingMall, Spa,
       VRDeck); NaN rates identicas (2.0-2.5% em ambos). Nao ha' covariate shift
       para explorar.
+146. **AUTOCORRELACAO DO RESIDUO POR GRUPO E' ARTEFATO -- armadilha registrada.**
+    Testei "o alvo tem estrutura sequencial em ordem de PassengerId" removendo a
+    media do grupo. Deu `r=-0.328 no lag 1 (z=-30.6)`, que parecia estrutura
+    forte. **ERA ARTEFATO**: subtrair a media do grupo forca os residuos a somar
+    zero, produzindo correlacao negativa por construcao.
+    - dentro do mesmo grupo: `r=-0.49177` (n=2476) -- forcado
+    - entre grupos DIFERENTES: `r=-0.00554` (n=6216) -- **ausencia de estrutura**
+    Regra: nunca ler autocorrelacao de residuo centrado por grupo como evidencia
+    de estrutura sequencial. Sempre separar pares do mesmo grupo dos de grupo
+    diferente. Periodicidade do group-id: chi2 p>=0.025 em k=2..32, nada coerente.
+147. **Familia (sobrenome) NAO agrega sinal -- e' negativo.** 2402 familias
+    (sobrenome|HomePlanet), 1657 ocupam >1 grupo, cobrem 88.3% do teste.
+    Consistencia de rotulo 0.7010 (ruido). Target encoding OOF com GroupKFold:
+    `SEM familia 0.79374` vs `COM familia 0.78914`, delta pareado **-0.00460,
+    t=-3.14**. Familia e' negativo, nao apenas nulo. Fechado.
+148. **Ambiguidade CROSS-FAMILY e' 5x a intra-familia, mas NAO ha' ganho.**
+    Krogh-Vedelsby sobre OOF do mesmo split:
+    ```
+    FT vs FT (mesma familia)  Amb = 0.000771
+    FT vs LGBM               Amb = 0.003960  (3.3% do erro)
+    FT vs HGB                Amb = 0.003876
+    LGBM vs HGB              Amb = 0.000914
+    ```
+    A ambiguidade e' maior, mas o ensemble **piora**: FT vs LGBM da `-0.00828`,
+    FT vs HGB `-0.00656`. Motivo: o GBDT e' fraco (acc 0.80985 vs FT 0.82883);
+    ambiguidade alta com modelo fraco nao e' informacao, e' erro descorrelacionado.
+    Peso otimo do blend: **w_ft=1.00** -- FT puro vence todas as ponderacoes
+    (w=0.5 piora -0.00828; w=0.9 piora -0.00230). Eixo blend fechado nas duas
+    direcoes: nem entre seeds do FT, nem entre familias.
+149. **Teste de sinal nos erros irredutiveis: AUC 0.7347, mas parcialmente
+    circular.** Separar as 1306 linhas "ambos concordam e erram" das 7009
+    "ambos concordam e acertam", usando features cruas:
+    `AUC = 0.7347 +- 0.0156`, `acc = 0.8408 +- 0.0009` (baseline 0.8429).
+    Controle (concordancia): AUC 0.6993.
+    **Ressalva honesta:** o proprio p do modelo esta' entre as features e
+    codifica a incerteza, entao parte da AUC e' circular -- mede "dificuldade
+    da linha", nao "feature faltando". Interpretacao correta: ha' gradiente de
+    dificuldade, nenhuma feature nova identificada.
