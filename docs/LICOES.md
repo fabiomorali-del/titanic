@@ -2814,3 +2814,23 @@ marque como OBSOLETA e diga por que.
     este calculo esta' testada. Consequencia pratica: **nao existe "ajustar
     para o LB"** -- o LB nao tem vies a corrigir. Qualquer ganho tem de ser de
     modelo, e a variancia de 0.0058 por submissao e' irredutivel com n=4277.
+214. **CORRECAO da licao 212: "11 submissoes para 50%" estava SUPERESTIMADO --
+    as submissoes sao fortemente correlacionadas.** A conta de 212 assumiu
+    independencia. Medido entre 12 variantes OOF reais (4 receitas x 3 seeds):
+    ```
+    dissimilaridade entre pares: mediana 0.0380 (3.8% das linhas decidem
+                                 diferente), max 0.0458
+    correlacao de acerto       : mediana 0.868, min 0.840
+    amplitude de acuracia      : 0.82365 a 0.82940 (0.00575)
+    ```
+    Variar seed ou receita move so' ~4% das decisoes. Nao sao apostas
+    independentes: sao a MESMA aposta com pequeno jitter. Enviar 34 dessas nao
+    equivale a 34 tentativas independentes.
+    **Numero que realmente decide:** o melhor OOF da pool e' 0.82940, o alvo e'
+    0.83820, gap **+0.00880 = +1.53 SE_LB**. Mesmo pegando a variante mais
+    sortuda e recebendo +1 SE de sorte no LB, o teto plausivel fica ~0.83515 --
+    **ainda 0.0030 abaixo do alvo**.
+    Logo: **mais envios nao chegam ao top-10.** O que fecha a questao nao e' a
+    cota de submissoes, e' o gap de OOF. Precisa de modelo ~0.838 (+0.009 sobre
+    a fronteira), e 18 hiperparametros + 8 eixos fechados dizem que nao vem de
+    ajuste sobre estas colunas.
