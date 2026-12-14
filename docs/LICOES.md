@@ -2052,3 +2052,37 @@ marque como OBSOLETA e diga por que.
     Praticamente identico ao logit aditivo ja conhecido (0.73745, licao antiga).
     **O gerador nao e' logit com interacoes explicitas.** Combinar com o FT
     so' piora (w=0.1 -> 0.82860; w=0.3 -> 0.82607). Eixo fechado.
+162. **RESULTADO DEFINITIVO: O MODELO ESTA' CALIBRADO EM TODA A FAIXA, E
+    `E[min(p,1-p)] = 0.17084` E' O ERRO DE BAYES. Estamos a 2.9 LINHAS do teto.**
+    Tabela de calibracao completa (o teste que faltava, incluindo a zona ambigua):
+    ```
+    faixa p        n      taxa_real  prob_media  desvio
+    [0.00,0.05)   1113    0.0162     0.0211     -1.30
+    [0.05,0.15)   1435    0.0850     0.0910     -0.81
+    [0.15,0.30)    773    0.2135     0.2122     +0.08
+    [0.30,0.45)    570    0.3965     0.3834     +0.64
+    [0.45,0.55)    802    0.5137     0.5084     +0.30
+    [0.55,0.70)   1118    0.5984     0.6169     -1.26
+    [0.70,0.85)    382    0.8168     0.7653     +2.60
+    [0.85,0.95)    289    0.9239     0.9046     +1.24
+    [0.95,1.00)   2211    0.9891     0.9900     -0.37
+    ```
+    **`chi2 = 12.88 com 9 gdl` (esperado ~9, p~0.17)** -> calibrado. Com 9 bins
+    testados, um desvio de 2.60 sigma e' o esperado (max de 9 normais ~1.8-2.5).
+    - `E[min(p,1-p)] = 0.17084` -> **teto de Bayes = 0.82916**
+    - `acc realizada = 0.82883` -> **distancia = 0.00033 = 2.9 linhas de 8693**
+    - Para 0.96539 seria preciso erro de Bayes 0.0346; medido 0.17084 -> **4.9x**
+163. **CORRECAO DE CALIBRACAO NAO MOVE NENHUMA PREDICAO -- teste que encerra o
+    eixo.** Forcei cada bin de probabilidade para a sua taxa real (o otimo
+    absoluto de calibracao, inalcancavel):
+    ```
+    bin            n       delta_otimista  delta_honesto
+    [0.45,0.55)   802     +0.00023        +0.00000
+    TODOS OS OUTROS BINS  +0.00000        +0.00000
+    ```
+    **Zero linhas mudam de lado em qualquer bin**, inclusive no `[0.70,0.85)`
+    com +2.60 sigma. Motivo estrutural: os bins miscalibrados ficam
+    inteiramente DENTRO de um lado do limiar 0.5. Corrigir a probabilidade ali
+    nao cruza a fronteira, entao o argmax e' invariante.
+    **Consequencia:** nao existe ganho de acuracia por calibracao neste modelo,
+    nem teoricamente (usando a taxa real de cada bin, que e' oraculo).
