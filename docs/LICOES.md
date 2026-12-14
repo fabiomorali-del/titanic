@@ -2416,3 +2416,24 @@ marque como OBSOLETA e diga por que.
     **O melhor LGBM (0.81147) fica 0.0174 abaixo do FT**, e o erro de agregado
     cresce com n_est (-1.3 no FT vs -38.6 no LGBM n=300). Underfit nao resolve o
     viés do argmax e custa acuracia. Eixo fechado.
+186. **VIZINHANCA FISICA DE CABINE: estrutura forte no rotulo bruto (z=+7.41),
+    zero no residuo -- o modelo ja' absorveu.** Nunca testada: o grupo familiar
+    ja' foi refutado, mas a ordem fisica da cabine (`F/1234/S` vizinha de
+    `F/1235/S`) e' outro eixo.
+    ```
+    cabines unicas 6560 | passageiros/cabine media 1.29 max 8 | 1133 cabines >1
+    199 nulos (2.3%)
+    MESMA cabine com GRUPOS DIFERENTES: 0 pares  <- cabine IMPLICA grupo
+    ```
+    Vizinhas na mesma deck, grupos diferentes:
+    ```
+    delta=1  n=7407  corr(y)=+0.0502 z=+4.32  | corr(residuo)=-0.0122 z=-1.05
+    delta=2  n=7403  corr(y)=+0.0861 z=+7.41  | corr(residuo)=+0.0039 z=+0.33
+    delta=3  n=7420  corr(y)=+0.0597 z=+5.14  | corr(residuo)=-0.0156 z=-1.34
+    ```
+    **O sinal bruto e' dos mais fortes ja' medidos (z=+7.41), mas o residuo e'
+    zero nas tres distancias.** Mesma assinatura da onda do id (licao 172): o
+    gerador correlaciona vizinhos fisicos, e o modelo captura isso porque a
+    cabine e' feature. Fechado como nao-alavanca, registrado como estrutura real.
+    **Fato util para features:** `Cabine => Grupo` (0 pares cruzados), entao
+    qualquer feature de cabine e' redundante com a de grupo.
