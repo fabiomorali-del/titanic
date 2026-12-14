@@ -2335,3 +2335,46 @@ marque como OBSOLETA e diga por que.
     **w=0.0 em ambos** -> nem uma fracao de peso ajuda. Fecha o eixo "familia de
     modelo", que agora cobre 4 familias (LGBM, HGB, CatBoost, XGBoost) e 2
     estrategias de categorica (one-hot/codes e nativa).
+182. **O ARGMAX DECIDE MAIS POSITIVOS DO QUE O PROPRIO MODELO ESPERA -- mas nao
+    e' ganho (bootstrap CI inclui zero).** Achado novo e conceitualmente o mais
+    interessante da rodada: se `p` e' calibrado, `sum(p)` E' o numero esperado de
+    positivos segundo o modelo, e o argmax deveria concordar com ele.
+    ```
+    OOF:  positivos reais 4378 | argmax p>=0.5 -> 4512 | sum(p) = 4376.65
+          |argmax - sum(p)| = 135 linhas
+    TESTE: argmax -> 2278 (53.26%) | sum(p) = 2178.5 (50.94%)
+          diferenca = 99 linhas (o modelo decide 99 a mais do que espera)
+    ```
+    **`sum(p)` acerta o total com erro de -1.3 em 8693 linhas.** O FT e'
+    quase perfeitamente calibrado no agregado, mas o argmax **nao** e' o
+    classificador de Bayes quando as probabilidades sao assim redistribuidas em
+    torno de 0.5.
+    **`match_count` (top-k com k=sum(p)) no OOF:**
+    ```
+    argmax      = 0.82883  (4512 positivos)
+    match_count = 0.82917  (4377 positivos)   delta +0.00035  (135 linhas mudam)
+    ```
+    **Validacao correta (bootstrap 2000 reamostragens -- as 10 particoes anteriores
+    NAO testavam o metodo, porque `P` e `y` sao fixos):**
+    ```
+    delta bootstrap = +0.00032   CI95 [-0.00242, +0.00288]
+    fracao de reamostragens com delta>0 = 0.588  -> NAO significativo
+    ```
+    E `k` e' fragil: `sum(p)x0.99 -> +0.00058`, `x1.02 -> -0.00069`, `x1.04 ->
+    +0.00046`. Nao ha' faixa estavel. **Nao vou submeter** (mudaria 99 linhas por
+    ganho dentro do ruido), mas o diagnostico fica: o argmax esta' enviesado
+    contra a propria crenca do modelo -- informacao util se algum dia surgir um
+    `k` externo confiavel.
+183. **`sum(p)` POR SUBGRUPO: o agregado acerta em CADA nivel tambem.** Uma coisa
+    e' o total estar certo; outra e' estar certo em cada subgrupo. 35 niveis
+    (n>=80) em 8 variaveis:
+    ```
+    maior |z| do erro (sum(p) - real padronizado):
+      cryo=N   n=217   sum(p)=114.2 real=106  erro  +8.2  z=+1.11
+      ageb=0   n=806   sum(p)=576.4 real=564  erro +12.4  z=+0.97
+      ageb=4   n=1776  sum(p)=844.9 real=864  erro -19.1  z=-0.91
+    limiar honesto sqrt(2 ln 35) = 2.67
+    ```
+    **maior |z| = 1.11 < 2.67 -> SEM SINAL.** Nenhum subgrupo tem vies de nivel.
+    Isso fecha o eixo "vies sistematico por subgrupo" por um angulo novo
+    (agregado, nao residuo linha-a-linha).
