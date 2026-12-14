@@ -2783,3 +2783,34 @@ marque como OBSOLETA e diga por que.
     Custo acumulado da rodada: ~4 unidades de computa e ~3h de parede em
     retries. O proximo passo produtivo NAO e' relancar: e' decidir o que fazer
     com o que ja' esta' medido.
+212. **O ALVO 0.83820 QUANTIFICADO: 6.6% de chance com o melhor modelo, e
+    0.83800 e' a qualidade necessaria para 50%.** O projeto nunca converteu a
+    meta em probabilidade. Com n_LB=4277 (SE=0.0058):
+    ```
+    p verdadeiro   P(LB >= 0.83820)   1 em N
+    0.82756            3.4%            29
+    0.82940            6.6%            15
+    0.83200           14.4%             7
+    0.83400           23.7%             4
+    0.83600           35.7%             3
+    0.83800           50.8%             2
+    ```
+    Submissoes do MESMO modelo (variando seed/limiar) para bater o alvo:
+    ```
+    p=0.82940:  50% confianca -> 11 submissoes | 90% -> 34
+    p=0.83200:  50% confianca ->  5 submissoes | 90% -> 15
+    ```
+    **Consequencia para a decisao (Laya/estrategia):** com o modelo atual, o
+    top-10 e' um evento de 6.6% por submissao. 34 submissoes a 10/dia cabe na
+    janela de 2 meses, mas seria apostar no ruido do LB, nao no metodo -- e o
+    gap OOF->LB medido (-0.0048 = -0.8 SE) e' consistente com ruido puro, ou
+    seja o LB nao esta' punindo o modelo.
+    **O caminho defensavel e' subir p verdadeiro para ~0.838**, onde 2
+    submissoes dao 50%. Isso exige +0.009 sobre a fronteira empirica (0.82940),
+    e os 18 hiperparametros + 8 eixos fechados dizem que nao vem de ajuste.
+213. **O gap OOF->LB deste projeto e' ruido de amostragem, nao shift.**
+    `0.82756 -> 0.82277` = -0.0048 = -0.8 SE_LB. Com AUC treino-vs-teste =
+    0.4822 (licao 177, ou seja nenhum shift detectavel), a premissa iid para
+    este calculo esta' testada. Consequencia pratica: **nao existe "ajustar
+    para o LB"** -- o LB nao tem vies a corrigir. Qualquer ganho tem de ser de
+    modelo, e a variancia de 0.0058 por submissao e' irredutivel com n=4277.
