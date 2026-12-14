@@ -2611,3 +2611,35 @@ marque como OBSOLETA e diga por que.
     baseline nao cabe, nenhuma variante cabe -- logo toda comparacao de FT
     neste projeto tem de ser feita no Colab, e qualquer numero local e'
     suspeito por construcao.
+201. **O "TETO DE BAYES 0.82916" ESTA' ERRADO DUAS VEZES -- e esse numero
+    reorientou a estrategia inteira do projeto. E' a licao mais cara do repo.**
+    A inferencia registrada era: `E[min(p,1-p)]=0.17084` sobre o OOF calibrado
+    => teto de Bayes `1-0.17084=0.82916` => "a informacao nao esta' no dado".
+    Duas refutacoes independentes:
+
+    (a) **O PROPRIO CAMPEAO EXCEDE O "TETO".** OOF `ft_nest4` = **0.82940**
+    contra teto 0.82916. Um limite superior ultrapassado pelo resultado nao e'
+    limite. O numero estava correto; o uso como teto nao. E isso estava no repo,
+    ao lado da afirmacao, sem ninguem notar.
+
+    (b) **O SENTIDO DA DESIGUALDADE E' O INVERSO.** Seja `eta(x)=P(y=1|x)` o
+    posterior verdadeiro; acuracia de Bayes `A* = 1 - E[min(eta,1-eta)]`.
+    O teste de calibracao (chi2=12.88/9 gdl) verifica igualdade de MEDIA POR
+    BIN, nao ponto a ponto: `p(x) = E[eta(x) | bin]`. Como
+    `t -> min(t,1-t)` e' concava, Jensen da'
+    ```
+    E[min(eta,1-eta) | bin] <= min(E[eta|bin], 1-E[eta|bin]) = min(p,1-p)
+    => E[min(eta,1-eta)] <= E[min(p,1-p)]
+    => A* >= 1 - 0.17084 = 0.82916
+    ```
+    **0.82916 e' PISO da acuracia de Bayes, nao teto.** O projeto usou ao
+    contrario e parou de buscar ("aceitar 0.82916 como teto medido").
+    Demonstracao numerica: com `p = media de eta por bin`, a particao k=3 da'
+    gap Jensen +0.039 (ver script citado). O gap encolhe com a flexibilidade do
+    modelo -- por isso a medida e' do MODELO, nao do dataset.
+
+    Corolario: `E[min(p,1-p)]` e' medida de incerteza/confianca do modelo. Todo
+    modelo melhor tem E[min] menor; o minimo sobre todos os modelos e' 0.
+    Consequencia pratica: **nada impede empiricamente 0.83820 (top-10)**, e a
+    frase "distancia 0.00033 = 2.9 linhas ao teto" mede distancia ao proprio
+    nivel de incerteza, nao a um limite do dataset.
