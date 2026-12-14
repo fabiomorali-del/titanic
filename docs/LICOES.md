@@ -2494,3 +2494,43 @@ marque como OBSOLETA e diga por que.
     (a) >=10 seeds, (b) >=2 esquemas de folds, (c) teste do efeito em
     validacao *fora* do fold que escolheu o hiperparametro. Sem os tres, o
     numero e' ruido com cara de descoberta.
+191. **POSICAO DENTRO DO GRUPO (`_01`/`_02`/...): chi2=75.13 p=0.0000 no bruto,
+    mas e' TAMANHO DO GRUPO disfarcado, e como feature e' nula.** Nunca testada
+    como preditora. Bruto parece forte:
+    ```
+    part=1  n=6217  taxa 0.4760
+    part=2  n=1412  taxa 0.5588
+    part=3   n=571  taxa 0.6182
+    part=4   n=231  taxa 0.5931
+    chi2=75.13 dof=6 p=0.0000
+    ```
+    **Condicionado no tamanho do grupo, o padrao se desfaz:**
+    ```
+    gsz=1  p1=0.452
+    gsz=2  p1=0.535  p2=0.541   (praticamente igual)
+    gsz=3  p1=0.547  p2=0.606  p3=0.626
+    gsz=4  p1=0.709  p2=0.641  p3=0.592  p4=0.621   <- INVERTE (p1 e' o maior)
+    ```
+    O efeito bruto vem de "membro de grupo grande tem taxa maior" (0.452 em gsz=1
+    vs 0.62-0.71 em gsz>=3), e o tamanho do grupo ja' e' feature (`gsz`).
+    Teste residual e como feature:
+    ```
+    corr(residuo, posicao)     = +0.0006  z=+0.06
+    corr(residuo, pos/gsz)     = +0.0200  z=+1.87   (limiar 4 testes = 1.67)
+    corr(residuo, eh_ultimo)   = +0.0144  z=+1.34
+    +posicao como feature: delta +0.00052 +- 0.00228  t=+0.71 -> RUIDO
+    ```
+    `pos/gsz` passa o limiar de 1.67 sigma por pouco, mas **nao sobrevive como
+    feature (t=0.71)** -- e' o mesmo padrao de falso positivo da licao 190
+    (1 medida acima de limiar, colapsa na validacao honesta).
+192. **ESTRUTURA DOS ARQUIVOS: totalmente ordenada, e `sample_submission` e'
+    constante.** Fato util para sanidade, nao para modelagem:
+    ```
+    train: PassengerId monotonico 1.000 | group id monotonico 1.000
+    test : PassengerId monotonico 1.000 | group id monotonico 1.000
+    sample_submission: 4277 linhas, TODAS False (fracao True = 0.0000)
+                       ids na mesma ordem que test.csv = 1.0000
+    ```
+    A ordenacao total explica por que o "indice de linha" e o "id do grupo" sao
+    essencialmente a mesma variavel aqui (licoes 166/172) -- nao ha' dois eixos
+    independentes, ha' um so'.
