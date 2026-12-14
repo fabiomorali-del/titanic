@@ -2691,3 +2691,28 @@ marque como OBSOLETA e diga por que.
     seguinte), mas o retry automatico do plugin nao atravessa o
     UnscopedSecretError -- e' preciso relancar manualmente com o MESMO nome de
     env para o checkpoint ser aproveitado.
+206. **O SINAL ESTA' NAS VARIAVEIS CONTINUAS, NAO NAS COMBINACOES DE
+    CATEGORICAS. Medido com `acc_max(F)`, que e' exato dado o conjunto de
+    features (nao e' teto de Bayes -- ver licao 201 sobre o erro de categoria):**
+    ```
+    features usadas                                cel  cob.  acc_max
+    hp                                              4  8693   0.58415
+    hp+cryo                                         8  8693   0.71828
+    hp+cryo+zero                                   11  8680   0.73756
+    hp+cryo+zero+deck                              34  8510   0.74042
+    hp+cryo+zero+deck+dest                         53  8087   0.74304
+    ```
+    Com as 5 melhores categoricas o maximo possivel e' **0.743**, e o modelo
+    entrega **0.82756**. Ou seja: **+0.085 de acuracia vem das 5 variaveis de
+    gasto e da idade**, que sao continuas e cada linha tem valor praticamente
+    unico. Isso explica por que toda a busca em combinacoes categoricas desta
+    sessao (celula, tipo de linha, posicao no grupo) deu vazio -- **eu estava
+    procurando no lugar errado**. Os eixos de residuo/interacao que testei
+    (55 e 216 testes) usaram combinacoes de categoricas, nao de continuas.
+    **Direcao correta: interacoes e nao-linearidades nas 6 continuas**
+    (Age, RoomService, FoodCourt, ShoppingMall, Spa, VRDeck) e no total.
+207. **A cota por features identicas e' via morta neste dataset.** As 11
+    features cruas coincidem em >1 linha apenas **35 vezes (0.40%)**, e so'
+    17 grupos com 3 de rotulo misto. Nao da' cota util -- mas o fato em si e'
+    informativo: e' por isso que a acuracia pode continuar subindo com
+    features derivadas (nenhuma linha e' duplicata exata).
