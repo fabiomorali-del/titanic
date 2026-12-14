@@ -2753,3 +2753,33 @@ marque como OBSOLETA e diga por que.
     outros, **nao ha mais eixo de modelagem neste dataset** -- e a resposta
     honesta passa a ser: o teto do top-10 exige informacao que nao esta' nas
     colunas.
+210. **HIPERPARAMETRO DO GBDT TAMBEM SATUROU -- e o unico sinal e' NEGATIVO.**
+    O GBDT nunca tinha sido varrido (os 9-10 testes anteriores eram todos do
+    FT/TabPFN, que so' roda no Colab). Roda local em minutos. 3 seeds x 5
+    dobras pareadas, mesma particao para todas as configs:
+    ```
+    base(300,lr.05,leaves31)  0.81192 +- 0.00290
+    leaves15                  0.81291  delta +0.00100  t=+1.04  RUIDO
+    feature_fraction          0.81226  delta +0.00035  t=+0.67  RUIDO
+    n150_lr.08                0.81207  delta +0.00015  t=+0.19  RUIDO
+    minchild40                0.81192  delta +0.00000  t=+0.00  RUIDO
+    n600_lr.03                0.81153  delta -0.00038  t=-0.59  RUIDO
+    reg_l2                    0.81142  delta -0.00050  t=-0.59  RUIDO
+    leaves63                  0.80843  delta -0.00349  t=-5.25  SINAL (pior)
+    ```
+    `leaves63` e' o unico efeito real e e' **negativo**: aumentar capacidade
+    piora. Isso e' evidencia direta de que o modelo ja' esta' no regime de
+    saturacao -- mais flexibilidade so' ajusta ruido. Coerente com a licao
+    208 (o modelo ja' extraiu ~98% do que as features carregam).
+    **Total: 18 hiperparametros testados (10 FT + 8 GBDT), 0 positivos.**
+211. **Dois gargalos de infra nao tem conserto por codigo, e precisam ser
+    declarados em vez de contornados em silencio:**
+    (a) `UnscopedSecretError` -- causa raiz achada e conserto aplicado em
+    `hermes-colab/__init__.py` (ver `docs/INFRA-COLAB-SECRET.md`), mas **so'
+    vale depois de `hermes gateway restart`**, que mata as sessoes de chat
+    ativas. Enquanto nao recarregar, ~1 em 3 runs de ~30-50 min morre no meio.
+    (b) **Colab HTTP 503** (frota sem T4) e' externo e nao tem workaround. Uma
+    run ficou 33.7 min em fila e falhou.
+    Custo acumulado da rodada: ~4 unidades de computa e ~3h de parede em
+    retries. O proximo passo produtivo NAO e' relancar: e' decidir o que fazer
+    com o que ja' esta' medido.
