@@ -3713,3 +3713,61 @@ marque como OBSOLETA e diga por que.
     Jaccard de erro ~0.66: dois tercos dos erros coincidem com o stack4 = "mais
     do mesmo"; o terco descorrelacionado nao paga no stacker. Fecha a familia
     TabPFN localmente (v2.2 aqui, v3.5 exige GPU grande).
+
+250. **O movimento "adicionar membro para subir o OOF" tem precedente NEGATIVO
+    medido no LB, duas vezes.** Este e' o eixo que sobrou como "candidato
+    legitimo" (`stack5_probe.json`: OOF +0.001495, singleton +0.002081, so'
+    2.2% das linhas do teste mudam). O autor do bundle publico submeteu
+    exatamente esse movimento -- e perdeu nas duas vezes:
+    ```
+    candidato                          OOF      LB       gap
+    stack4 s42 (arquivo publico)      0.8311   0.82604   -0.00506
+    stack4 test medio 5 seeds         0.8280   0.82253   -0.00547
+    stack4+tabicl2+kumo s42           0.8333   0.82230   -0.01100
+    stack4+tabicl2+kumo 5 seeds       0.8292   0.82090   -0.00830
+    ```
+    O candidato de maior OOF (0.8333) tirou o SEGUNDO PIOR LB (0.82230). O gap
+    medio OOF->LB nesses 4 e' -0.00746 +- 0.00277, e ele **cresce** com o OOF.
+    Nao e' regressao confiavel (n=4); e' o mesmo fato ja' estabelecido em #239
+    (spearman OOF->LB +0.317, p=0.41 em n=9). **A decisao nao depende de
+    extrapolar: o mecanismo "mais membros -> OOF sobe -> LB sobe" ja' foi
+    falsificado no LB, 2/2.**
+    Nosso `stack5` (OOF 0.832624) e' o mesmo movimento. Expectativa honesta:
+    LB na faixa 0.8235-0.8260, ou seja, **nao bate nem o 0.82604 que ja' temos**.
+    Nao gasta submissao.
+
+251. **Nao existe dado externo que feche o gap -- e busca-lo e' vedado por regra,
+    nao so' por disponibilidade.** Duas verificacoes:
+    - **Zero vazamento estrutural entre train e test** (medido agora):
+      ```
+      grupos  train=6217  test=3063  em comum=0
+      cabines train=6560  test=3265  em comum=0
+      linhas de teste em cabine que aparece no train = 0 (0.00%)
+      ```
+      O gerador particionou por grupo E por cabine. Nao ha' "gemeo no train"
+      para copiar -- e' o que fecha o eixo "copia de gemeo" por construcao.
+    - **O gerador sintetico nao e' publico** (busca web reconfirmada: os
+      resultados sao notebooks de modelagem e datasets derivados, nunca o
+      script de geracao). Sem gerador, nao ha' caminho deterministico.
+    - **Procurar o gabarito e' vedado por B.5 ¶2 + Section 10** (`arquivo de
+      respostas`). Esse caminho esta' fechado pela regra, independentemente de
+      existir. E' a distincao que o mapa ja' registra: dado externo publico e'
+      permitido (7.C); *o gabarito* nao e'.
+
+252. **MAPA FECHADO. 24 eixos medidos, nenhum aberto, teto honesto = 0.82604.**
+    Estado final apos esta rodada (AutoGluon + TabPFN v2.2 + celula PSO + CNum
+    + forma do stacker + precedente do stack5):
+    ```
+    [MEDIDO]  AutoGluon (ultimo item aberto do log do Taeyang)   -0.025307
+    [MEDIDO]  TabPFN v2.2 zero-shot, 3 seeds                     +0.000460 (2/3)
+    [MEDIDO]  AutoGluon como 5o membro do stacker                +0.000000
+    [MEDIDO]  forma do stacker (LR C=0.1 / media / mediana)      +0.000115 / -0.0014 / -0.0021
+    [MEDIDO]  celula PSO x Cryo=True: limiar aninhado            +0.000000
+    [MEDIDO]  celula PSO x Cryo=True: CabinNum intra-celula      +0.000115 (+1 linha)
+    [MEDIDO]  stack5 (adicionar membro)                          +0.001495 OOF -> LB negativo 2/2
+    [FECHADO] gerador publico / gabarito / gemeo no train        inexistente / vedado / zero
+    ```
+    Nenhum candidato honesto se aproxima do MDE (0.005119), e o maior deles
+    (+0.001495) ja' tem precedente de LB negativo. **O resultado defensavel e'
+    0.82604 LB, rank 122 de 2382 (percentil 94,9).** O alvo 0.83867 exige 54
+    linhas; a maior alavanca honesta medida vale ~5. Distancia: 10x.

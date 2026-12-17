@@ -1,7 +1,7 @@
 # Estado do alvo 0.83867 — mapa com números
 
 Data: 2026-12-17
-Status: **fechado. Nenhum eixo aberto. LB 0.82604 (rank 122) e' o teto honesto.**
+Status: **fechado. 24 eixos medidos, nenhum aberto. LB 0.82604 (rank 122) e' o teto honesto.**
 
 ## O alvo
 
@@ -112,7 +112,33 @@ ninguém tem informação.
 
 ## O que resta ABERTO
 
-**Nada. Todos os eixos foram fechados com medição.**
+**Nada. 24 eixos medidos, todos fechados.**
+
+### Rodada final de 2026-12-17 (os dois últimos eixos + os candidatos sobreviventes)
+
+```
+eixo                                          delta medido        veredito
+AutoGluon 1.6.4 (unico item aberto no log    -0.025307           pior modelo testado
+  publico mais completo, H-A-34)              (OOF 0.805821)
+TabPFN v2.2 zero-shot, 3 seeds x 5 folds     +0.000460 (2/3)     8.9x abaixo do MDE
+AutoGluon como 5o membro do stacker          +0.000000           stacker ja' saturou
+forma do stacker: LR C=0.1 / media / mediana  +0.000115/-0.0014/-0.0021   ruido
+celula PSO x Cryo=True, limiar aninhado      +0.000000           piso
+celula PSO x Cryo=True, CabinNum intra-cel.  +0.000115 (+1 linha) piso
+stack5 (adicionar membro, OOF +0.001495)     LB negativo 2/2      precedente do bundle
+```
+
+O `stack5` era o unico "candidato legitimo" sobrevivente. Ele e' o mesmo
+movimento que o autor do bundle publico submeteu **duas vezes** ao LB, perdendo
+nas duas (`+tabicl2+kumo s42`: OOF 0.8333 -> LB 0.82230; `5 seeds`: OOF 0.8292
+-> LB 0.82090). Ver `LICOES` #250.
+
+Verificacao estrutural que fecha o eixo "gemeo no train" por construcao:
+```
+grupos  train=6217  test=3063  em comum=0
+cabines train=6560  test=3265  em comum=0
+linhas de teste em cabine do train = 0 (0.00%)
+```
 
 ### Fechamento de 2026-12-17 (o que mudou)
 
@@ -191,7 +217,7 @@ evidência acumulada:
              (variancia intra-bin de y e p_b(1-p_b) para qualquer eta interno)
 [MEDIDO]     fronteira 0.82940;  teto da alavanca de saida 0.8310 (CV)
 [MEDIDO]     0.83872 so sai in-sample (k=320 bins) -- fabricavel, nao real
-[FECHADO]    19 eixos, todos com numero (tabela acima + E-1/E-2/E-3)
+[FECHADO]    24 eixos, todos com numero (tabela acima + E-1/E-2/E-3 + rodada final)
 [ABERTO]     nada
 ```
 
@@ -234,7 +260,8 @@ teto da alavanca de saida      0.83100
 alvo top-10                    0.83867
 melhor LB                      0.82604  (rank 122, ref 60029831)
 teto honesto observado no LB   0.82604  (empate; nao ha' candidato honesto acima)
-maior alavanca honesta med.    +0.00115 (gulosa, 5 seeds) -- 10x a distancia
+maior alavanca honesta med.    +0.00150 (stack5 OOF; LB negativo 2/2) -- 8.4x a distancia
+eixos medidos                 24 (nenhum aberto)
 MDE do desenho                 0.005119  (= 44 linhas em 8693)
 SE por submissao do LB         0.0058    (n_LB = 4277)
 prevalencia treino             0.50362
