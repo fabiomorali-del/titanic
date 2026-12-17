@@ -1,0 +1,31 @@
+{
+  "axis": "AutoGluon (nunca testado neste projeto)",
+  "feature_groups": [
+    "BASE",
+    "SPEND_LOG",
+    "TOTAL",
+    "CABIN_NUM",
+    "CABIN_COUNT",
+    "POS",
+    "GROUP_SIZE",
+    "SOLO",
+    "SPEND_SPLIT",
+    "NO_SPEND"
+  ],
+  "fold_sha256": "8b8d8882968f5a1cb2a8d0b68cfbff1f41d82be1ebaff441aff69fcfc41effca",
+  "fold_acc": [
+    0.809086,
+    0.824037,
+    0.79701,
+    0.797468,
+    0.801496
+  ],
+  "oof_acc": 0.805821,
+  "reference_stack4_public_oof": 0.831128,
+  "reference_ours_nest4_oof": 0.829403,
+  "delta_vs_stack4": -0.025307,
+  "delta_vs_ours_nest4": -0.023582,
+  "mde": 0.005119,
+  "beats_mde": false,
+  "seconds": 1055.4
+}

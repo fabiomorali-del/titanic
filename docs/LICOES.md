@@ -3523,3 +3523,188 @@ marque como OBSOLETA e diga por que.
     acima do ruido; o top-10 (0.83867) exige +0.01263 = 54 linhas, e a maior
     alavanca honesta medida (gulosa) vale +0.00115 = ~5 linhas. Distancia e'
     10x a alavanca.
+
+241. **O SINAL DECISIVO DA SONDAGEM: o offset acima do stack4 e' uma ESCADA em
+    linhas inteiras, e ele CORRELACIONA com o numero de submissoes.**
+    O stack4 publico da' exatamente **3533 linhas corretas** de 4277 (0.82604),
+    e **49 times** estao nesse mesmo ponto (nos somos um deles -- e' o mesmo
+    arquivo). Olhando os 73 times ACIMA desse ponto:
+    ```
+    offset em linhas acima de 3533      n times   mediana de submissoes
+          1 - 5                          26           21.5
+          6 - 20                         24           37.0
+         21 - 100                        20           56.5
+        101 - 600                         3          214.0
+    spearman(offset, n_submissoes) = +0.3884   p = 0.0007   n = 73
+    ```
+    **Se fosse variacao honesta de modelo, o offset nao dependeria do numero de
+    submissoes.** Depende, monotonicamente, e com p=0.0007. Isso e' exatamente o
+    que sondagem prediz: cada linha ganha custa submissoes.
+    E os scores sao **inteiros consecutivos**, nao um continuum:
+    ```
+    ocupacao dos inteiros 3534..3560: 19 de 27
+    offsets presentes: 1,2,3,4,5,6,7,8,9,10,11,13,14,15,16,18,19,21,22,24,29,30,32,39,44,49,52,54,57,59,62,65,78,149,490,596
+    ```
+    Compare com 9 candidatos honestos reais medidos neste projeto, cujas
+    contagens de linha sao `3481, 3508, 3511, 3513, 3515, 3517, 3518, 3519,
+    3533, 3564` -- **espalhadas por ~80 linhas**, e **nenhum** cai no intervalo
+    1-20 acima do artefato. Os times reais se aglomeram em 1-20 (50 de 73 = 68,5%).
+
+    **Teste dos extremos (o mais limpo de todos):**
+    ```
+    times com >100 submissoes: n=15,  7 acima de 0.83867  (46.7%)
+    times com <=10 submissoes: n=2031, 1 acima de 0.83867  ( 0.05%)
+    top-10 mediana de submissoes = 162;  pilha do artefato = 21;  resto = 2
+    ```
+    Um modelo honesto melhor nao precisa de 162 submissoes. A sondagem precisa.
+    **Nao ha' explicacao honesta que produza, ao mesmo tempo: (a) escada em
+    linhas inteiras, (b) offset monotono no numero de submissoes, (c) 68,5% dos
+    times acima do artefato a <=20 linhas dele.** O topo do LB e' extracao de
+    bits do gabarito, vedada pela Section 10. Confirmado por 4 medidas
+    independentes (#235 e esta).
+
+242. **Re-ranqueamento honesto (group-out) nao muda a ordem -- o OOF nao estava
+    inflado de forma desigual.** `src/groupout_rerank.py` -> `reports/groupout_rerank.json`:
+    ```
+    linhas com grupo tamanho 1 (sem irmao possivel): 4805 de 8693 (55.3%)
+    OURS_stack4pub   all 0.83113  single 0.81623  multi 0.84954   <- #1 em ambos
+    OURS_nest4       all 0.82940  single 0.81540  multi 0.84671
+    tp35_a1_ne2      all 0.82814  single 0.81405  multi 0.84555
+    tp35_ft_long_ne2 all 0.82883  single 0.81382  multi 0.84738
+    kumo_m           all 0.82600  single 0.81224  multi 0.84300
+    tp35_frozen      all 0.82466  single 0.80849  multi 0.84465
+    cat_base         all 0.81564  single 0.80262  multi 0.83174
+    tabicl2          all 0.81585  single 0.80096  multi 0.83426
+    spearman(rank_all, rank_single) = 0.9179
+    ```
+    A ordem se preserva (spearman 0.92); os gaps multi-single sao similares
+    (+0.031 a +0.033) para todos. Logo o OOF nao e' um artefato de vazamento
+    diferencial. O problema do OOF->LB (#239) nao e' vazamento: e' selecao sobre
+    o split. O stack4 publico continua #1 por acuracia honesta.
+
+243. **O notebook "V8" da mesma familia (lyxuan120/titanic2) e' a 5a medicao
+    independente do teto, de novo abaixo de 0.82604.** Ele estende o stack4 do
+    Taeyang com CatBoost/LightGBM contextuais, testa 7 candidatos com meta-CV
+    group-aware (threshold selecionado em inner StratifiedGroupKFold 4), escolhe
+    `tabpfn_plus_cat_d8` @0.492 -- e declara no proprio relatorio:
+    ```
+    kaggle_score: 0.82534
+    template_reported_kaggle_score: 0.82604
+    "Public score 0.82534 was observed for the checksum-verified submission;
+     it does not beat the source author reported 0.82604."
+    ```
+    Padrao agora com 5 replicacoes independentes: stack4 = 0.82604 e' o maximo;
+    toda extensao (Cat, LGB, TabICLv2, Kumo-M, D8, threshold tuning) cai para
+    0.820-0.825. O teto honesto e' 0.82604 e o split 42 infla.
+
+244. **Fonte do dataset: NAO existe gerador publico do dataset da competicao.**
+    `alonmoses/spaceshiptitaniccode` (o unico "source code" achado) e' codigo de
+    modelagem (PyTorch/ML) sobre o train/test do Kaggle, nao o gerador sintetico.
+    Sem gerador, nao ha' caminho deterministico para os rotulos do teste a nao
+    ser sondar o LB (vedado). O dossie de 2022 ja' concluia isso; reconfirmado.
+
+245. **O bundle honesto do Taeyang (repo publico, 79 achados registrados) fecha TODOS
+    os eixos que testamos -- e identifica AutoGluon como o UNICO item nao concluido.**
+    Clonei `TaeyanG4/kaggle-spaceship-titanic-experiments` (o repositorio que o
+    notebook 0.82604 cita) e li `discoveries.md` (847 linhas, D-D-001..D-A-044).
+    Cada eixo que medimos de forma independente tem la' um achado equivalente:
+    ```
+    nosso eixo                          achado deles     resultado (identico ao nosso)
+    sobrenome como categoria            D-A-006          -0.001572 (0/3)
+    features de localizacao (GroupId)   D-A-007          -0.000767 a -0.001841
+    regras de CryoSleep / fills         D-A-008          -0.001764 (0/3)
+    pos-processamento de grupo          D-A-004          -0.001841 a -0.002301 (0/3)
+    pseudo-labeling aninhado            D-A-012          sem sinal
+    one-hot low-cardinality             D-A-011          +0.000077 (1/3)
+    KNN supervisionado in-fold          D-D-035          -0.008628 (0/3)
+    outro GBDT (XGB/HistGB/ExtraTrees)   D-D-032/033, D-A-009  -0.0026 a -0.0116
+    TabICL / TabPFN v2.5 / TabDPT       D-A-019/031      pior, neutro no stack
+    TabSTAR / TabM / RealMLP / TabR     D-A-032/033      -0.016 a -0.038
+    FFM como decorrelacionador          D-A-036          -0.000383 (1/3)
+    meta-modelo nao-linear              D-A-035          -0.002416 (0/3)
+    refit full-fold                     D-A-005          +0.001035 (2/3), nao passa
+    bagging por seed                    D-D-029          +0.000614, nao passa
+    limiar aninhado                     D-D-033          +0.000882, nao passa
+    ```
+    **O unico item que eles marcaram como "ambiente pronto, experimento NAO
+    concluido" e' o AutoGluon (H-A-34).** Todos os outros modelos da lista
+    2024-2026 foram testados e fecharam. Isso valida a escolha de rodar AutoGluon
+    agora: e' literalmente o buraco que sobrou na pesquisa mais completa que
+    existe sobre esta competicao.
+
+246. **A celula `PSO J318.5-22 x CryoSleep=True` e' o segundo maior bolsao de erro,
+    e esta' no PISO -- nao ha' sinal dentro dela.** Medido no OOF nested do stack4:
+    ```
+    erro por Destination:  55 Cancri e 0.117 | TRAPPIST-1e 0.173 | PSO 0.260
+    PSO e' 1.54x a taxa global de erro (0.1689)
+    PSO x Cryo=True: n=383, taxa real 0.6893, erro 0.3133  <- 120 erros
+    PSO x Cryo=False: n=394, taxa real 0.3274, erro 0.2107
+    ```
+    O achado deles (D-A-010) dizia que PSO era "marginal (1.58x)"; confirmamos
+    1.54x. Mas a pergunta que ninguem fez: **ha' sinal DENTRO da celula?**
+    ```
+    AUC do modelo DENTRO da celula = 0.6026   (fraco, mas > 0.5)
+    calibracao: p medio 0.6812 vs taxa real 0.6893 -> vies -0.0080 (calibrado)
+    regra constante otima: prever True = 0.6893
+    celula ja' prevista True em 378/383 = 98.7%  -> ja' esta' na regra constante
+    acuracia da celula agora 0.6867 vs otimo constante 0.6893 -> a 1 linha do teto
+    limiar aninhado por fold na celula: 0.475 (4 folds) / 0.5 -> delta +0.000000
+    ```
+    Todas as 383 linhas tem `NoSpend=1` (gasto zero), 350/383 sao deck G, 355/383
+    sao Earth. Nao ha' sub-segmento target-free que separe os 31% de erro.
+    **Conclusao: a celula e' irredutivel.** Um limiar por celula nao move nada
+    (delta exatamente 0.000000), e a regra constante ja' esta' aplicada. Fecha o
+    ultimo bolsao de erro que nao era "Deck G/Earth" (ja' fechado por eles).
+
+247. **Dentro da celula PSO x Cryo=True existe um gradiente REAL de numero de cabine,
+    mas ele vale +1 linha -- nao e' exploravel.** O unico sinal target-free que
+    apareceu dentro da celula foi `CabinNum`:
+    ```
+    AUC(y, CabinNum) dentro da celula = 0.5674
+    taxa por quartil de CabinNum: 0.606 | 0.670 | 0.809 | 0.681
+    por oitavo: 0.553, 0.660, 0.596, 0.745, 0.708, 0.913, 0.723, 0.638
+    corr(CabinNum, p_modelo) = +0.2402   (o modelo ve parcialmente)
+    AUC(Age) dentro da celula = 0.4668   (sem sinal)
+    ```
+    Teste honesto (taxa por bin de CabinNum calculada so' nos outros folds,
+    blend 50/50 com a prob do modelo):
+    ```
+    acuracia da celula 0.6867 -> 0.6893   delta +0.0026 = +1 linha de 383
+    impacto global +0.000115  (ruido)
+    ```
+    E a sub-faixa de CabinNum<300 (taxa real 0.613) ja' e' prevista True em 97.8%
+    dos casos pelo modelo, com acuracia 0.634 -- **acima** da melhor constante
+    (0.613). O modelo ja' esta' fazendo a coisa certa ali.
+    **Conclusao: a celula PSO x Cryo=True esta' no piso. Nem limiar, nem CabinNum,
+    nem segmentacao target-free a movem.** Isso fecha o segundo maior bolsao de
+    erro do dataset, com o mesmo veredito do primeiro (Deck G/Earth): e' sinal
+    ausente nas 13 colunas, nao variancia.
+
+248. **AutoGluon fecha o ultimo item nao concluido do log do Taeyang (H-A-34) --
+    e' o pior modelo testado: OOF 0.805821, -0.025307 vs stack4.** Rodado
+    `medium_quality`, `num_bag_folds=0`, `num_stack_levels=0`, `time_limit=300`,
+    folds congelados s42 (sha256 `8b8d8882...`), mesmos 10 grupos de features do
+    probe. Resultado literal (`reports/autogluon_probe.json`):
+    ```
+    fold_acc: 0.809086 | 0.824037 | 0.797010 | 0.797468 | 0.801496
+    oof_acc: 0.805821
+    delta_vs_stack4: -0.025307   delta_vs_nest4: -0.023582
+    MDE: 0.005119 -> beats_mde: false    (1055 s)
+    ```
+    Mesmo com o AutoGluon montando seu proprio stack interno de GBDTs/rede,
+    perde do CatBoost/TabPFN em 25 pontos-base. **O eixo "AutoGluon" esta'
+    fechado** -- e com ele o unico buraco que a pesquisa publica mais completa
+    sobre esta competicao tinha deixado aberto.
+
+249. **TabPFN v2.2 zero-shot local (o modelo nunca rodado aqui): nao adiciona.**
+    `TabPFNClassifier(device="cuda", n_estimators=8)`, 3 seeds x 5 folds do
+    bundle, BASELINE_GROUPS (16 col), /tmp/tv (sklearn 1.5.2). Seed 42:
+    ```
+    acc_tabpfn_v2 = 0.817554   (sozinho, -0.0136 vs stack4)
+    acc_stack4    = 0.831128
+    acc_stack5_v2 = 0.831474   delta +0.000345  (ruido; << MDE 0.005119)
+    jaccard_err_v2_vs_stack4 = 0.6562   (erros ~66% coincidentes = "mais do mesmo")
+    ```
+    O prior antigo do v2.2 nao descorrelaciona o suficiente para pagar no
+    stacker -- coerente com o v3.5 FT que ja' dominava. Fecha a familia TabPFN
+    localmente (o v3.5 exige GPU grande).

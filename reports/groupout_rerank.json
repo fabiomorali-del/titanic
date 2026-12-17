@@ -1,0 +1,129 @@
+{
+  "n_singleton": 4805,
+  "n_multi": 3888,
+  "aggregate": [
+    {
+      "cand": "OURS_stack4pub",
+      "n_seeds": 1,
+      "all": 0.831128,
+      "single": 0.816233,
+      "multi": 0.849537,
+      "gap_multi_minus_single": 0.033304
+    },
+    {
+      "cand": "OURS_nest4",
+      "n_seeds": 1,
+      "all": 0.829403,
+      "single": 0.815401,
+      "multi": 0.846708,
+      "gap_multi_minus_single": 0.031307
+    },
+    {
+      "cand": "tp35_a1_ne2",
+      "n_seeds": 2,
+      "all": 0.828138,
+      "single": 0.814048,
+      "multi": 0.84555,
+      "gap_multi_minus_single": 0.031503
+    },
+    {
+      "cand": "tp35_ft_long_ne2",
+      "n_seeds": 5,
+      "all": 0.828828,
+      "single": 0.813819,
+      "multi": 0.847377,
+      "gap_multi_minus_single": 0.033558
+    },
+    {
+      "cand": "tp35_a1_ctx",
+      "n_seeds": 2,
+      "all": 0.82693,
+      "single": 0.812279,
+      "multi": 0.845036,
+      "gap_multi_minus_single": 0.032757
+    },
+    {
+      "cand": "kumo_m",
+      "n_seeds": 5,
+      "all": 0.825998,
+      "single": 0.812237,
+      "multi": 0.843004,
+      "gap_multi_minus_single": 0.030767
+    },
+    {
+      "cand": "tp35_ft_o1",
+      "n_seeds": 2,
+      "all": 0.828368,
+      "single": 0.812071,
+      "multi": 0.848508,
+      "gap_multi_minus_single": 0.036437
+    },
+    {
+      "cand": "tp35_ftbag",
+      "n_seeds": 2,
+      "all": 0.827217,
+      "single": 0.811759,
+      "multi": 0.846322,
+      "gap_multi_minus_single": 0.034563
+    },
+    {
+      "cand": "tp35_ft_o2",
+      "n_seeds": 2,
+      "all": 0.826124,
+      "single": 0.811655,
+      "multi": 0.844007,
+      "gap_multi_minus_single": 0.032353
+    },
+    {
+      "cand": "tp35_ftrefit",
+      "n_seeds": 5,
+      "all": 0.826205,
+      "single": 0.811571,
+      "multi": 0.84429,
+      "gap_multi_minus_single": 0.032719
+    },
+    {
+      "cand": "tp35_a2",
+      "n_seeds": 2,
+      "all": 0.825549,
+      "single": 0.810406,
+      "multi": 0.844264,
+      "gap_multi_minus_single": 0.033859
+    },
+    {
+      "cand": "tp35_ft",
+      "n_seeds": 5,
+      "all": 0.825929,
+      "single": 0.810364,
+      "multi": 0.845165,
+      "gap_multi_minus_single": 0.0348
+    },
+    {
+      "cand": "tp35_frozen",
+      "n_seeds": 5,
+      "all": 0.824664,
+      "single": 0.808491,
+      "multi": 0.84465,
+      "gap_multi_minus_single": 0.036159
+    },
+    {
+      "cand": "cat_base",
+      "n_seeds": 5,
+      "all": 0.815645,
+      "single": 0.802622,
+      "multi": 0.831739,
+      "gap_multi_minus_single": 0.029116
+    },
+    {
+      "cand": "tabicl2",
+      "n_seeds": 5,
+      "all": 0.815852,
+      "single": 0.800957,
+      "multi": 0.834259,
+      "gap_multi_minus_single": 0.033302
+    }
+  ],
+  "spearman_all_vs_single": 0.9179,
+  "p_value": 0.0,
+  "interpretation": "A ordem dos candidatos em linhas singleton (sem irmao possivel) e' comparada com a ordem no OOF completo. Se a ordem muda, o OOF completo estava ordenando por vazamento de grupo, nao por qualidade."
+}
