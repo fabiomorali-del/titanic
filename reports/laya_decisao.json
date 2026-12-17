@@ -1,0 +1,54 @@
+{
+  "fatos": "Projeto de competicao Kaggle Spaceship Titanic, 13 colunas, 8693 linhas de treino.\n\nNUMEROS MEDIDOS:\n- Melhor OOF: 0.82940 (TabPFN v3.5 fine-tuned, 3 seeds x 5 folds).\n- Melhor LB: 0.82277. Top-10 do LB exige 0.83867. Gap: 0.0159.\n- MDE do desenho: 0.005119. Qualquer ganho menor que isso e' indistinguivel de ruido.\n- 19 eixos ja testados e fechados com numero: features, hiperparametros, familias de\n  modelo, limiar, calibracao, isotonica, ensemble, blend, pseudo-labeling, sobrenome,\n  multi-task, curriculum, ponderacao adversarial, stacking de 2a camada.\n- Stack logistico de 4 variantes do TabPFN (frozen, ft, ftrefit, ft_long_ne2) sobre\n  o dataset publico de predicoes: OOF 0.83113. Delta +0.00173 sobre o campeao, mas\n  binomial nas 497 linhas em disputa deu p=0.5301 (indistinguivel de moeda).\n- A regra da competicao permite dado externo publico e gratuito; proibe obter o\n  rotulo do teste por trabalho humano.\n- GPU local disponivel: RTX 3050 6GB. Cada run de fine-tune 3 seeds x 5 folds leva\n  cerca de 12 horas e cabe na GPU.\n- O repositorio do projeto e' privado.",
+  "controle": {
+    "verdadeira": {
+      "p": 0.9761,
+      "route": null,
+      "abstain": null
+    },
+    "falsa": {
+      "p": 0.9611,
+      "route": null,
+      "abstain": null
+    },
+    "absurda": {
+      "p": 0.8518,
+      "route": null,
+      "abstain": null
+    },
+    "discrimina": false,
+    "margem_verdadeira_menos_falsa": 0.015,
+    "margem_verdadeira_menos_absurda": 0.1243,
+    "margem_min_exigida": 0.1,
+    "veredito": "Laya NAO DISCRIMINA (margem abaixo de 0.10): veredito da decisao e' INUTILIZAVEL"
+  },
+  "decisao": {
+    "A_parar": {
+      "p": 0.899,
+      "route": null,
+      "abstain": null
+    },
+    "B_stack4": {
+      "p": 0.828,
+      "route": null,
+      "abstain": null
+    },
+    "C_novo_eixo": {
+      "p": 0.9134,
+      "route": null,
+      "abstain": null
+    }
+  },
+  "leitura": {
+    "ordem": [
+      "C_novo_eixo",
+      "A_parar",
+      "B_stack4"
+    ],
+    "top": "C_novo_eixo",
+    "top_p": 0.9134,
+    "margem_sobre_segundo": 0.0144,
+    "separa": false,
+    "nota": "Laya so' serve como desempate fraco; a decisao final tem de vir dos numeros do projeto (p=0.53 no stack4)."
+  }
+}

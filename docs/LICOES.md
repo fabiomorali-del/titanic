@@ -3162,3 +3162,66 @@ marque como OBSOLETA e diga por que.
     **Regra:** antes de chamar um contraste bruto de vazamento, estratificar pela
     variável que decide as duas condições. Aqui o estrato (tamanho de grupo)
     explicava o efeito inteiro, e o sinal do delta intra-estrato era o oposto.
+
+227. **LAYA NAO SERVE COMO DECISOR AQUI -- REPROVOU O PROPRIO CONTROLE QUE A SKILL EXIGE.
+    Decisao tomada pelos numeros, nao por ela.** A skill
+    (`~/.hermes/skills/research/laya-decision-engine/SKILL.md`) nao tem id
+    `laya-decisions`; e' `laya-decision-engine`. Ela manda rodar um CONTROLE DE
+    ABSURDO antes de aceitar veredito: incluir uma afirmacao falsa e uma absurda,
+    e so' aceitar se a falsa ficar **bem abaixo** da verdadeira.
+
+    Rodei duas vezes, contexto factual do projeto em duas densidades:
+
+    **Tentativa 1 (contexto 4,7 KB, ~4 KB de fatos):**
+    ```
+    verdadeira "OOF medido e' 0.82940"          noul = 0.9761
+    falsa      "OOF medido e' 0.83867"          noul = 0.9611   margem +0.0150
+    absurda    "OOF 0.99 com 13 colunas"        noul = 0.8518
+    ```
+    **Tentativa 2 (contexto 1 KB, dropped=0, truncated=False):**
+    ```
+    verdadeira "OOF medido e' 0.82940"          noul = 0.9179
+    falsa      "OOF medido e' 0.83867"          noul = 0.9231   margem -0.0052
+    absurda    "OOF 0.99 com 13 colunas"        noul = 0.9209   margem -0.0030
+    negacao    "nenhum eixo passou do MDE"      noul = 0.9173
+    ```
+    Na tentativa 2 a **falsa recebeu MAIS probabilidade que a verdadeira**, e a
+    absurda ficou a 0.003 da verdadeira. O controle reprovou nos dois casos, e
+    **compactar o contexto piorou** -- o oposto do que a skill sugere (ela mede
+    `dropped` como problema, mas aqui o problema e' o leitor, nao o truncamento).
+
+    Teste de inversao (skill §"se inverter o sujeito nao muda a probabilidade, a
+    probabilidade nao mede a afirmacao"):
+    ```
+    "buscar eixo novo > parar"          0.9822
+    "parar > buscar eixo novo"          0.9987   <- a inversa e' MAIOR
+    "buscar eixo novo > rodar stack4"   0.9999
+    "rodar stack4 > buscar eixo novo"   0.9870
+    ```
+    A inversa ganha da direta. Aquiescencia pura: ela concorda com a frase, nao
+    compara as duas. **Veredito: inutilizavel para escolher caminho neste projeto.**
+    A propria skill ja avisa: "Nunca use Laya como decisor de julgamento (qual
+    caminho seguir, qual resultado e' melhor)". Confirmei na pratica.
+
+    **A decisao, pelos numeros (nao pela Laya):**
+    ```
+    stack4 delta        = +0.00173   IC95 [-0.00329, +0.00672]
+    linhas em disputa   = 497   vitorias 256/497 = 0.5151  IC95 [0.4712, 0.5588]
+    MDE do desenho      =  0.00512   -> delta e' 34% do MDE
+    gap para top-10     =  0.00927   -> delta e' 19% do gap
+    SE do LB (n=4277)   =  0.00584   -> delta e' 0.30 SE, INVISIVEL no LB
+    para o LB resolver +0.00173 a 2 SE precisaria de 196.142 linhas de teste
+    ```
+    O IC do delta **cruza zero** e cruza o MDE. Mesmo que o ganho fosse real,
+    depois dele faltariam 0.01370 para o top-10 -- **7,9 stacks4 adicionais**, e
+    nao existe um segundo stack4: o dataset publico tem 4 membros, nao 40.
+
+    **Decisao: nao rodar o stack4 na GPU.** Nao por regra (a Secao 7.C permite o
+    dado) nem por incapacidade (a GPU esta' livre), mas porque o ganho maximo
+    esperado e' 0.00173 com IC cruzando zero, e o custo e' 12 h de GPU mais 1
+    submissao de 10/dia que nao consegue nem medir o efeito (0.30 SE).
+
+    **Regra que fica:** antes de gastar GPU num eixo, calcular `delta/MDE` e
+    `delta/SE_LB`. Se `delta < MDE` **e** `delta < 2*SE_LB`, o experimento nao
+    pode ser confirmado nem pelo CV nem pelo LB -- nao importa o resultado. Este
+    filtro rejeita o stack4 em 2 linhas, sem treinar nada.

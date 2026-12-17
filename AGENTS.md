@@ -85,3 +85,22 @@ docs/           dossie, prompt do especialista, perfis e textos do forum
 - `gh` 2.107.0 em `~/.local/bin/gh`, **sem autenticacao**. Criar repo local e
   commitar e livre; publicar exige autorizacao explicita do usuario.
 - Nao versionar `data/`, `.venv/`, `submission.csv`.
+
+### Visibilidade do remoto: PRIVADO por padrao
+
+O repositorio `fabiomorali-del/titanic` e **PRIVADO**. Publicar (tornar publico)
+exige autorizacao **explicita e por escrito** do usuario, a cada vez. Nunca
+trocar a visibilidade por iniciativa propria, mesmo para "compartilhar" um
+resultado.
+
+Motivo, alem da preferencia do usuario: a Section 8.B das regras da competicao
+(`docs/REGRAS-ESCOPO-REAL.md`) exige que codigo da competicao, se compartilhado,
+va para o forum/notebooks do Kaggle — nao para um repo pessoal. Manter privado
+evita esse desalinhamento.
+
+Verificacao (deve devolver `PRIVATE` e `404` em acesso anonimo):
+
+```bash
+gh repo view fabiomorali-del/titanic --json visibility,isPrivate
+curl -s -o /dev/null -w "%{http_code}\n" https://api.github.com/repos/fabiomorali-del/titanic
+```
