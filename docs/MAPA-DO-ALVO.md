@@ -1,11 +1,17 @@
-# Estado do alvo 0.83820 — mapa com números
+# Estado do alvo 0.83867 — mapa com números
 
-Data: 2026-12-14
-Status: **eixos A–D fechados. Eixo E aberto.**
+Data: 2026-12-17
+Status: **fechado. Nenhum eixo aberto. LB 0.82604 (rank 122) e' o teto honesto.**
 
 ## O alvo
 
-Top-10 do LB exige **≥ 0.83820**. LB atual **0.82277**. OOF melhor **0.82940**.
+Top-10 do LB exige **≥ 0.83867** (corte de 2026-12-17). **LB atual 0.82604**
+(rank **122**, ref 60029831). OOF melhor **0.82940**.
+
+Historico do nosso LB: 0.80360 -> 0.80617 -> 0.82137 -> **0.82277** -> 0.82604.
+O ultimo salto (+0.00327) veio de **reproduzir byte-a-byte** o artefato publico
+`stack4` do Taeyang (CC BY 4.0), cujo sha256 e' `cba1b98a…` e cujo score
+documentado e' 0.82604. Ver `LICOES` #237.
 
 O LB deste dataset é calculado sobre **todo o teste** (não há private LB), com
 10 submissões/dia por 2 meses. Topo do ranking é sondagem do gabarito, não
@@ -63,9 +69,9 @@ numa curva que sobe com a liberdade da regra.
 Teto honesto: `k=2 → 0.83032`; isotônica → 0.83098. **Teto ~0.8310.**
 
 ```
-ALVO      0.83820
+ALVO      0.83867
 TETO C    0.83100
-gap       0.00720  <- nenhuma regra de decisao sobre o score atual fecha
+gap       0.00767  <- nenhuma regra de decisao sobre o score atual fecha
 ```
 
 ### Eixos fechados com medição
@@ -108,6 +114,38 @@ ninguém tem informação.
 
 **Nada. Todos os eixos foram fechados com medição.**
 
+### Fechamento de 2026-12-17 (o que mudou)
+
+O teto foi finalmente medido **no LB**, nao so' no CV, com um bundle publico
+independente (`snaykey/spaceship-honest-members`, CC BY 4.0; 13 membros x 5
+seeds group-disjoint). Ver `reports/public_bundle_probe.json` e `LICOES` #240:
+
+```
+stack4 nested OOF, media de 5 seeds          = 0.828045
+  (seed 42 = 0.831128 -> o split 42 infla +0.003083)
+maior ganho honesto (busca gulosa, 5 seeds)  = +0.001150
+MDE pre-registrado                           = 0.005119
+  -> o maior ganho honesto e' 4.4x MENOR que o MDE
+
+O autor do bundle submeteu 4 candidatos ao LB:
+  stack4 seed-42 (arquivo publico)   OOF 0.8311  LB 0.82604  <- melhor
+  stack4 test medio 5 seeds          OOF 0.8280  LB 0.82253
+  stack4 + TabICLv2 + Kumo-M (s42)   OOF 0.8333  LB 0.82230
+  stack4 + TabICLv2 + Kumo-M (5s)    OOF 0.8292  LB 0.82090
+```
+
+**O candidato de maior OOF foi o de pior LB.** Dentro da faixa util
+(OOF >= 0.826, n=9 candidatos), spearman(OOF, LB) = **+0.317, p=0.41** — sem
+ordenacao. Ver `LICOES` #239.
+
+```
+[VERIFICADO]  LB nosso = 0.82604 (rank 122), teto honesto observado
+[VERIFICADO]  top-10 = 0.83867, distancia = +0.01263 = 54 linhas
+[VERIFICADO]  maior alavanca honesta medida = +0.00115 = ~5 linhas
+[VERIFICADO]  topo do LB = sondagem do gabarito (3 medidas convergentes, #235)
+[FECHADO]     nenhum eixo honesto aberto
+```
+
 ```
 E-1  ponderacao adversarial vs ordem de geracao   FECHADO (licao 221)
      X -> gid R2=0.9717, mas gid -> y AUC=0.5146; remover cnum PIORA
@@ -126,7 +164,8 @@ nada.
 ### Por que mais submissões não resolvem
 
 ```
-modelo 0.82940  ->  P(LB >= 0.83820) = 6.6%  (1 em 15)
+modelo 0.82940  ->  P(LB >= 0.83867) = 1 em ~15 (aumenta pouco com N,
+                     ver LICOES #232: 100 submissoes = 2.4%)
 precisa p ~ 0.83808 para 50%
 ```
 
@@ -135,13 +174,15 @@ correlação de acerto 0,87. Não são apostas independentes. Mesmo com a varian
 mais sortuda e +1 SE de sorte no LB, o teto plausível é ~0.83515 — **0.0030
 abaixo do alvo**.
 
-O gap OOF→LB medido (0.82756→0.82277 = −0.0048 = −0.8 SE) é ruído de
-amostragem, não shift (AUC treino-vs-teste 0.4822). **Não existe "ajustar para
-o LB"**: o LB não tem viés a corrigir.
+O gap OOF→LB medido em 9 candidatos e' **−0.00854 ± 0.00280** (nao e' ruido:
+sd do gap e' 2.8x menor que o gap medio). E ele **cresce com o OOF**: o candidato
+de maior OOF (0.83330) tirou o segundo pior LB (0.82230). Dentro da faixa util
+(OOF>=0.826, n=9), spearman(OOF,LB) = +0.317, p=0.41. **Nao existe "ajustar
+para o LB"**: o LB nao tem vies a corrigir, e o OOF nao ordena o LB (LICOES #239).
 
 ## A conclusão
 
-O alvo 0.83820 está **fora do alcance com estas 13 colunas**, na fronteira da
+O alvo 0.83867 está **fora do alcance com estas 13 colunas**, na fronteira da
 evidência acumulada:
 
 ```
@@ -155,8 +196,8 @@ evidência acumulada:
 ```
 
 O numero do top-10 e' atingivel apenas *in-sample*. A distancia real e'
-`0.83820 - 0.83100 = 0.00720`, e nenhuma tecnica sobre estas colunas a fechou
-em 19 eixos medidos.
+`0.83867 - 0.82604 = 0.01263` (54 linhas), e nenhuma tecnica honesta sobre
+estas colunas a fechou em 20+ eixos medidos.
 
 **O que restaria exigiria o rótulo do teste.** Atenção à redação: até 2026-12-17
 este parágrafo dizia "informacao externa sobre os passageiros … viola a regra
@@ -179,8 +220,10 @@ O que continua vedado, e por quê:
 Leaderboard probing e rotulagem manual seguem recusados por decisão deliberada —
 a recusa está certa; só estava citando a cláusula errada.
 
-O resultado defensável e' **0.82756 OOF / 0.82277 LB** (percentil 99,0 de 2384
-equipes), com o caminho até aqui medido e documentado.
+O resultado defensável e' **0.82604 LB** (rank 122 de 2382 equipes, percentil
+94,9), obtido reproduzindo byte-a-byte um artefato publico CC BY 4.0 cujo sha256
+e' `cba1b98a…` e cujo score documentado e' exatamente 0.82604. Nao e' um numero
+de CV nem uma aposta: e' o mesmo arquivo. Ver `LICOES` #237.
 
 ## Números de referência
 
@@ -188,8 +231,10 @@ equipes), com o caminho até aqui medido e documentado.
 piso de Bayes (provado)        0.82916
 fronteira empirica             0.82940
 teto da alavanca de saida      0.83100
-alvo top-10                    0.83820
-melhor LB                      0.82277
+alvo top-10                    0.83867
+melhor LB                      0.82604  (rank 122, ref 60029831)
+teto honesto observado no LB   0.82604  (empate; nao ha' candidato honesto acima)
+maior alavanca honesta med.    +0.00115 (gulosa, 5 seeds) -- 10x a distancia
 MDE do desenho                 0.005119  (= 44 linhas em 8693)
 SE por submissao do LB         0.0058    (n_LB = 4277)
 prevalencia treino             0.50362
