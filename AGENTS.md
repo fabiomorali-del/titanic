@@ -86,21 +86,34 @@ docs/           dossie, prompt do especialista, perfis e textos do forum
   commitar e livre; publicar exige autorizacao explicita do usuario.
 - Nao versionar `data/`, `.venv/`, `submission.csv`.
 
-### Visibilidade do remoto: PRIVADO por padrao
+### Visibilidade do remoto: PUBLICO desde 2026-12-17 (autorizado)
 
-O repositorio `fabiomorali-del/titanic` e **PRIVADO**. Publicar (tornar publico)
-exige autorizacao **explicita e por escrito** do usuario, a cada vez. Nunca
-trocar a visibilidade por iniciativa propria, mesmo para "compartilhar" um
-resultado.
+O repositorio `fabiomorali-del/titanic` e **PUBLICO** desde 2026-12-17, apos
+autorizacao **explicita e por escrito** do usuario. A regra anterior ("privado
+por padrao") fica registrada como historico: qualquer nova troca de
+visibilidade continua exigindo autorizacao explicita a cada vez, e nunca por
+iniciativa propria.
 
-Motivo, alem da preferencia do usuario: a Section 8.B das regras da competicao
-(`docs/REGRAS-ESCOPO-REAL.md`) exige que codigo da competicao, se compartilhado,
-va para o forum/notebooks do Kaggle — nao para um repo pessoal. Manter privado
-evita esse desalinhamento.
-
-Verificacao (deve devolver `PRIVATE` e `404` em acesso anonimo):
+Pre-flight executado antes de publicar (repetir em qualquer publicacao futura):
 
 ```bash
-gh repo view fabiomorali-del/titanic --json visibility,isPrivate
-curl -s -o /dev/null -w "%{http_code}\n" https://api.github.com/repos/fabiomorali-del/titanic
+# 1. segredos no working tree
+git grep -n -I -E "gho_[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|github_pat_|AKIA[0-9A-Z]{16}|BEGIN [A-Z ]*PRIVATE KEY|KGAT_"
+# 2. segredos em TODO o historico (git grep aceita varios revs)
+git grep -n -I -E "gho_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|BEGIN [A-Z ]*PRIVATE KEY" $(git rev-list --all)
+#    controle positivo obrigatorio (prova que o scanner funciona):
+git grep -l "Transported" $(git rev-list --all) | wc -l    # deve ser > 0
+# 3. dados e venv fora do indice
+git ls-files | grep -E "^(data/|\.venv/)"                  # deve ser vazio
+# 4. verificacao anonima apos publicar
+curl -s https://api.github.com/repos/fabiomorali-del/titanic | grep -o '"private": *[a-z]*'
 ```
+
+Resultado do pre-flight de 2026-12-17: 260 arquivos, 123 commits, **zero
+credenciais**, zero e-mails pessoais, `data/` e `.venv/` nao versionados,
+`.git` com 18 MB.
+
+Sobre a Section 8.B (`docs/REGRAS-ESCOPO-REAL.md`): ela pede que codigo da
+competicao, **se** compartilhado, va para o forum/notebooks do Kaggle. O repo
+publico e um desalinhamento consciente e aceito pelo usuario, registrado aqui —
+nao e violacao da Section 5 ¶2 (nao ha rotulo do teste em lugar nenhum).
