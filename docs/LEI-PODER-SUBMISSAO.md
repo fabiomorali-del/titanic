@@ -344,12 +344,13 @@ se chama **leaderboard probing**, já publicado:
   código que não subiam a nota, e descreveu o resultado como "extremely
   overfitted to the given test-set".
 
-**Não é nosso, e é vedado aqui.** A regra B.5 desta competição
-(`docs/DOSSIE-COMPETICAO.md`) proíbe usar informação derivada dos registros do
-teste: *"Submissions may not use or incorporate information from hand labeling
-or human prediction of the validation dataset or test data records."* Em
-competições recentes, "leaderboard probing" consta explicitamente como motivo
-de desqualificação.
+**Não é nosso, e é vedado aqui.** O leaderboard probing é vedado pela **Section 10**
+(cheating / unfair playing practices) desta competição. Não confundir com a
+Section B.5 ¶2, que trata de outra coisa: *"Submissions may not use or incorporate
+information from hand labeling or human prediction of the validation dataset or
+test data records."* — essa proíbe obter o **rótulo** do teste, e **não** proíbe
+dado externo (a Section 7.C permite explicitamente dado externo público e gratuito).
+Ver `docs/REGRAS-ESCOPO-REAL.md`.
 
 Portanto: a estrutura é real, está publicada, e a decisão de **não** usá-la é
 deliberada, não técnica.

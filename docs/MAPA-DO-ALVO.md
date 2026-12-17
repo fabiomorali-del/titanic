@@ -158,11 +158,26 @@ O numero do top-10 e' atingivel apenas *in-sample*. A distancia real e'
 `0.83820 - 0.83100 = 0.00720`, e nenhuma tecnica sobre estas colunas a fechou
 em 19 eixos medidos.
 
-**O que restaria exigiria sair do dataset**: informacao externa sobre os
-passageiros. Isso viola a regra B.5 da competição ("Submissions may not use or
-incorporate information from hand labeling or human prediction of the
-validation dataset or test data records") — leaderboard probing e rotulagem
-manual foram recusados por decisão deliberada desde o início.
+**O que restaria exigiria o rótulo do teste.** Atenção à redação: até 2026-12-17
+este parágrafo dizia "informacao externa sobre os passageiros … viola a regra
+B.5". **Estava errado** — ver `docs/REGRAS-ESCOPO-REAL.md` e `LICOES` #225.
+
+A cláusula real (Section B.5, ¶2) proíbe **duas coisas, ambas sobre rótulo de
+linha do teste**: `hand labeling` e `human prediction` dos registros do teste.
+A Section 7.C permite explicitamente dado externo, desde que público,
+igualmente acessível e sem custo. Dado externo **não** é vedado por B.5.
+
+O que continua vedado, e por quê:
+
+| vedado | cláusula |
+|---|---|
+| rotular o teste à mão | B.5 ¶2 (`hand labeling`) |
+| inferir rótulo do teste linha a linha | B.5 ¶2 (`human prediction`) |
+| gabarito / arquivo de respostas | B.5 ¶2 + Section 10 |
+| leaderboard probing | **Section 10** (cheating/unfair practices), não a B.5 |
+
+Leaderboard probing e rotulagem manual seguem recusados por decisão deliberada —
+a recusa está certa; só estava citando a cláusula errada.
 
 O resultado defensável e' **0.82756 OOF / 0.82277 LB** (percentil 99,0 de 2384
 equipes), com o caminho até aqui medido e documentado.

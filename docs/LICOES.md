@@ -1689,9 +1689,10 @@ marque como OBSOLETA e diga por que.
       (arXiv 1707.01825) -- #4 de 848 sem baixar os dados.
     - ARC Prize 2024, time `alijs`: usou feedback do LB para podar codigo;
       resultado autodescrito como "extremely overfitted to the given test-set".
-    - Regra B.5 desta competicao (docs/DOSSIE-COMPETICAO.md) proibe usar
-      informacao derivada dos registros do teste. Em competicoes recentes
-      "leaderboard probing" e' motivo explicito de desqualificacao.
+    - Regra B.5 ¶2 desta competicao (`docs/REGRAS-ESCOPO-REAL.md`) proibe usar
+      `hand labeling` ou `human prediction` dos registros do teste. Em competicoes
+      recentes "leaderboard probing" e' motivo explicito de desqualificacao -- e
+      cai na Section 10 (cheating/unfair practices), nao na B.5.
     **Decisao:** nao usar. Nao por incapacidade tecnica -- por regra e por
     honestidade do resultado. Registrar que a estrutura existe e que a recusa
     e' deliberada, para nao parecer que nao a encontramos.
@@ -2184,8 +2185,9 @@ marque como OBSOLETA e diga por que.
     ```
     A rota e a estimativa de ganho sao ruido (margem sobre a uniforme < 0.01);
     a unica leitura informativa e' a noul de 88%. Ela aponta para
-    "por qualquer meio", que inclui leaderboard probing -- **vedado pela regra
-    B.5 da competicao**, recusa mantida.
+    "por qualquer meio", que inclui leaderboard probing -- **vedado pela Section
+    10 (cheating/unfair practices) da competicao**; a Section B.5 ¶2 cobre outra
+    coisa (rotulo do teste). Ver `docs/REGRAS-ESCOPO-REAL.md`. Recusa mantida.
 172. **A ONDA NO ID DO GRUPO E' REAL, GRANDE, E JA' ESTA' ABSORVIDA PELO MODELO.**
     Detalhamento completo: os IDs de treino e teste **se intercalam perfeitamente**
     (intersecao de ids = 0, mas **66.1% dos vizinhos +-2 de um grupo de teste sao
@@ -3045,8 +3047,11 @@ marque como OBSOLETA e diga por que.
     [ABERTO]   nada
     ```
     Distancia real: `0.83820 - 0.83100 = 0.00720`. O unico caminho restante
-    exigiria informacao externa ao dataset -- proibido pela regra B.5, e
-    recusado deliberadamente desde o inicio (LB probing, rotulagem manual).
+    exigiria o ROTULO do teste (hand labeling / human prediction) -- vedado pela
+    Section B.5 ¶2, e recusado deliberadamente desde o inicio. **Corrigido em
+    2026-12-17:** a versao anterior desta licao dizia "informacao externa ao
+    dataset", o que era leitura errada da regra -- a Section 7.C permite dado
+    externo publico e gratuito. Ver `docs/REGRAS-ESCOPO-REAL.md` e #225.
 
     **Resultado defensavel: 0.82756 OOF / 0.82277 LB** (percentil 99,0 de 2384
     equipes). O valor deste fechamento nao e' o numero final -- e' que cada
@@ -3060,3 +3065,100 @@ marque como OBSOLETA e diga por que.
        0.83872). Toda fronteira/teto precisa de CV.
     3. Dois modelos no mesmo rotulo se comparam por binomial NAS LINHAS EM
        DISPUTA (poder de graca, sem GPU), nao por diferenca de acuracia.
+
+225. **A REGRA "B.5" FOI LIDA ERRADO POR 5 ARQUIVOS E BLOQUEOU FERRAMENTAS QUE A REGRA
+    PERMITE. Texto literal obtido em 2026-12-17 (`docs/regras/verbatim-…`, sha256
+    `bc3fdf04…`; análise em `docs/REGRAS-ESCOPO-REAL.md`).**
+    A cláusula está em **Section B, item 5, ¶2** (não existe alínea "b"), e diz
+    apenas isto:
+    ```
+    Submissions may not use or incorporate information from hand labeling or
+    human prediction of the validation dataset or test data records.
+    ```
+    São **duas** proibições, ambas sobre rótulo de linha do teste: rotular à mão e
+    inferir o rótulo por raciocínio humano linha a linha.
+
+    **O que o projeto escreveu, e está errado:**
+    - `docs/MAPA-DO-ALVO.md:161` — "informacao externa sobre os passageiros …
+      viola a regra B.5"
+    - `docs/LICOES.md:3048` — "exigiria informacao externa ao dataset -- proibido
+      pela regra B.5"
+    - `docs/RODADA-2026-12-14.md:96` — "O único mecanismo … sem informação externa"
+    - `docs/LEI-PODER-SUBMISSAO.md:347`, `docs/LICOES.md:1692` — mesma paráfrase
+
+    **A Section 7.C diz o contrário, literalmente:**
+    ```
+    You may use data other than the Competition Data ("External Data") to develop
+    and test your Submissions. However, you will ensure the External Data is
+    publicly available and equally accessible to use by all participants … at no
+    cost to the other participants.
+    ```
+    Condição única: público, igualmente acessível, sem custo. E a Section 8.B
+    permite explicitamente compartilhar/consumir código público da competição
+    (com licença OSI, 8.C), e a Section A.1 permite AutoML.
+
+    **Custo medido da leitura errada.** O projeto mediu fusão de modelos em dois
+    eixos e fechou os dois: FT×CatBoost (`w_ft=1.00`, #148) e stacking de 2ª
+    camada com meta-modelos (#175). Nunca mediu a fusão que o notebook público de
+    maior score usa — **stack logístico de 4 variantes do MESMO modelo**, cada uma
+    um ponto da direção de fine-tuning. Medido agora sobre o dataset público
+    `taeyangg4/spaceship-titanic-tabpfn-member-predictions` (CC BY 4.0, 70
+    downloads, **sem coluna de rótulo**: 0 ocorrências de "transported"):
+    ```
+    frozen 0.826182 | ft 0.827332 | ftrefit 0.826987 | ft_long_ne2 0.829748
+    stack4 nested OOF = 0.831128   pesos [-0.140, -0.505, +0.744, +0.901]
+    nosso campeao     = 0.829403   delta +0.001725
+    ```
+    **Mas o pareado não sustenta:** 497 linhas em disputa, stack4 acerta 256,
+    nosso 241, binomial **p=0.5301**. É ruído amostral, exatamente o padrão da
+    #223. O que é informação nova é o **mecanismo** dos pesos: o stacker desconta
+    as versões curtas de fine-tuning e aposta nas longas — extrapola na direção do
+    fine-tuning. Hipótese acionável, não resultado.
+
+    **Verificação que saiu limpa (registro para não "consertar" o que está certo).**
+    O notebook público avisa "early stopping on the scored fold inflated accuracy
+    by ~0.004; it was found and removed". O nosso `colab_job/job.py:236` faz
+    `m.fit(Xtr.iloc[tri], y[tri])` e nunca passa `X_val`, então o
+    `validation_split_ratio=0.2` corta **de dentro da dobra de treino** e a dobra
+    pontuada nunca é vista pelo early stopping. Desenho limpo nesse eixo.
+
+    **Regra:** nunca citar cláusula de memória. Antes de escrever "proibido", abrir
+    o texto literal e copiar a linha. E separar as duas proibições — "não posso
+    obter o rótulo do teste" (5b) ≠ "não posso usar nada de fora do dataset" (não
+    existe). O LB probing continua vedado, mas pela **Section 10** (cheating/
+    unfair playing practices), não pela 5b — e isso importa, porque citando a
+    cláusula errada o projeto vedou junto o que a cláusula certa permite.
+
+226. **A EXPOSICAO DE GRUPO NA CV E 40%, E MESMO ASSIM NAO INFLA — mas o numero bruto
+    engana por composicao.** Registro de um quasi-falso-positivo meu, para nao
+    deixar alarme errado no repo.
+    ```
+    grupos: train 6217 | test 3063 | compartilhados 0
+    linhas em grupo >1 no train: 3888 (44.7%)
+    StratifiedKFold(5, seed 42/7/2024): validacao com irmao no treino = 40.4 / 40.3 / 40.0 %
+    test com grupo no train: 0 / 4277
+    ```
+    40% das linhas de validação veem um irmão no treino, e no teste essa exposição
+    é **0%**. Parece vazamento. A comparação bruta parece confirmar:
+    ```
+    acc EXPOSED     n=3516 = 0.84215
+    acc NAO-EXPOSED n=5177 = 0.82075
+    diferenca +0.02140  (chi2 p=0.010)
+    ```
+    **É 100% composição.** Solos são 55.3% do train e 54.7% do test, nunca são
+    "expostos" e acertam menos (0.81540); grupos de 2–4 acertam 0.867–0.900 e são
+    quase todos expostos. Dentro de cada tamanho de grupo o efeito **inverte**:
+    ```
+    gsz=2  exp 0.86451  nexp 0.87963  delta -0.01512  p=0.529
+    gsz=3  exp 0.83848  nexp 0.95833  delta -0.11986  p=0.042
+    delta medio ponderado intra-gsz = -0.05466
+    ```
+    **Conclusão: não há ganho por ver irmão.** Confirma a #41 (medida com CatBoost:
+    -0.00046, McNemar p 0.19/0.86/0.56) e estende a leitura ao FT. O gap CV→LB
+    continua sem explicação por vazamento.
+    Reweight de gsz pela distribuição do test dá 0.83062 vs 0.82940 bruto
+    (+0.00122), e o gap residual para o LB 0.82277 fica -0.00785 — dentro do
+    SE=0.0058 do LB (n=4277), coerente com a #187 (curva saturada).
+    **Regra:** antes de chamar um contraste bruto de vazamento, estratificar pela
+    variável que decide as duas condições. Aqui o estrato (tamanho de grupo)
+    explicava o efeito inteiro, e o sinal do delta intra-estrato era o oposto.
