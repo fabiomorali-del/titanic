@@ -3698,13 +3698,18 @@ marque como OBSOLETA e diga por que.
 
 249. **TabPFN v2.2 zero-shot local (o modelo nunca rodado aqui): nao adiciona.**
     `TabPFNClassifier(device="cuda", n_estimators=8)`, 3 seeds x 5 folds do
-    bundle, BASELINE_GROUPS (16 col), /tmp/tv (sklearn 1.5.2). Seed 42:
+    bundle, BASELINE_GROUPS (16 col), /tmp/tv (sklearn 1.5.2), fold s42 sha256
+    `8b8d8882...`. Resultado completo (`reports/tabpfn_v2_probe.json`):
     ```
-    acc_tabpfn_v2 = 0.817554   (sozinho, -0.0136 vs stack4)
-    acc_stack4    = 0.831128
-    acc_stack5_v2 = 0.831474   delta +0.000345  (ruido; << MDE 0.005119)
-    jaccard_err_v2_vs_stack4 = 0.6562   (erros ~66% coincidentes = "mais do mesmo")
+    seed    acc_tpfn_v2   acc_stack4   acc_stack5(+v2)   delta      jaccard_err
+     42       0.817554     0.831128     0.831474        +0.000345    0.6562
+    123       0.815599     0.829518     0.829403        -0.000115    0.6622
+    2026      0.813528     0.827102     0.828253        +0.001150    0.6582
+    mean      0.815560     0.829249        --            +0.000460    0.6589
     ```
-    O prior antigo do v2.2 nao descorrelaciona o suficiente para pagar no
-    stacker -- coerente com o v3.5 FT que ja' dominava. Fecha a familia TabPFN
-    localmente (o v3.5 exige GPU grande).
+    `stack5_positive_seeds = 2/3`, `delta_stack5_mean = +0.000460` — **8.9x
+    menor que o MDE (0.005119)**. `acc_3seed_avg_oof = 0.816864` (o prior antigo
+    do v2.2 nem com media de 3 seeds chega perto do stack4).
+    Jaccard de erro ~0.66: dois tercos dos erros coincidem com o stack4 = "mais
+    do mesmo"; o terco descorrelacionado nao paga no stacker. Fecha a familia
+    TabPFN localmente (v2.2 aqui, v3.5 exige GPU grande).
