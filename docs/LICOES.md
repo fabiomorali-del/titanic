@@ -3225,3 +3225,108 @@ marque como OBSOLETA e diga por que.
     `delta/SE_LB`. Se `delta < MDE` **e** `delta < 2*SE_LB`, o experimento nao
     pode ser confirmado nem pelo CV nem pelo LB -- nao importa o resultado. Este
     filtro rejeita o stack4 em 2 linhas, sem treinar nada.
+
+228. **O GAP OOF->LB NAO E' RUIDO DE UMA AMOSTRA: e' -0.0087 SISTEMATICO.**
+    Quatro submissões nossas com OOF conhecido, medidas no LB hoje:
+
+    | ref | modelo | OOF | LB | gap |
+    |---|---|---|---|---|
+    | 59815803 | nest4 @0.5 | 0.82940 | 0.82277 | **-0.00663** |
+    | 59818774 | nest4 @0.515 | 0.83182 | 0.82020 | **-0.01162** |
+    | 59778998 | 2eaa80 @0.5 | 0.82756 | 0.82137 | **-0.00619** |
+    | 60026263 | blend nest4+s4 60/40 | 0.83228 | 0.82183 | **-0.01045** |
+
+    gap médio `-0.00872` (-37 linhas). A amplitude do LB (0.00257) é **0.44 SE**
+    de uma submissão -- ou seja, o LB mal distingue os nossos 4 modelos, mas o
+    **nível** dele está 0.0087 abaixo do OOF, consistente em todos.
+    Correlação OOF<->LB nas 4: `r = -0.2982` (p=0.70). **OOF não prediz LB nesta
+    escala.** Melhorar +0.0029 de OOF (blend) produziu **-0.00094 de LB**.
+
+    Isso **corrige a lição #143** ("gap é ruído de amostragem, z=-0.94"). Aquele
+    teste comparava 1 OOF contra 1 LB, e um gap de -0.0066 está dentro de
+    `1.13 SE`; com 4 medições o gap é sistemático, não sorte de uma.
+
+    Mecanismo provável (INFERIDO, não provado): o OOF de `nest4` é o **máximo
+    sobre 14 runs de seed** (lição #137, winner's curse) e o OOF por dobra usa
+    `StratifiedKFold` que expõe 40.4% das linhas de validação a um irmão de grupo
+    no treino (lição #226 mediu que a *composição* explica o delta de CatBoost,
+    mas não mediu FT). O nível honesto do nosso pipeline no teste é **~0.8215**.
+
+    **Consequência operacional:** para estimar o LB de um candidato, usar
+    `OOF - 0.0087`, não o OOF. E qualquer delta de OOF abaixo de ~0.005 não
+    aparece no LB (é menor que o próprio gap).
+
+229. **O teto de consistência por features idênticas é 0.70720 -- NÃO é o teto.**
+    Agrupei as 8693 linhas pelas 13 colunas menos `Name` e `Cabin` (NaN como
+    categoria própria) e medi a acurácia do rótulo majoritário por grupo:
+    `6217 grupos`, `teto = 0.70720`. Isso parece dizer que 0.83 é impossível,
+    mas **não diz**: as features contínuas (Age, 5 gastos) tornam quase toda
+    linha única, então o "grupo" é a própria linha e o teto degenera. Cálculo
+    sem valor. Incluindo `Cabin` o teto sobe para 0.99778 (8675 grupos) --
+    também degenerado. **Não usar teto de consistência como prova de
+    inalcançabilidade neste dataset.**
+
+230. **COMISSÃO DE IAS: 5 pareceres, 3 refutados por medição.**
+    Painel `~/Hermes/ferramentas-pesquisa/comissao-ias`, 5 modelos, prompt
+    autocontido com todos os números. Resultado:
+
+    | membro | proposta | veredito medido |
+    |---|---|---|
+    | Gemini 3.8 Flash | alinhar taxa predita por célula ao prior do treino (top-K por ranking) | **REFUTADO**: oráculo do limiar por célula = 0.845623 (+0.0162) mas honesto (limiar em 4/5, aplicado em 1/5) = **-0.006595** |
+    | Gemini 3.8 Flash | KNN/GP em geometria 3D (deck, side, cnum) | **REFUTADO**: melhor KNN OOF AUC 0.6441 vs 0.95 do FT |
+    | Gemini 3.8 Flash | suavização por grupo (alpha blend) | **REFUTADO antes**: `reports/group_smooth_probe.json` já media lam>=0.30 negativo em 3 seeds |
+    | Claude Sonnet 5.5 | 3 ataques, todos diagnósticos; "não gaste as 10 submissões" | **ACEITO** (e a aritmética dele sobre discordância ~245 linhas bateu) |
+    | Flint v1.1 | forçar maioria em G+Cryo cells: "+0.0900 global" | **REFUTADO com erro grosseiro**: confundiu `pred_rate` (0.3185) com acurácia (0.7880). Forçar maioria em toda célula deck x cryo = **-0.10261** |
+    | GLM-5.3 | output truncado no meio do raciocínio, sem proposta | descartado |
+    | DeepSeek v4 Pro | 0 chars | descartado |
+
+    **Lição:** o valor da comissão foi achar **um** erro aritmético meu (a tabela
+    de alavanca: +0.0058 estava errado, o certo é +0.0147 para célula 0.75) e
+    confirmar que a célula G+CryoTrue tem teto de limiar em **0.6674** (não 0.75).
+    Fora isso, 3 de 3 ataques acionáveis morreram na medição. **Parecer de IA
+    sem número medido não vale como resultado** -- e dois dos cinco nem
+    terminaram a resposta.
+
+231. **A célula G+CryoSleep=True tem teto de limiar 0.6674, e o modelo está em 0.6556.**
+    Oráculo de limiar (varredura completa, não Youden) dentro da célula:
+    `acc@0.5 = 0.6556`, `acc_oraculo = 0.6674`, `taxa = 0.6593`. Ou seja:
+    - trocar o modelo por "tudo 1" dá +0.0037 na célula (+0.00057 global)
+    - nem o melhor limiar possível chega a 0.68
+    - para a célula render o top-10 ela precisaria de **0.7560**, que está
+      **0.089 acima do teto de qualquer recalibração** desta probabilidade.
+    Isso fecha a célula como alavanca: **não é questão de limiar nem de
+    calibração, é falta de ranking (AUC 0.6834)**. E o blend de um LR
+    especialista dentro da célula deu +0.00012 global (2% do MDE).
+
+232. **O PORTFÓLIO DE 10 SUBMISSÕES VALE ~26% NO MELHOR CASO -- e o top-10 é 0.83867.**
+    Bootstrap de 6000 reamostragens de 4277 linhas do OOF (preserva o padrão de
+    erro real e a correlação real entre candidatos), com 20 candidatos legítimos
+    (nosso nest4, blend com stack4 público CC BY 4.0, 4 membros TabPFN públicos,
+    versões @0.5 e @0.515):
+
+    ```
+    melhor candidato sozinho (bl_ne2@0.515): P(>=0.83867) = 0.2197
+    top-10 do portfólio (greedy por cobertura):  P(>=0.83867) = 0.2582
+    E[max] do portfólio: 0.83493  (top-10 exige 0.83867)
+    ```
+    **As 10 submissões compram 0.2197 -> 0.2582: +0.038 de probabilidade.**
+    Isso é o teto do desenho, e ele usa `thr=0.515` que **já falhou no LB**
+    (0.82020 vs 0.82277). Sem o 0.515 o melhor é `bl_ne2@0.5` com P=0.1612.
+
+    Com a verdade medida (0.8215, lição #228) e correlação de erro 0.8:
+    ```
+    P(1 submissão >= top-10) = 0.00168  (1 em 595)
+    N=10: 0.0077 | N=20: 0.0123 | N=40: 0.0170 | N=100: 0.0242
+    ```
+    **100 submissões (10 dias no limite) dão 2.4%.** A campanha de submissões
+    não é um caminho para o top-10; é um bilhete de loteria com 1 em 41.
+
+233. **Terceira confirmacao de que ganho de OOF nao transfere para o LB.**
+    Submeti `blend nest4+stack4 60/40` (ref 60026263, OOF 0.83228, +0.00288
+    sobre o campeão): **LB 0.82183**, ou seja **-0.00094** vs o campeão 0.82277.
+    Junto com `thr 0.515` (OOF +0.00242 -> LB -0.00257), são **duas** tentativas
+    de converter ganho de OOF em ganho de LB, e as duas deram negativo.
+    Com n=4 a evidência não é conclusiva, mas é consistente com a lição #228:
+    o OOF desta competição, no nosso pipeline, está **0.0087 acima** do LB e
+    os deltas pequenos são ruído de seleção.
+    **Regra: não submeter mais candidato cujo único argumento é delta de OOF.**
