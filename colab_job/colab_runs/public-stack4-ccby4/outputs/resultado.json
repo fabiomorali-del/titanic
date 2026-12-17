@@ -1,0 +1,15 @@
+{
+  "name": "public-stack4-ccby4",
+  "source": "taeyangg4/spaceship-titanic-tabpfn-member-predictions (CC BY 4.0)",
+  "members": [
+    "frozen",
+    "ft",
+    "ftrefit",
+    "ft_long_ne2"
+  ],
+  "fold_sha256": "8b8d8882968f5a1cb2a8d0b68cfbff1f41d82be1ebaff441aff69fcfc41effca",
+  "nested_oof_acc": 0.831128,
+  "author_lb": 0.82604,
+  "submission_sha256": "cba1b98a2a8ad88ed7a5d00113963bb64dfcf9ae9c37bd45bf700f2817953431",
+  "note": "OOF is nested (fold k predicted by stacker fit on other folds). Submission uses stacker fit on all OOF rows."
+}

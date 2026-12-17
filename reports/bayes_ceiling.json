@@ -1,0 +1,64 @@
+{
+  "design": {
+    "identidade": "A* <= (1+sqrt(4E[eta^2]-4acc+1))/2  (Cauchy-Schwarz)",
+    "enviesamento": "correlacao de erros entre modelos superestima E[eta^2] e portanto o teto -- direcao conservadora",
+    "n": 8693,
+    "lb_data": "2026-12-17"
+  },
+  "pares": {
+    "ft": {
+      "n_modelos": 14,
+      "n_pares": 91,
+      "acc_media": 0.82658,
+      "E_eta2_estimado": 0.81076,
+      "corr_acerto_media": 0.8897,
+      "concordancia_media": 0.9684,
+      "teto": 0.98392
+    },
+    "cat": {
+      "n_modelos": 21,
+      "n_pares": 210,
+      "acc_media": 0.81337,
+      "E_eta2_estimado": 0.79306,
+      "corr_acerto_media": 0.8662,
+      "concordancia_media": 0.9594,
+      "teto": 0.97925
+    },
+    "cross": {
+      "n_pares": 294,
+      "acc_media": 0.81866,
+      "E_eta2_estimado": 0.77977,
+      "corr_acerto_media": 0.7284,
+      "teto": 0.95947
+    },
+    "menor_correlacao": {
+      "par": [
+        "20261212-165507-c3bbb9:cat_42",
+        "20261214-024625-bfee05:ft_2024"
+      ],
+      "corr": 0.703,
+      "E_eta2": 0.77499
+    }
+  },
+  "verdicts": {
+    "n_modelos": 35,
+    "campeao": "kaggle-ft-submit-nest4:ft_nest4_model",
+    "acc_campeao": 0.8294,
+    "piso_jensen": 0.82916,
+    "teto_rigoroso_campeao": 0.94225,
+    "teto_familia_ft": 0.98392,
+    "teto_familia_cat": 0.97925,
+    "teto_entre_familias": 0.95947,
+    "lb_top10_alvo": 0.83867,
+    "lb_melhor": 0.82277,
+    "lb_menos_oof_medido": -0.00663,
+    "oof_necessario_para_top10": 0.8453,
+    "linhas_train_faltando": 138,
+    "teto_alcanca_alvo": false,
+    "folga_teto_menos_alvo": 0.09695,
+    "AVISO_METODOLOGICO": "BOUND FROUXO E NAO INFORMATIVO. O teto de Cauchy-Schwarz usa E[eta^2] estimado por P(ambos acertam), que SUPERESTIMA quando os erros dos modelos sao correlacionados (corr_acerto_media medida: 0.87-0.89). O resultado (teto 0.94) e' incompativel com a calibracao medida (piso de Jensen 0.82916, campeao 0.82940, distancia 2.9 linhas). Nao autoriza a conclusao 'ABERTO'. O numero decisorio e' o piso de Jensen, e ele ja' esta' atingido. Ver LICOES #236.",
+    "veredito_antigo_invalido": "ABERTO: o teto estimado comporta o alvo; ha' headroom a explorar",
+    "veredito": "NAO INFORMATIVO: o bound superestima por construcao (erros correlacionados). O piso de Jensen (0.82916) e' o teto operacional e o campeao (0.82940) esta' a 2.9 linhas dele. Nenhum headroom demonstrado.",
+    "teto_alcanca_alvo_antigo": true
+  }
+}

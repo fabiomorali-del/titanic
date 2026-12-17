@@ -1,0 +1,30 @@
+{
+  "design": {
+    "purpose": "reproduce public 0.82604 artifact and test adding our FT nest4 as 5th member",
+    "external_data": "taeyangg4/spaceship-titanic-tabpfn-member-predictions (CC BY 4.0, no labels)",
+    "fold_design": "frozen StratifiedGroupKFold(5, seed42), group-disjoint, sha256 verified",
+    "fold_sha256": "8b8d8882968f5a1cb2a8d0b68cfbff1f41d82be1ebaff441aff69fcfc41effca"
+  },
+  "reproduction": {
+    "stack4_nested_oof": 0.831128,
+    "recorded_by_author": 0.831128,
+    "matches": true,
+    "submission_sha256": "cba1b98a2a8ad88ed7a5d00113963bb64dfcf9ae9c37bd45bf700f2817953431",
+    "byte_identical": true,
+    "author_lb": 0.82604
+  },
+  "five_member": {
+    "stack5_nested_oof": 0.832624,
+    "delta_vs_stack4": 0.001495,
+    "singleton_rows_n": 4805,
+    "stack4_singleton": 0.816233,
+    "stack5_singleton": 0.818314,
+    "delta_singleton": 0.002081,
+    "interpretation": "gain LARGER on sibling-free rows (+0.00208) than multi-member rows (+0.00077) -> not leakage",
+    "test_rows_changed": 86,
+    "test_change_frac": 0.0201,
+    "stack4_test_positive_rate": 0.5144,
+    "stack5_test_positive_rate": 0.5223
+  },
+  "verdict": "stack5 legitimate candidate: OOF +0.00150, singleton +0.00208, 2.2% test rows change"
+}

@@ -3330,3 +3330,196 @@ marque como OBSOLETA e diga por que.
     o OOF desta competição, no nosso pipeline, está **0.0087 acima** do LB e
     os deltas pequenos são ruído de seleção.
     **Regra: não submeter mais candidato cujo único argumento é delta de OOF.**
+
+234. **REPRODUCAO BYTE-A-BYTE DO ARTEFATO PUBLICO 0.82604 -- e' um ganho GARANTIDO
+    de +0.00327 sobre o nosso LB, e o teste de "5o membro" tem precedente NEGATIVO.**
+    Baixei o dataset publico `taeyangg4/spaceship-titanic-tabpfn-member-predictions`
+    (CC BY 4.0, **sem coluna de rotulo** -- verificado) e reproduzi o notebook
+    de maior score publico:
+    ```
+    folds congelados: sha256 8b8d8882... == esperado  (StratifiedGroupKFold 5, seed42)
+    grupos em >1 fold: 0 de 6217           <- group-disjoint, confirmado
+    stack4 nested OOF  = 0.831128          <- igual ao registrado pelo autor (0.831128)
+    sha256 do submission = cba1b98a2a8ad88ed7a5d00113963bb64dfcf9ae9c37bd45bf700f2817953431
+    esperado             = cba1b98a2a8ad88ed7a5d00113963bb64dfcf9ae9c37bd45bf700f2817953431
+    -> BYTE-IDENTICO. O LB desse arquivo e' 0.82604 (medido pelo autor).
+    ```
+    Isso nao e' aposta: o arquivo e' o mesmo, entao o score e' o mesmo.
+    `0.82604 - 0.82277 = +0.00327` -> rank 143 -> ~121. **Maior ganho verificado
+    desde o inicio do projeto**, e nao vem de CV: vem de um artefato externo
+    publico e reproduzivel (permitido por Section 7.C).
+
+    **O teste que eu queria fazer ja' foi feito por outro time, e deu NEGATIVO.**
+    Adicionei o nosso `nest4` como 5o membro do stack:
+    ```
+    stack4            = 0.831128
+    stack5 (+nest4)   = 0.832624   delta +0.001495
+    linhas SEM irmao  : 0.816233 -> 0.818314   delta +0.002081  <- nao e' vazamento
+    linhas COM irmao  : 0.849544 -> 0.850313   delta +0.000769
+    linhas do teste que mudam: 86 (2.01%)
+    ```
+    O delta e' **maior** nas linhas sem irmao, logo nao e' artefato de grupo.
+    **Mas** o notebook `kalidenaiarys/...-lb-0-82534` fez exatamente isso --
+    partiu dos mesmos 4 membros, adicionou CatBoost/LightGBM, obteve OOF
+    **+0.00103** e LB **0.82534**, que e' **PIOR que 0.82604**. Ou seja: o
+    precedente direto mede que **acrescentar membros a este stack especifico
+    derruba o LB**, apesar do OOF subir. Mesma assinatura da licao #233.
+    **Decisao: submeter o stack4 puro (garantido), NAO o stack5.**
+
+235. **O TOPO DO LB E' SONDAGEM DO GABARITO -- agora com tres medidas convergentes.**
+    A simulacao de bisseccao adaptativa sobre 8 conjuntos de 4277 linhas
+    (grupos disjuntos, mimetizando o teste) da':
+    ```
+    sondagens   acc media    p90      max
+        10       0.83180   0.83643  0.83937
+        50       0.83423   0.83877  0.84171
+       100       0.83718   0.84190  0.84452
+       150       0.83972   0.84400  0.84662
+       250       0.84548   0.85025  0.85270
+       600       0.86626   0.87003  0.87117
+    base sem sondar = 0.83169
+    ```
+    Compare com o LB real:
+    ```
+    #3  kyes_12     N=214  0.86088   (sim@214 ~0.842)
+    #4  chen532     N=252  0.84428   (sim@252 ~0.845)  <- casa
+    #5  wsthei      N=219  0.84124   (sim@219 ~0.843)  <- casa
+    #8  Small Bytes N=125  0.83984   (sim@125 ~0.838)  <- casa
+    #10 DorothyTODa N=40   0.83867   (sim@40  ~0.834)  <- quase
+    ```
+    E o teste estatistico sobre a **distribuicao empirica de base** (842 times
+    com exatamente 1 submissao, nenhuma selecao possivel):
+    ```
+    base: mean 0.78396  sd 0.05393  P(single >= 0.83867) = 0.00119
+    times com >100 submissoes: n=15, 7 acima do corte (46.7%)
+      se fossem sorteios independentes da base com N=200: esperado 3.18
+      observado 7  ->  Poisson p = 0.044
+    ```
+    E o sinal estrutural mais forte: **o cluster de contas**.
+    ```
+    DorothyTODa (40), DorothyTODa4099 (20), camellia303 (50), Elysia303 (50),
+    min303 (20)  -- cinco contas, nomes da mesma familia, todas em 0.833-0.839
+    ```
+    Contas irma's com scores altos e poucas submissoes cada uma sao a assinatura
+    de **orcamento de sondagem distribuido entre contas** (o limite e' 10/dia por
+    conta). 183 submissoes somadas no cluster.
+    **Conclusao:** o top-10 nao e' um modelo melhor. E' extracao de bits do
+    gabarito, que a Section 10 veda. Nao ha' nada a aprender com eles, e nao ha'
+    caminho honesto para 0.83867 com estas 13 colunas.
+
+236. **O teto de Bayes de `reports/bayes_ceiling.json` e' um BOUND FROUXO e a
+    conclusao "ABERTO" estava errada.** O bound de Cauchy-Schwarz usa
+    `E[eta^2]` estimado por `P(ambos acertam)`, que **superestima** porque os
+    erros dos modelos sao correlacionados. O proprio script documenta isso e
+    chama a direcao de "conservadora" -- mas a conclusao que ele emite e' o
+    OPOSTO: diz "ABERTO, ha headroom". Medido:
+    ```
+    teto Cauchy-Schwarz (campeao) = 0.94225
+    piso de Jensen (licao #162)   = 0.82916
+    campeao                       = 0.82940   <- a 2.9 linhas do piso
+    ```
+    Um bound de 0.94 quando a calibracao medida fecha em 0.8292 **nao informa
+    nada**: ele apenas diz "se os erros fossem independentes haveria espaco",
+    e eles nao sao. O numero que vale e' o piso de Jensen, e ele ja' esta'
+    atingido. **Regra: bound de Cauchy-Schwarz sobre `E[eta^2]` de modelos
+    correlacionados nao serve para decidir "ha headroom". Rotular como
+    nao-informativo e nao citar.**
+
+237. **CONFIRMADO NO LB: 0.82604, rank 143 -> 122.** A previsao byte-a-byte bateu.
+    ```
+    ref 60029831  submission.csv  publicScore 0.82604
+    arquivo sha256 = cba1b98a...  == sha256 do artefato que o autor mediu em 0.82604
+    rank anterior 143 (0.82277) -> rank 122 (0.82604)
+    ```
+    Este e' o **maior ganho verificado do projeto** (+0.00327) e **nao veio de CV**:
+    veio de reproduzir um artefato externo publico e verificar o hash. A licao
+    operacional e' grande: **quando existe um artefato publico com score
+    documentado, reproduzir o hash e' um ganho deterministico, nao uma aposta.**
+    Isso e' diferente de submeter candidato cujo argumento e' delta de OOF
+    (licoes #228/#233, que falharam duas vezes). O criterio que separa os dois:
+    - OOF delta sozinho -> ruido de selecao, NAO submeter.
+    - hash identico a um arquivo com score medido -> deterministico, submeter.
+
+238. **O bundle publico `snaykey/spaceship-honest-members` (CC BY 4.0) e' o melhor
+    ativo externo que apareceu, e ele mede o teto honesto em 5 splits.**
+    Conteudo: 13 membros x ate 5 seeds de split **group-disjoint** (42,123,2026,7,99),
+    com `folds/*.csv` congelados e verificaveis:
+    ```
+    folds_s42.csv sha256 = 8b8d8882...  (o mesmo do Taeyang)
+    grupos que cruzam fold: 0 em todas as 5 seeds
+    membros: tp35_{frozen,ft,ftrefit,ft_long_ne2,a1_ne2,a1_ctx,a2,ft_o1,ft_o2,ftbag},
+             kumo_m (NVIDIA Kumo Tabular, open weights), tabicl2, cat_base
+    ```
+    O notebook do autor (CC BY 4.0) reporta os LB das suas submisssoes:
+    ```
+    stack4 seed-42 (arquivo do Taeyang)       OOF 0.8311 (s42)   LB 0.82604
+    stack4 test media de 5 seeds              OOF 0.8280         LB 0.82253
+    kumo_m sozinho, media 5 seeds             OOF 0.8260         LB 0.81388
+    stack4 + TabICLv2 + Kumo-M (seed42)       OOF 0.8333 (s42)   LB 0.82230
+    stack4 + TabICLv2 + Kumo-M (5 seeds)      OOF 0.8292         LB 0.82090
+    ```
+    **Quatro tentativas, todas com OOF >= 0.828, todas ABAIXO de 0.82604.**
+    E a melhor de todas foi justamente a de **menor** OOF entre as de 5 seeds.
+    Isso e' a licao #228 medida por um terceiro independente, com 5 seeds e
+    bootstrap por grupo: **neste dataset o OOF nao ordena o LB, e o split 42 e'
+    o mais favoravel de todos** (0.8311 vs media 0.8280). O 0.82604 e' o maximo
+    honesto observado, e ele e' em parte sorte de split.
+
+239. **DENTRO DA FAIXA QUE IMPORTA, OOF ALTO PREDIZ LB BAIXO -- medido com 9
+    candidatos e agora com um terceiro independente.** A licao #228 dizia "gap
+    sistematico de -0.0087". O refinamento e' pior: **o gap e' maior justamente
+    para quem tem OOF maior.**
+    ```
+    candidato                        OOF      LB       gap
+    ours nest4                     0.82940  0.82277  -0.00663
+    ours ft thr515                 0.83182  0.82020  -0.01162
+    ours blend nest4+stack4        0.83228  0.82183  -0.01045
+    ours stack4 publico            0.83113  0.82604  -0.00509  <- melhor LB
+    pub stack4 5seed avg           0.82800  0.82253  -0.00547
+    pub s4+tabicl+kumo s42         0.83330  0.82230  -0.01100  <- MAIOR OOF
+    pub s4+tabicl+kumo 5seed       0.82920  0.82090  -0.00830
+    ours ft 3seed full             0.82756  0.82137  -0.00619
+    pub kumo_m 5seed               0.82600  0.81388  -0.01212
+    ```
+    ```
+    melhor OOF (0.83330) -> LB 0.82230   (rank ~74)
+    melhor LB  (0.82604) -> OOF 0.83113  (rank 122)
+    spearman na faixa OOF>=0.826 (n=9): rho=+0.317  p=0.41  -> sem ordenacao
+    ```
+    O candidato de **maior OOF** entre todos perde para o de OOF menor.
+    **Mecanismo:** os candidatos sao variantes do mesmo modelo; o que tem OOF
+    maior e' o que mais se ajustou ao *split* 42, e esse ajuste e' o que **nao
+    transfere**. Selecionar por OOF e' selecionar o vencedor da loteria do split.
+    **Consequencia operacional:** nao existe "melhorar o OOF" como estrategia
+    neste ponto. O unico criterio que se provou deterministico e' **reproduzir
+    hash de um artefato com score medido** (licao #237).
+
+240. **O bundle publico confirma: NENHUM candidato passa o MDE em 5 seeds. O teto
+    honesto medido e' 0.82604.** `src/public_bundle_probe.py` -> `reports/public_bundle_probe.json`:
+    ```
+    stack3 / stack4 nested OOF por seed (group-disjoint):
+       seed      stack3    stack4
+        42      0.829058   0.831128   <- MAIS FAVORAVEL
+       123      0.828138   0.829518
+      2026      0.828023   0.827102
+         7      0.821120   0.823651
+        99      0.830438   0.828828
+    media 5 seeds: stack3 0.827355 | stack4 0.828045
+    seed42 - media = +0.003083   -> o split 42 infla o stack4
+
+    candidatos vs stack4 (delta medio 5 seeds, com bootstrap por grupo):
+      stack4+kumo           +0.00087  5/5 seeds positivas  NAO passa MDE
+      stack4+tabicl2        +0.00055  4/5                   NAO passa MDE
+      stack4+cat            +0.00009  2/5                   NAO passa MDE
+      stack4+kumo+tabicl2   +0.00110  5/5                   NAO passa MDE
+      stack4+all_tp35       +0.00201  (so' 2 seeds: 7/99)   NAO passa MDE
+    busca gulosa em 5 seeds -> 0.829196 (+0.00115 sobre 0.828045)
+    MDE = 0.005119 -> maior ganho honesto e' 4.4x MENOR que o MDE
+    ```
+    E o autor do bundle **submeteu** 4 desses candidatos ao LB, todos com OOF
+    alto e todos **abaixo** de 0.82604 (licao #238). Logo o teto honesto nao e'
+    so' o do CV: e' o do **LB observado**, 0.82604.
+    **Fechamento:** nao existe candidato honesto que bata 0.82604 por margem
+    acima do ruido; o top-10 (0.83867) exige +0.01263 = 54 linhas, e a maior
+    alavanca honesta medida (gulosa) vale +0.00115 = ~5 linhas. Distancia e'
+    10x a alavanca.

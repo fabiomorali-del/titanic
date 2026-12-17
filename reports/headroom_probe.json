@@ -1,0 +1,420 @@
+{
+  "design": {
+    "champion": "colab_job/colab_runs/kaggle-ft-submit-nest4/outputs/oof.npz",
+    "seed": 20261217,
+    "reps": 40,
+    "min_n_cell": 40,
+    "n": 8693
+  },
+  "tetos_de_particao": {
+    "deck": {
+      "reps": 80,
+      "acc_mean": 0.5777720266850702,
+      "acc_sd": 0.005262604062487415,
+      "n_cells": 9
+    },
+    "deck_block": {
+      "reps": 80,
+      "acc_mean": 0.5993328732459167,
+      "acc_sd": 0.005580712699703134,
+      "n_cells": 27
+    },
+    "deck_block_side": {
+      "reps": 80,
+      "acc_mean": 0.6023406947319991,
+      "acc_sd": 0.005666120469899579,
+      "n_cells": 53
+    },
+    "deck_home_cryo": {
+      "reps": 80,
+      "acc_mean": 0.7035311709224752,
+      "acc_sd": 0.005138656829169228,
+      "n_cells": 24
+    },
+    "p_2bin": {
+      "reps": 80,
+      "acc_mean": 0.8291982976765585,
+      "acc_sd": 0.003950702331593437,
+      "n_cells": 2
+    },
+    "p_10bin": {
+      "reps": 80,
+      "acc_mean": 0.8280825856912812,
+      "acc_sd": 0.0031994882349663393,
+      "n_cells": 10
+    },
+    "p_50bin": {
+      "reps": 80,
+      "acc_mean": 0.8236484932137106,
+      "acc_sd": 0.00492921516786189,
+      "n_cells": 50
+    }
+  },
+  "intra_celula": {
+    "n_celulas": 45,
+    "menor_n": 53,
+    "taxa_auc_maior_que_meio": 1.0,
+    "celulas": [
+      {
+        "cell": "A_0_P",
+        "n": 117,
+        "taxa": 0.4359,
+        "acc": 0.8718,
+        "auc": 0.9171
+      },
+      {
+        "cell": "A_0_S",
+        "n": 139,
+        "taxa": 0.5468,
+        "acc": 0.8705,
+        "auc": 0.9459
+      },
+      {
+        "cell": "B_0_P",
+        "n": 291,
+        "taxa": 0.646,
+        "acc": 0.9553,
+        "auc": 0.982
+      },
+      {
+        "cell": "B_0_S",
+        "n": 303,
+        "taxa": 0.7822,
+        "acc": 0.9736,
+        "auc": 0.9958
+      },
+      {
+        "cell": "B_1_P",
+        "n": 62,
+        "taxa": 0.8065,
+        "acc": 0.9032,
+        "auc": 0.94
+      },
+      {
+        "cell": "B_1_S",
+        "n": 123,
+        "taxa": 0.7886,
+        "acc": 0.9593,
+        "auc": 0.9948
+      },
+      {
+        "cell": "C_0_P",
+        "n": 288,
+        "taxa": 0.5938,
+        "acc": 0.9583,
+        "auc": 0.99
+      },
+      {
+        "cell": "C_0_S",
+        "n": 286,
+        "taxa": 0.7867,
+        "acc": 0.9406,
+        "auc": 0.9827
+      },
+      {
+        "cell": "C_1_P",
+        "n": 53,
+        "taxa": 0.5094,
+        "acc": 0.9434,
+        "auc": 0.9786
+      },
+      {
+        "cell": "C_1_S",
+        "n": 120,
+        "taxa": 0.7083,
+        "acc": 0.9583,
+        "auc": 0.998
+      },
+      {
+        "cell": "D_0_P",
+        "n": 211,
+        "taxa": 0.4076,
+        "acc": 0.8152,
+        "auc": 0.9146
+      },
+      {
+        "cell": "D_0_S",
+        "n": 212,
+        "taxa": 0.4811,
+        "acc": 0.9009,
+        "auc": 0.964
+      },
+      {
+        "cell": "E_0_P",
+        "n": 180,
+        "taxa": 0.35,
+        "acc": 0.8444,
+        "auc": 0.9137
+      },
+      {
+        "cell": "E_0_S",
+        "n": 191,
+        "taxa": 0.3403,
+        "acc": 0.8063,
+        "auc": 0.8984
+      },
+      {
+        "cell": "E_1_P",
+        "n": 184,
+        "taxa": 0.337,
+        "acc": 0.875,
+        "auc": 0.9533
+      },
+      {
+        "cell": "E_1_S",
+        "n": 177,
+        "taxa": 0.3842,
+        "acc": 0.8249,
+        "auc": 0.9286
+      },
+      {
+        "cell": "E_2_P",
+        "n": 65,
+        "taxa": 0.3385,
+        "acc": 0.7846,
+        "auc": 0.8594
+      },
+      {
+        "cell": "E_2_S",
+        "n": 79,
+        "taxa": 0.4177,
+        "acc": 0.8481,
+        "auc": 0.9335
+      },
+      {
+        "cell": "F_0_P",
+        "n": 202,
+        "taxa": 0.4851,
+        "acc": 0.8515,
+        "auc": 0.9216
+      },
+      {
+        "cell": "F_0_S",
+        "n": 194,
+        "taxa": 0.4588,
+        "acc": 0.8505,
+        "auc": 0.9105
+      },
+      {
+        "cell": "F_1_P",
+        "n": 171,
+        "taxa": 0.345,
+        "acc": 0.8772,
+        "auc": 0.9231
+      },
+      {
+        "cell": "F_1_S",
+        "n": 181,
+        "taxa": 0.3094,
+        "acc": 0.8398,
+        "auc": 0.8896
+      },
+      {
+        "cell": "F_2_P",
+        "n": 195,
+        "taxa": 0.4256,
+        "acc": 0.8718,
+        "auc": 0.939
+      },
+      {
+        "cell": "F_2_S",
+        "n": 172,
+        "taxa": 0.5116,
+        "acc": 0.8372,
+        "auc": 0.9233
+      },
+      {
+        "cell": "F_3_P",
+        "n": 196,
+        "taxa": 0.4184,
+        "acc": 0.8878,
+        "auc": 0.9238
+      },
+      {
+        "cell": "F_3_S",
+        "n": 204,
+        "taxa": 0.6422,
+        "acc": 0.8676,
+        "auc": 0.9417
+      },
+      {
+        "cell": "F_4_P",
+        "n": 201,
+        "taxa": 0.3831,
+        "acc": 0.8756,
+        "auc": 0.9371
+      },
+      {
+        "cell": "F_4_S",
+        "n": 196,
+        "taxa": 0.5459,
+        "acc": 0.852,
+        "auc": 0.9226
+      },
+      {
+        "cell": "F_5_P",
+        "n": 178,
+        "taxa": 0.3764,
+        "acc": 0.8371,
+        "auc": 0.9024
+      },
+      {
+        "cell": "F_5_S",
+        "n": 171,
+        "taxa": 0.4211,
+        "acc": 0.8187,
+        "auc": 0.9244
+      },
+      {
+        "cell": "F_6_P",
+        "n": 175,
+        "taxa": 0.4114,
+        "acc": 0.8571,
+        "auc": 0.9311
+      },
+      {
+        "cell": "F_6_S",
+        "n": 204,
+        "taxa": 0.3971,
+        "acc": 0.8922,
+        "auc": 0.9472
+      },
+      {
+        "cell": "F_7_P",
+        "n": 120,
+        "taxa": 0.4417,
+        "acc": 0.7417,
+        "auc": 0.8657
+      },
+      {
+        "cell": "G_0_P",
+        "n": 196,
+        "taxa": 0.4541,
+        "acc": 0.6939,
+        "auc": 0.7626
+      },
+      {
+        "cell": "G_0_S",
+        "n": 227,
+        "taxa": 0.4317,
+        "acc": 0.6211,
+        "auc": 0.6827
+      },
+      {
+        "cell": "G_1_P",
+        "n": 200,
+        "taxa": 0.43,
+        "acc": 0.655,
+        "auc": 0.7104
+      },
+      {
+        "cell": "G_1_S",
+        "n": 214,
+        "taxa": 0.3692,
+        "acc": 0.6449,
+        "auc": 0.7332
+      },
+      {
+        "cell": "G_2_P",
+        "n": 227,
+        "taxa": 0.4758,
+        "acc": 0.696,
+        "auc": 0.774
+      },
+      {
+        "cell": "G_2_S",
+        "n": 216,
+        "taxa": 0.5648,
+        "acc": 0.7315,
+        "auc": 0.8061
+      },
+      {
+        "cell": "G_3_P",
+        "n": 215,
+        "taxa": 0.4512,
+        "acc": 0.7023,
+        "auc": 0.7713
+      },
+      {
+        "cell": "G_3_S",
+        "n": 223,
+        "taxa": 0.8924,
+        "acc": 0.9193,
+        "auc": 0.9345
+      },
+      {
+        "cell": "G_4_P",
+        "n": 208,
+        "taxa": 0.4952,
+        "acc": 0.6875,
+        "auc": 0.7518
+      },
+      {
+        "cell": "G_4_S",
+        "n": 192,
+        "taxa": 0.7708,
+        "acc": 0.8646,
+        "auc": 0.9062
+      },
+      {
+        "cell": "G_5_P",
+        "n": 224,
+        "taxa": 0.3839,
+        "acc": 0.6652,
+        "auc": 0.7835
+      },
+      {
+        "cell": "G_5_S",
+        "n": 210,
+        "taxa": 0.4857,
+        "acc": 0.7429,
+        "auc": 0.7838
+      }
+    ]
+  },
+  "licao_166": [
+    {
+      "bloco": 250,
+      "n_blocos": 35,
+      "chi2_cond_no_modelo": 8.45,
+      "dof": 34,
+      "p_cond_no_modelo": 0.9999976626235505,
+      "chi2_taxa_global": 104.82,
+      "p_taxa_global": 3.821775546698474e-09
+    },
+    {
+      "bloco": 500,
+      "n_blocos": 18,
+      "chi2_cond_no_modelo": 3.92,
+      "dof": 17,
+      "p_cond_no_modelo": 0.9995466588426386,
+      "chi2_taxa_global": 90.46,
+      "p_taxa_global": 5.0400612646936625e-12
+    },
+    {
+      "bloco": 1000,
+      "n_blocos": 9,
+      "chi2_cond_no_modelo": 1.8,
+      "dof": 8,
+      "p_cond_no_modelo": 0.9864577616921298,
+      "chi2_taxa_global": 79.6,
+      "p_taxa_global": 5.872835797262926e-14
+    }
+  ],
+  "verdicts": {
+    "campeao_oof": 0.8294,
+    "melhor_teto_entre_particoes": 0.8292,
+    "teto_classe_C_score": 0.8292,
+    "headroom_medido": -0.0002,
+    "oof_necessario_para_top10": 0.84483,
+    "gap_para_top10_em_oof": 0.01543,
+    "linhas_train_faltando": 134,
+    "linhas_test_faltando": 66,
+    "auc_global": 0.9239,
+    "auc_intra_celula_ponderada": 0.8924,
+    "celulas_com_n_min": 45,
+    "cobertura_celulas": 8393,
+    "headroom_cabe_no_objetivo": false,
+    "veredito": "FECHADO: o teto da classe C (regras sobre o score) fica abaixo do OOF necessario para top-10; nenhum pos-processamento da predicao fecha o gap"
+  }
+}
