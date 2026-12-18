@@ -4729,3 +4729,149 @@ marque como OBSOLETA e diga por que.
     licao 232 (portfolio de 10 vale ~26%) e com a 235 (o topo e' sondagem).
     **Regra: o unico caminho que ja' pagou e' achar artefato publico com LB
     publicado >= 0.82604. Nao e' modelagem; e' busca de artefato.**
+
+304. **STACKER LOCAL (kNN no espaco de features) — classe de funcao nunca
+    testada, resultado = ruido.** Todos os stackers anteriores eram GLOBAIS
+    (LR/HGB/RF/SVC aplicam a mesma funcao em todo o espaco). Testei um stacker
+    que reajusta o LR com pesos por vizinhanca (kNN nas features do passageiro,
+    group-disjunto, folds s42, pareado por fold):
+    ```
+    campeao (artefato publico)       0.831128
+    stack4 global                    0.831128
+    local K=400 shrink=1.0           0.832509  delta +0.001380
+    local K=400 shrink=0.5           0.832049  +0.000920
+    local K=150 shrink=0.5           0.831589  +0.000460
+    local K=50  shrink=1.0           0.825377  -0.005752
+    ```
+    Melhor delta +0.0014, **abaixo do MDE 0.005119**. A competencia dos membros
+    nao e' heterogenea em vizinhanca utilizavel: o ganho de um LR local e' do
+    tamanho do ruido. **Eixo "stacker local / competencia por regiao" FECHADO.**
+
+305. **BUNDLE NOVO AUDITADO: jayangupta00 (4 membros CatBoost/LightGBM) — 0 ganho.**
+    `spaceship-catboost-holdout-and-feature-ablation` entrega `own_oof.parquet`
+    (8693 linhas, fold, target) e `own_test.parquet` com 4 membros:
+    `frozen_cat650`, `cat7_features`, `lgb15_features`, `lgb31_features`.
+    Auditoria (tudo conferido):
+    ```
+    ids e target == train oficial ......... OK
+    folds group-disjoint .................. 0 de 6217 grupos cruzando folds
+    OOF standalone ........................ 0.818590 / 0.816749 / 0.814909 / 0.815944
+    concordancia binaria com stack4 ....... 92.5% / 92.5% / 91.5% / 91.3%
+    corr(Logit) com tp35 .................. 0.93-0.96 (familia GBDT ja' presente)
+    stack4 + celem (nested f42) ........... +0.000460 max (lgb31)
+    stack4 + todos os 4 ................... -0.001841
+    so' os 4 novos ........................ 0.818705
+    ```
+    **Nenhum passa o MDE.** O motivo: sao GBDTs, correlacionados 0.95 com o que
+    ja' existe no stack; o unico jeito que restava era um membro de familia
+    genuinamente diferente, e a correlacao de logit alta diz que nao e'.
+
+306. **BUNDLE NOVO AUDITADO: kalidenaiarys (7 arquivos npz de OOF/test) — 0 ganho.**
+    O output do kernel `kalidenaiarys/...tabpfn-catboost-lb-0-82534` contem 7
+    npz com `oof` + `test` (CatBoost/LightGBM com contexto, e variantes do
+    stack4). Medido nas MESMAS folds s42:
+    ```
+    confirmed_baseline .................. 0.831128  (100.0% concord. -> e' o stack4)
+    confirmed_spline_cat_equal .......... 0.832164  (99.7%) -> e' a propria variante do autor
+    confirmed_cat_stack ................. 0.832164  (99.5%)
+    confirmed_lgb_stack ................. 0.831934  (99.7%)
+    confirmed_spline .................... 0.831934  (99.5%)
+    cat_context_d8 ...................... 0.812493  (92.1% concord.) -> +0.001035
+    lgb_context ......................... 0.816404  (92.6% concord.) -> +0.000805
+    ```
+    Os `confirmed_*` sao variantes do stack4 (99.5-100% concordancia), nao
+    membros novos. Os dois genuinely novos (`cat_context_d8`, `lgb_context`)
+    dao +0.0010 e +0.0008 — **abaixo do MDE**. O autor registra LB 0.82534
+    (pior que o 0.82604 do stack4), coerente com o medido.
+
+307. **O ROTULO NAO E' DETERMINISTICO NAS FEATURES: checagem direta do gerador.**
+    Varredura de estrutura no rotulo (todas as 5 ordens de eixo):
+    ```
+    autocorrelacao de residuo (y-p): max|acf| = 0.020 (banda 2/sqrt(8693)=0.0215)
+      ordem arquivo    lag1 +0.011 ... max 0.013
+      CabinNum espacial lag1 -0.005 ... max 0.020
+      grupo depois pessoa      max 0.013
+      Age                      max 0.014
+    duplicatas exatas de feature vector (11 col): 17 chaves / 35 linhas,
+      82.4% concordantes (esperado se iid p=0.5: 97.1%) -> NENHUMA pureza
+    uniao de rotula dentro do grupo: 43.56% obs vs null permutado 37.02% (z=+5.16)
+      variancia da media de residuo por grupo: obs 0.03987 vs null 0.04570 (z=-3.21)
+      LOO-majority dentro do grupo adicionado ao modelo: -0.002829 -> NAO paga
+    ```
+    Leitura: existe correlacao de rotulo dentro do grupo (acima do null), mas
+    **o modelo ja' a absorve** (residuo intra-grupo abaixo do null) e a
+    LOO-majority nao adiciona nada. Nao ha' ordem/hash/repeticao no gerador que
+    um modelo possa explorar. **Eixo "estrutura do gerador" FECHADO.**
+
+308. **ERROS DE ALTA CONFIANCA (conf>=0.35) = 189 linhas (12.9% do erro) e sao
+    RUIDO IRREDUTIVEL, nao padrao.** Diagnostico:
+    ```
+    faixa conf       n     erros  taxa erro   % do erro
+    [0.00,0.02)    341       163    0.4780     11.1%
+    [0.02,0.05)    421       202    0.4798     13.8%
+    [0.05,0.10)    589       248    0.4211     16.9%
+    [0.10,0.20)   1012       376    0.3715     25.6%
+    [0.20,0.35)   1262       290    0.2298     19.8%
+    [0.35,0.45)   1687       145    0.0860      9.9%
+    [0.45,0.51)   3381        44    0.0130      3.0%
+    error alta conf = 189 linhas; 7 membros acertam 1-3% dessas linhas (todos erram juntos)
+    0 de 73 grupos multi-membro tem TODOS os membros em erro de alta confianca
+    direcao: FN=138, FP=51
+    perfil das 189: 83% CryoSleep=False; Casa 111 Earth/39 Mars/33 Europa;
+      gasto zero 36/189; missing por linha 0.36 vs 0.27 global
+    taxas por Deck: F 87/2794=3.1% | G 34/2559=1.3% | E 23/876=2.6%
+    por celula: 0.4-3.0%, SEM concentracao -> distribuicao uniforme
+    ```
+    **Nao existe sub-celula que separe os 189; os 7 membros concordam em errar.**
+    E' o teto do dado: o modelo esta' confiante e errado porque o rotulo nao
+    segue as features visiveis nesses pontos.
+
+309. **O SPLIT TRAIN/TEST E' ALEATORIO POR GRUPO — nao ha' ordenacao exploravel.**
+    ```
+    grupos em comum entre train e test ......... 0
+    alternancias treino/teste na sequencia ordenada de group id: 4087
+      esperado se aleatorio por grupo: ~4104  (corte daria 2)
+    fracao de grupos no teste por decil de group id: 0.334/0.337/0.316/0.338/
+      0.308/0.327/0.310/0.350/0.334/0.346  (uniforme)
+    ```
+    Nem corte no id, nem bloco, nem ordem de arquivo. Fechado.
+
+310. **PISO DE BAYES POR VIZINHO MAIS PROXIMO: estimador NAO e' valido aqui —
+    registrado para nao ser reusado.** Tentei estimar ruido irredutivel pela
+    discordancia de rotulo entre vizinhos (excluindo o grupo): discordancia
+    0.228 na faixa de distancia [0,0.3), 0.230 em [0.3,0.6), subindo com a
+    distancia; extrapolacao linear para d=0 -> 22.6% de ruido -> acc maxima
+    0.774. Isso CONTRADIZ a acc OOF medida (0.831). Logo a extrapolacao linear
+    e' invalida (a distancia 0 nao e' atingivel no espaco de 15 features, e a
+    relacao nao e' linear). **Nao citar como piso de Bayes.** O controle
+    intra-grupo (0.2275) mostra que mesmo o vizinho mais proximo tem ~23% de
+    discordancia; isso e' um limite do kNN, nao do dado.
+
+311. **ARITMETICA DA SELECAO COM A NOSSA PROPRIA DISTRIBUICAO (n=10 envios):**
+    ```
+    LB dos 10 envios: media 0.82202  sd 0.00161  (min 0.82020 max 0.82604)
+    LB sem o artefato publico (n=9): media 0.82157  sd 0.00083
+    corte top-10 = 0.83867 = 7.8 sd acima da nossa media
+    E[max de N] com sd 0.00088: N=10 0.82273 | N=40 0.82333
+      | N=100 0.82365 | N=250 0.82394
+    para E[max] >= 0.83867: N = infinito
+    se a diversidade subisse o sd para o SE binomial (0.00585):
+      N=250 -> E[max]=0.83711 (ainda abaixo)
+    ```
+    **Selecao nao alcanca o corte nem com 250 submissoes**, na nossa diversidade
+    atual. E o unico envio que subiu (0.82604) e' o que tinha LB publicado antes.
+    Consistente com as licoes 232 e 235.
+
+312. **O TOP-10 SÃO MAXIMOS SELECIONADOS — verificado no LB completo.**
+    ```
+    LB 2026-12-17: 2317+ times | mediana de submissoes no LB todo = 2
+    top-10: mediana 162 submissoes (min 40, max 593)
+      CADang 0.96539 N=1 | Calinescu 0.94061 N=593 | kyes_12 0.86088 N=214
+      chen532 0.84428 N=252 | wsthei 0.84124 N=219 | halfbearhalfshark 0.84054 N=63
+      halfmanhalfbear 0.84007 N=159 | Small Bytes 0.83984 N=125
+      刘子樱lzy 0.83937 N=165 | DorothyTODa 0.83867 N=40
+    corr(Spearman Score, SubCount) = +0.5477
+    ```
+    A assinatura do topo e' submissao massiva sobre o gabarito (licao 235); nao
+    e' modelagem. O tempo (40 a 593 subs) e' o recurso que nao temos e, pela
+    medicao 302/235, que nao vira ganho sem sondar o LB (vedado pela Section 10).
