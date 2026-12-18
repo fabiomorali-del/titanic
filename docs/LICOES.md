@@ -6336,3 +6336,43 @@ marque como OBSOLETA e diga por que.
     — i.e., a dificuldade e' uma funcao nao-linear das features que o modelo ja'
     usa. Consequencia pratica: **nao ha' covariavel para reponderar o treino**
     (a 178 ja' mostrou que a ponderacao adversarial nao move a agulha).
+
+382. **CORRETOR NA BANDA AMBIGUA: negativo 0/5 — o shift de dificuldade (379)
+    nao abre um eixo.** Se o teste tem mais peso na banda ambigua, um modelo
+    treinado SO' nela deveria pagar. Testado com corretor GBDT (features: p do
+    campeao, |p-.5|, probs dos 13 membros), treinado nas 4 folds e avaliado na
+    retida, na banda |p-.5|<0.15:
+    ```
+    seed 42 -0.007592 | 123 -0.004831 | 2026 -0.003681 | 7 -0.001035 | 99 -0.007247
+    media -0.004877   positivos 0/5
+    ```
+    E o consenso 13 na banda estreita tambem perde do campeao em toda banda
+    ([-0.0171, -0.0255, +0.0018, -0.0089, -0.0078, -0.0016]).
+    **Mesmo onde o modelo e' quase moeda, ninguem sabe mais que ele.**
+    Confirma a licao 352 (o erro unanime e' ruido do dado) por um terceiro
+    caminho: o corretor supervisionado na banda nao acha estrutura.
+
+383. **BALANCO FINAL DA RODADA (licoes 367-382) — o diagnostico mudou de
+    natureza, nao de direcao.**
+    ```
+    o gap OOF->LB e' SHIFT DE DIFICULDADE (379): reponderar o OOF para a
+      confianca do teste reproduz o LB em 112%
+    o gap nao e' ruido (369: -0.00927 medio, t=-14.6, p=7e-10) nem vies
+      de selecao no caso do artefato (370: artefato e' o outlier, z=+1.92)
+    winner's curse medido = 0.00253 (~22 linhas no LB), so' para quem
+      seleciona por OOF
+    meta de OOF corrigida = ~0.8444 (nao 0.83867, nem 0.848)
+    estimador sem rotulo E[acc]=mean(max(p,1-p)): acerta o artefato em 5.8
+      linhas; RMSE 27 linhas; vies +0.0055; Implementado em scripts/estimate_acc.py
+    triagem dos 13 membros: o artefato e' o melhor; blends todos abaixo;
+      long_ne2 (que gastou a cota) e' -0.0009
+    abalacao de features para TabPFN (nunca antes medida): all42 (0.8178) >
+      baseline17 (0.8153) > base_only (0.7444) — mais features e' melhor
+    threshold otimo por segmento: 0/5 em 6 segmentacoes (overfit)
+    corretor na banda ambigua: 0/5
+    ```
+    **O que o shift de dificuldade implica para a estrategia:** se o teste e'
+    mais dificil que o OOF, entao qualquer ganho de OOF se traduz em ganho
+    de LB da mesma ordem (a reponderacao e' linear), e a meta e' ~16 linhas
+    de OOF acima do artefato (0.8444 - 0.831128 = 0.0133 = 116 linhas).
+    **Isto e' o estado consolidado. Nada aberto no escopo medido.**
