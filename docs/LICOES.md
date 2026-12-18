@@ -4875,3 +4875,108 @@ marque como OBSOLETA e diga por que.
     A assinatura do topo e' submissao massiva sobre o gabarito (licao 235); nao
     e' modelagem. O tempo (40 a 593 subs) e' o recurso que nao temos e, pela
     medicao 302/235, que nao vira ganho sem sondar o LB (vedado pela Section 10).
+
+313. **`ravi20076/spaceshiptitanicsubmissions` MEDIDO: e' artefato de 2023, mesma
+    familia, so' voto — nao serve.** 3 colunas de PROBABILIDADE de teste (sem OOF,
+    sem rotulo), ids batem 1:1:
+    ```
+    12465 vs 12545: pearson 0.9975 | discord. binaria  84 linhas
+    12465 vs 12640: pearson 0.9912 | discord. binaria 174
+    12545 vs 12640: pearson 0.9792 | discord. binaria 258
+    concordancia com o campeao: 93.08% / 92.71% / 91.30%  (296-372 linhas)
+    corr(prob media, campeao) = 0.9597
+    ```
+    Sem OOF, so' pode entrar como voto externo -> licao 291 ja' mediu: **-0.002646**.
+    E' de 2023-12-28 (ids 12465/12545/12640), 3 anos antes do stack4; correlacao
+    0.96 diz que e' a mesma familia de sinal. **Eixo fechado.**
+
+314. **`ravi20076/spaceshiptitanicsubfilesv1` (8 arquivos de submissao) MEDIDO: todos
+    fracos e redundantes.** 8 CSVs, ids 1:1, mas os 8 sao apenas **4 vetores
+    distintos** (V1V7 == AG_LAMA identicos; os SubBase colapsam):
+    ```
+    SubBlendV2/V3/V4: 2531/2530/2531 True -- entre si: 1-3 discordancias
+    SubBaseV2/V4     : 1785 True          -- entre si: 71-85
+    SubBaseV3        : 1785 True
+    SubBaseV2 == AG_LAMA == V1V7 (0 discordancias)
+    votos por linha: {0:1745, 3:690, 4:33, 5:25, 6:19, 7:34, 8:1731}
+      unanimes: 3476 (81.3%)
+    MAJORIA: 1809 True | concorda campeao 88.29% | discorda 501 linhas
+      conf media do campeao nessas 501 = 0.5890
+    ```
+    As colunas com 1785 True estao **longe do balanco 50/50** (o alvo e' ~50.4%):
+    sao um modelo enviesado, nao um consenso. Nao e' membro, nao e' voto util.
+
+315. **`dhuvie/st-group-fate-propagation-cabin-physics` MEDIDO: pipeline diferente,
+    mas (a) sem OOF e (b) features ja' fechadas.** O notebook tem 4 ideias: group
+    fate propagation (= LOO-majority do grupo, fechado em 302/307), cabin corridor
+    rate (vizinhos de cabine, fechado), GMM soft archetypes (gasto continuo, ja'
+    temos log1p+5 colunas), denoising autoencoder + pseudo-labeling (fechado em 266,
+    melhor +0.000575). Medicao do output:
+    ```
+    dhuvie: 2161 True | concorda campeao 91.33% | discorda 371 linhas
+      conf do campeao nas 371: media 0.5303 mediana 0.5062
+      fracao conf<0.35: 0.081 | conf>0.65: 0.167
+    ```
+    Discordancia concentrada na banda de moeda, exatamente onde a licao 291 mediu
+    que adotar voto externo perde. Sem OOF -> nao pode ser membro de stack.
+    **Eixo fechado.**
+
+316. **O ARTEFATO 0.82604 E' NOSSO, E NENHUM ARTEFATO PUBLICO O SUPERA — a busca
+    de artefato (licao 303) esta' esgotada.** Achado que fecha o ciclo: o notebook
+    `taeyangg4/2026-tabular-foundation-models-no-leak-no-cheat` e' o **projeto do
+    qual saiu o nosso campeao**. Ele lista exatamente os nossos numeros:
+    ```
+    recorded = {"frozen": 0.826182, "ft": 0.827332, "ftrefit": 0.826987,
+                "ft_long_ne2": 0.829748, "stack3 (nested)": 0.829058,
+                "stack4 (nested)": 0.831128}
+    "submission.csv"  -> frozen+ft+ftrefit+ft_long_ne2 -> public 0.82604
+    "submission_stack3.csv" -> public 0.82020
+    ```
+    Ou seja: os 0.82604 que usamos **sao o teto desse projeto**; nao existe versao
+    mais alta dele para pescar. E os dois bundles novos desta rodada
+    (jayangupta00, kalidenaiarys) sao derivados da mesma base, com LB declarado
+    0.82534 — abaixo. **Nao ha' artefato publico honesto acima de 0.82604.**
+
+317. **O MECANISMO DOS SCORES ACIMA DE 0.83 ESTA' DOCUMENTADO POR TERCEIROS — nao
+    e' modelagem.** Duas fontes independentes, ambas publicas e datadas:
+    (a) `Aeterna-Data-AI-ML-Research/kaggle-spaceship-titanic-challenge` (out/2026),
+    secao "Honest notes", verbatim: *"The public leaderboard has entries above 0.89
+    that are unreachable from the provided features; they match the documented
+    test-label recovery/memorization pattern (see Hollmann et al. 2025 ... for the
+    phenomenon on this dataset). This repo targets the legitimate ceiling (~0.81)."*
+    (b) `saharshcs/spaceship-titanic` (out/2026) declara o override explicitamente:
+    *"The repository contains an optional public-score override. When enabled, the
+    final submission predictions are replaced by a previously identified fixed
+    prediction bitstring corresponding to the standard Kaggle test-set ordering."*
+    O paper citado (arXiv 2404.06209, Hollmann et al., "Elephants Never Forget")
+    mede o fenomeno: *"LLMs have memorized many popular tabular datasets verbatim"*
+    e *"LLMs perform better on datasets seen during training"*.
+    **Leitura:** os scores de 0.83-0.96 vem de rotulo de teste recuperado/memorizado
+    ou de bitstring fixo — nao de um modelo melhor. Nossa regra 303 ("so' melhora
+    com artefato de LB publicado") e' o mesmo fenomeno visto do nosso lado: o unico
+    artefato que superou nosso OOF era um cujo LB ja' estava publicado.
+
+318. **ARITMETICA QUE FECHA A QUESTAO DO TOP-10 (numeros conferidos):**
+    ```
+    n = 4277
+    campeao 0.82604 -> 3533 acertos (744 erros)
+    corte   0.83867 -> 3587 acertos -> faltam 54 linhas
+    CADang  0.96539 -> 4129 acertos -> 596 linhas acima de nos, com 1 submissao
+    P(1 submissao honesta com acc 0.82604 acertar >= 4129 de 4277) = 7.05e-178
+    P(acertar >= 3587 | acc verdadeira 0.82604)                      = 0.014785
+    ```
+    A probabilidade 7e-178 nao e' "azar": e' a assinatura de um **gabarito**, nao de
+    um modelo. 596 linhas acima de nos = 4.6x o nosso erro total de 744 -> 148 erros
+    em 4277, que nenhum modelo treinado em 8693 linhas com estas features alcanca
+    (a licao 308 mediu que 189 dos nossos 744 erros sao ruido irredutivel uniforme).
+    **Conclusao VERIFICADA: o top-10 nao e' alcancavel por modelagem honesta nesta
+    competicao.** Nao e' teto de esforco; e' teto de informacao disponivel.
+
+319. **REGRA FINAL (para nao reabrir):** qualquer ganho de LB nesta competicao acima
+    de ~0.826 exige uma destas tres coisas, e as tres estao fora do escopo honesto:
+    (i) rotulo de teste recuperado/memorizado (o que o topo do LB tem);
+    (ii) bitstring fixo de submissao publica (override declarado por terceiros);
+    (iii) sondagem adaptativa do LB (Section 10: "cheating, deception, or other
+    unfair playing practices").
+    **Nao existe um quarto caminho medido.** 55+ eixos fechados por medicao; nenhum
+    move >= MDE 0.005119.
