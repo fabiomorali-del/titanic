@@ -5180,3 +5180,38 @@ marque como OBSOLETA e diga por que.
     e (b) ter ~40-160 submissoes diversas para selecionar o maximo.** Nao e'
     preciso o gabarito. Isto reabre o objetivo e e' o oposto do que eu tinha
     concluido nas licoes 318-321 (que misturavam os 0.96 com o corte).
+
+329. **STACKING COM MEMBROS DIVERSOS (a acao que a licao 327 pedia) FOI MEDIDO
+    NO LB: 6/6 PIORAM. OOF nao compra LB fora da familia — e o artefato 0.82604
+    continua sendo o maximo.** Executado o plano aprovado (5 cotas de hoje +
+    C_kumo ja' enviado = 6 candidatos): cada um foi pre-registrado antes do
+    envio e o resultado real:
+    ```
+    ref      nome            OOF       LB       dif_art   LB-OOF
+    60068959 A_kali2_C1      0.832279  0.82487     13     -0.00741
+    60069007 B_todos_C03     0.832509  0.82347     89     -0.00904
+    60069033 G_todos_C1      0.831704  0.82347     91     -0.00823
+    60041299 C_kumo          0.831819  0.82253     61     -0.00929
+    60069071 E_gbdt_heavy    0.828368  0.81762    184     -0.01075
+    60069099 F_noft          0.829173  0.81646    189     -0.01271
+    60029831 ARTEFATO stack4 0.831128  0.82604      0     -0.00509
+    ```
+    Leitura medida:
+    - **6/6 abaixo do artefato 0.82604** (media 0.82140 = -19.8 linhas vs o
+      artefato). Binomial: P(6/6 abaixo | neutro) = 0.5^6 = 0.0156 -> o
+      stacking diverso piora o LB de forma **sistematica** (p=0.016).
+    - **OOF subiu (media 0.830975, max 0.832509), LB caiu (media 0.82140):**
+      confirmacao limpa de que o OOF destes membros e' otimista e nao transfere.
+    - **Dentro da familia diversa, OOF ordena o LB: Pearson r=+0.9486
+      (p=0.0039)** nas 6. Mas o artefato (OOF 0.831128, LB 0.82604) fica ACIMA
+      de todos: ele foi selecionado por LB pelo autor, nao por OOF.
+    - Nenhum candidato podia dar +54 linhas: o maximo teorico de cada um e' o
+      numero de linhas em que difere do artefato (13 a 189) e a fracao que vira
+      acerto e' ~metade. A expectativa pre-registrada era +5 linhas e ela se
+      pagou como ~-20: nem a direcao acertou.
+    **Conclusao operacional:** acumular submissao de candidato diverso **nao**
+    sobe o LB; o portfolio de clones (sd 0.00083) e' o regime real desta
+    competicao. A cota restante (1) NAO deve ser gasta: nao ha candidato com
+    expectativa acima de 0.82604. Se alguem do top-10 chegou la' com 40-160
+    submisssoes, foi com um modelo melhor de verdade que o nosso — nao com
+    selecao de clones.

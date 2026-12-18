@@ -23,5 +23,30 @@
     "ref": "60065128",
     "desc": "stack7 OOF-medio 5 seeds (condicao alinhada ao teste)",
     "at": "2026-12-18T11:04:34-03:00"
+  },
+  "fa0d8a6aaa4cf7814c252ad78309f196396150d9274a9f906625ff7136b64bbc": {
+    "ref": "60068959",
+    "desc": "DIVERSIDADE: stack4 + kali(cat_context_d8,lgb_context) C=1.0, OOF 0.832279, dif artefato 13",
+    "at": "2026-12-18T12:38:12-03:00"
+  },
+  "b3a08dd8c379dba735c6609ec523168cdf3368bc71c9fd96af59111eca8e4831": {
+    "ref": "60069007",
+    "desc": "DIVERSIDADE: stack4+todos os diversos (B_todos_C03), OOF pre-registrado",
+    "at": "2026-12-18T12:39:24-03:00"
+  },
+  "4715936e6d17045ec6e1cb3eace5704de72cfb2843bc0ce01ae5c855e946cf44": {
+    "ref": "60069033",
+    "desc": "DIVERSIDADE: stack4+todos os diversos (G_todos_C1), OOF pre-registrado",
+    "at": "2026-12-18T12:40:11-03:00"
+  },
+  "ba2337edf797f0abfb7c9fb10e2c99933f8cd59508b83fe30263f6b16e4ac2ba": {
+    "ref": "60069071",
+    "desc": "DIVERSIDADE: E_gbdt_heavy (familia GBDT/TabICL, OOF abaixo do campeao) \u2014 mapa de generalizacao",
+    "at": "2026-12-18T12:41:18-03:00"
+  },
+  "8c2aa3d4bce27caf5e98ea15c57ebe197cb1d8d8b52af37069c081c4a989bc8f": {
+    "ref": "60069099",
+    "desc": "DIVERSIDADE: F_noft (familia GBDT/TabICL, OOF abaixo do campeao) \u2014 mapa de generalizacao",
+    "at": "2026-12-18T12:42:09-03:00"
   }
 }
