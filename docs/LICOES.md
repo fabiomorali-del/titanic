@@ -4679,3 +4679,53 @@ marque como OBSOLETA e diga por que.
     **Regra:** ganho de OOF comprado SO' na banda de baixa confianca nao e'
     ganho. Antes de submeter, medir a fracao do delta que vem de linhas com
     `conf < 0.20` do modelo de referencia; se for ~100%, o LB nao vai seguir.
+
+302. **RETRATACAO DE UMA RETRATACAO: o gap OOF->LB E' ruido (a licao 290 estava
+    certa, e a "correcao" que eu ia fazer estava errada).** Cheguei a calcular
+    `n=10, gap medio -0.008799, sd 0.002857, SE 0.000904, t=-9.74, p=4e-6` e a
+    concluir "o gap e' sistematico, corr(OOF,gap)=-0.83, o OOF nao transfere".
+    **Errado por um motivo especifico:** os 10 pares compartilham O MESMO test
+    set de 4277 linhas. O erro de amostragem do LB e' COMUM a todos os pares,
+    entao ele NAO se cancela na media. Dividir o sd dos gaps por sqrt(10) mede
+    apenas a parte idiossincratica (as submissoes concordam em ~97-98% das
+    linhas), nao o erro do gap medio.
+    Null correto (bootstrap do OOF do campeao, pseudo-treino 8693 e pseudo-teste
+    4277 disjuntos, 20.000 reamostragens, hipotese "nenhum vies"):
+    ```
+    null do gap: media -0.000070 | sd 0.007938 | q025/q975 = [-0.015528,+0.015310]
+    gap observado (media das 10)  = -0.008799 -> z = -1.10, P(gap<=obs) = 0.1333
+    gap mais negativo observado   = -0.012625 -> P = 0.0568
+    gap do campeao                = -0.005088 -> P = 0.2626
+    ```
+    **O gap observado esta' DENTRO do null.** A licao 290 (gap nao distinguivel
+    de zero) permanece valida. O que e' verdade e' mais fraco: a dispersao entre
+    as nossas submissoes e' pequena (sd 0.0029) porque elas sao quase a mesma
+    predicao — isso e' falta de diversidade, nao prova de vies.
+    **Regra (a que vale):** ao comparar metricas medidas em conjuntos
+    DIFERENTES (OOF n=8693 vs LB n=4277), o null do gap e' dominado pela
+    variacao do conjunto comum a todas as comparacoes. Nunca usar
+    `sd(gaps)/sqrt(n_pares)` como erro do gap; simular o null reamostrando os
+    dois conjuntos. Aplicar o mesmo cuidado a qualquer "t pareado" futuro.
+
+303. **A regra que explica 10/10 submissoes nossas: so' melhoramos com artefato
+    de LB JA' PUBLICADO.** Inventario completo dos nossos 10 envios:
+    ```
+    tipo                       n    LB medio   LB min    LB max
+    OOF-selecionado (nosso)    8    0.82160    0.82020   0.82277
+    artefato com LB publicado  1    0.82604    0.82604   0.82604  (o campeao)
+    ```
+    Os 8 candidatos escolhidos por OOF caem TODOS em [0.82020, 0.82277]
+    (sd 0.00088). O unico que subiu tinha o LB conhecido ANTES de submeter e
+    caiu exatamente no valor declarado. **O OOF nao ordena nossos candidatos;
+    o LB publicado de um artefato externo ordena perfeitamente (n=1).**
+    Aritmetica da selecao com a nossa propria distribuicao (sd 0.00088):
+    ```
+    N=10 -> E[max]=0.82273 | N=40 -> 0.82333 | N=100 -> 0.82365 | N=250 -> 0.82394
+    alvo 0.83867 -> N = infinito
+    ```
+    **Nem 250 submissoes chegam.** A selecao so' funcionaria se a diversidade
+    subisse o sd de 0.00088 para perto do SE binomial (0.00585); nesse cenario
+    N=250 daria E[max]=0.83711 — ainda abaixo do corte. Consistente com a
+    licao 232 (portfolio de 10 vale ~26%) e com a 235 (o topo e' sondagem).
+    **Regra: o unico caminho que ja' pagou e' achar artefato publico com LB
+    publicado >= 0.82604. Nao e' modelagem; e' busca de artefato.**
