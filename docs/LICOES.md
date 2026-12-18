@@ -6059,3 +6059,31 @@ marque como OBSOLETA e diga por que.
     **Regra operacional que fica:** antes de gastar cota num candidato, exigir
     `delta OOF >= 0.002` (9 linhas) **e** p<0.05 no pareado — nao apenas
     "OOF maior que o artefato". O +7 era ruido e a cota foi gasta em ruido.
+
+367. **THRESHOLD OTIMO POR SEGMENTO: negativo em 6 segmentacoes, 0/5 seeds.**
+    Para cada segmento (deck, deck x cryo, deck x quartil de gasto,
+    zero x cryo x deck, planet x deck), escolhi o threshold que maximiza a
+    acuracia NAS 4 FOLDS DE TREINO e apliquei na fold retida:
+    ```
+    segmento          cells n>=30 | media delta   sd      positivos
+    deck                  9     8 |   -0.00439  0.00058    0/5
+    deck_cryo            17    16 |   -0.00465  0.00119    0/5
+    deck_q               25    21 |   -0.00313  0.00141    0/5
+    deck_cryo_q          33    26 |   -0.00442  0.00148    0/5
+    zero_cryo_deck       25    20 |   -0.00623  0.00076    0/5
+    planet_deck          24    16 |   -0.00389  0.00077    0/5
+    ```
+    **Negativo em todas, e o dano cresce com o numero de celulas** (-0.0031 com
+    21 celulas, -0.0062 com 20 celulas mas 3 eixos): e' overfit do threshold ao
+    ruido da fold de treino. Confirma a licao 159 (modelo calibrado, chi2 p=0.17)
+    e a 163 (bins de p nao cruzam 0.5). **Eixo fechado.**
+
+368. **ESCOLHER O MEMBRO DE MAIOR OOF ENTRE 13 E' WINNER'S CURSE: +7 linhas de
+    OOF viraram -14 no LB (licao 366).** O OOF de cada membro tem sd ~0.004
+    (sqrt(0.83*0.17/8693)); o maximo de 13 estimativas correlacionadas e'
+    enviesado para cima por uma fracao desse sd. O `tp35_ft_long_ne2` tinha
+    OOF 0.831934 (o maior dos 13) e LB 0.82277. **Regra: ao selecionar entre K
+    candidatos por OOF, o ganho tem de exceder o vies de max-de-K (~0.004 para
+    K=13), ou a selecao tem de ser aninhada (licao 347: 9 seletores honestos,
+    0.8269-0.8301, todos abaixo do artefato).** Foi o que a 366 exigiu depois:
+    `delta OOF >= 0.002` E `p<0.05` pareado, nao "OOF maior".
