@@ -4007,3 +4007,40 @@ marque como OBSOLETA e diga por que.
     A estrutura transdutiva (45.3% do teste em grupo multi) nao ajuda
     um modelo que ja' usa as features de grupo: o pseudo-rotulo so' reforca
     o que o proprio modelo ja' acredita (auto-confirmacao).
+
+267. **A familia Kumo (NVIDIA, `structured-data-models`) satura em `medium`:**
+    `large` nao bate `medium`. Medido nesta maquina com a API correta
+    (`TableTensor.from_pandas` + `infer_stypes` + `drop_columns`), 5-fold s42,
+    `num_estimators=8`, 20 features:
+    ```
+    size    OOF acc   AUC     corr com medium
+    large   0.827217  0.9193  0.9960
+    medium  0.829863  0.9197  (o kumo_m do bundle)
+    small   0.820545  0.9106  -
+    ```
+    `large` como 8o membro do stack: **-0.001495 (-13 linhas)**.
+    Correlacao 0.996 com o `medium` -> mesma familia, nao adiciona informacao.
+    O `kumo_m` do bundle foi treinado com "base 23-col"; testar as 42 features
+    completas de `src/features.py` e' o unico eixo que resta desta familia.
+
+268. **TabDPT (foundation model, ICLR 2025) nao e' familia nova de verdade.**
+    Instalado `tabdpt==1.3.2`, rodado 5-fold:
+    ```
+    seed 42: OOF 0.815599  AUC 0.9051
+    seed  7: OOF 0.812723  AUC 0.9031
+    ```
+    Como 8o/14o membro do stack: **-0.000575 / +0.000000**.
+    Causa: correlacao **0.943-0.977** com TODOS os membros existentes
+    (max com `tabicl2`, min com `tp35_ft_long_ne2`). Tres foundation models
+    diferentes (TabPFN, TabICL, TabDPT) produzem a mesma funcao no mesmo dado.
+
+269. **Limiar separado por estrato (singleton vs grupo multi) e' ruido — 3 seeds.**
+    Motivacao medida: o modelo acerta **0.8531 em grupos multi** vs **0.8183 em
+    singleton** (3.5 pontos). Ainda assim, calibrar o threshold por estrato
+    (aprendido no fold-treino, varrendo 0.30-0.70) da':
+    ```
+    s42: 0.833199 (-0.000690) | s7: 0.826067 (+0.000460) | s99: 0.826182 (-0.003911)
+    ```
+    1/3 positivo, media negativa. O desequilibrio de acerto por estrato e'
+    real mas o limiar 0.5 ja' e' otimo em ambos: a diferenca de acerto vem da
+    **dificuldade**, nao de um vies de calibracao corrigivel por threshold.
