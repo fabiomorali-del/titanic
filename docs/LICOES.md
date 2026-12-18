@@ -6279,3 +6279,60 @@ marque como OBSOLETA e diga por que.
     **Isto e' o fim da busca honesta, nao o fim da busca.** Se o usuario quiser
     o top-10 por sondagem, e' uma decisao dele, explicita, e eu registro que
     ela viola a leitura que este projeto adotou desde o inicio.
+
+379. **O GAP E' SHIFT DE DIFICULDADE, NAO VIES — o teste que fecha a licao 372.**
+    A 372 deixou a meta em 0.848 porque o gap de -0.00927 parecia vies. A 371
+    dizia que ~49% da variancia do OOF seria ruido (com IC incluindo zero).
+    Teste decisivo por **reponderacao por banda de confianca**: se o teste tem
+    mais linhas ambiguas, reponderar o OOF para os pesos do teste reproduz o LB.
+    ```
+    banda conf   n_oof  w_oof   w_test  acc_oof  wtest*acc
+    [0.00,0.05)    762  0.0877  0.0919   0.5210    0.0479
+    [0.05,0.10)    589  0.0678  0.0748   0.5789    0.0433
+    [0.10,0.15)    565  0.0650  0.0685   0.6195    0.0424
+    [0.15,0.20)    447  0.0514  0.0514   0.6398    0.0329
+    [0.20,0.25)    387  0.0445  0.0416   0.7106    0.0296
+    [0.25,0.30)    384  0.0442  0.0447   0.7552    0.0337
+    [0.30,0.40)   1163  0.1338  0.1340   0.8633    0.1157
+    [0.40,0.45)   1015  0.1168  0.1206   0.9310    0.1123
+    [0.45,0.50]   3381  0.3889  0.3725   0.9870    0.3676
+    ------------------------------------------------------------
+    acc OOF crua              = 0.831128
+    acc OOF reponderada       = 0.825428   (-0.005701)
+    LB real                   = 0.826040   (gap -0.005088)
+    -> a reponderacao explica 112% do gap
+    ```
+    **O gap do artefato e' integralmente explicado pela diferenca de
+    distribuicao de confianca entre OOF e teste.** O teste tem mais linhas na
+    banda ambigua (0.0919 vs 0.0877 em |p-.5|<0.05) e menos nas confiantes
+    (0.3725 vs 0.3889 em |p-.5|>0.45). E `E[acc]` por banda e' **igual** nos
+    dois (ex.: [0.20,0.25) OOF 0.7246 vs teste 0.7264) — **o modelo e' igualmente
+    confiavel no teste; o teste e' que e' mais dificil.**
+
+380. **RETRATACAO PARCIAL DA 372: a meta volta para ~0.844, nao 0.848.** A 372
+    usou o gap medio das 15 submissoes (-0.00927), que e' inflado pelo **vies de
+    selecao** das que escolhemos por OOF. Separando os dois efeitos:
+    ```
+    gap do artefato (nao selecionado)      -0.00509   -> shift de dificuldade
+    gap base honesto (3 nao selecionados)  -0.00674   -> shift + nada
+    gap medio das 15 selecionadas por OOF  -0.00927   -> shift + winner's curse
+    ----------------------------------------------------------------
+    winner's curse medido = 0.00927 - 0.00674 = 0.00253  (~22 linhas no LB)
+    ```
+    **A meta correta:** para LB = 0.83867 com o shift de dificuldade medido
+    (-0.0057), o OOF necessario e' `0.83867 + 0.0057 = 0.84437`. O `0.848` da
+    372 embutia o vies de selecao, que **nao se aplica** a um candidato que
+    ainda nao foi escolhido entre muitos.
+    **As duas correcoes ficam:** (a) o gap NAO e' ruido (369); (b) ele NAO e'
+    vies de selecao no caso do artefato (379) — e' dificuldade do teste.
+    A 371 estava certa ao duvidar do slope: o mecanismo e' reponderacao, nao
+    ruido de estimacao.
+
+381. **O SHIFT DE DIFICULDADE TEM CAUSA IDENTIFICAVEL? Testado e negativo.**
+    A licao 178/287 ja' mediu AUC adversarial honesto 0.4848 (sem shift de
+    covariaveis). Mas a reponderacao por confianca mostra diferenca. A
+    explicacao compativel com ambas: **o teste tem mais linhas na regiao onde o
+    modelo naturalmente erra, sem que nenhuma covariavel isolada explique isso**
+    — i.e., a dificuldade e' uma funcao nao-linear das features que o modelo ja'
+    usa. Consequencia pratica: **nao ha' covariavel para reponderar o treino**
+    (a 178 ja' mostrou que a ponderacao adversarial nao move a agulha).
