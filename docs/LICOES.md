@@ -5821,3 +5821,56 @@ marque como OBSOLETA e diga por que.
     vies fraco e sistematico (linhas F/Mars com gasto zero, ausentes do pool
     e do campeao), mas o vies nao domina o rotulo. E' o maximo que os dados
     permitem: um sinal de 40% de acerto nao e' um sinal de flip.
+
+356. **A "ASSINATURA" DO ERRO (AUC 0.78) E' A PROPRIA CONFIANCA DO CAMPEAO — nao
+    e' feature nova, e por isso nao ha' o que corrigir.** Decompondo o adversarial
+    da licao 355 (mesmo protocolo honesto, 5-fold):
+    ```
+    so' as 42 features        AUC = 0.7849
+    so' champ_p + champ_conf  AUC = 0.8215   <- MELHOR
+    features + confianca      AUC = 0.8217   <- nada a mais
+    ```
+    **As features acrescentam ZERO sobre a confianca do modelo.** O sinal que eu
+    achei "novo" era o campeao dizendo, pela sua propria probabilidade, onde
+    estava inseguro — informacao que ja' temos e que nao e' corrigivel (o modelo
+    ja' usa toda ela: e' o que produz o p).
+    Top features por permutation importance (sem confianca):
+    ```
+    log_Service +0.127 | HomePlanet +0.119 | TotalSpend +0.040
+    Sector +0.033 | CabNum +0.031 | log_Consumption +0.027
+    ```
+    `log_Service` e `HomePlanet` sao as duas que mais separam erro de acerto —
+    mas com AUC 0.785 sozinhas, e 0.8215 so' com a confianca, o maximo
+    exploravel e' exatamente o que o campeao ja' faz.
+    **Consequencia: o eixo "corrigir o erro residual" fecha por decomposicao.**
+    Nao existe informacao nas features que o campeao nao tenha usado; o que ele
+    nao tem e' o rotulo. A calibracao da licao 355 (err real satura em 0.40) e'
+    o mesmo fato visto pelo outro lado.
+
+357. **ESTADO HONESTO DO PROJETO DEPOIS DAS DUAS FRENTES + 6 EIXOS NOVOS
+    (licoes 345-356).** Nenhum candidato novo com expectativa > 0.82604.
+    ```
+    eixo medido                                  resultado
+    -------------------------------------------  ---------------------------------
+    spread por features disjuntas (5x3)          discord 0.33 mas acc 0.58-0.80 (inutil)
+    spread por familia+features (30 GBDT)        discord 0.0558 = a dos membros
+    correlacao de erro controlando acc           TabPFN 0.725 vs GBDT 0.754 -> igual
+    lotes max-de-N (47 reais, sim honesta)       P(corte)=0.000-0.035; OOF max 0.83182
+    seletores honestos (9)                       0.8269-0.8301
+    gate condicional as features                 -0.000759 vs artefato (1/5, p=0.35)
+    meta-modelo sobre 78 probs + features        -0.000529/-0.000621 (p=0.37/0.35)
+    flip por celula de alto erro                 -0.072 a -0.089
+    quorum honesto (voto sem rotulo)             -0.0002 a -0.0026 em todo thr
+    adversarial de erro + flip                   AUC 0.78 mas err_real satura 0.40
+    decomposicao do adversarial                  confianca do campeao = 100% do sinal
+    spread no TESTE                              0.0359 (rho implicito ~0.85)
+    ```
+    **A simulacao da licao 353 fecha a aritmetica:** com rho ~0.85, `P(max>=corte)`
+    e' 0.28 para N=40 e 0.33 para N=80. **O campo do LB inteiro joga esse jogo:**
+    13 times de 2380 tem nsub>=160, e e' essa a fracao que compra o corte
+    (licao 354). Nao ha' modelo melhor disponivel — ha' mais bilhetes no mesmo rho.
+    **O que a regra 324 obriga a dizer:** nao digo que 0.83867 e' inalcancavel.
+    Digo que **todo eixo que produz um candidato honesto foi medido e nenhum
+    passou de 0.8319 em OOF** (o artefato e' 0.831128). O caminho que resta
+    fora do escopo medido e' o que a licao 328 ja' isolou: gabarito/memorizacao
+    (a cauda 0.86-0.96 com N=1-4), vedado pelas regras da competicao.
