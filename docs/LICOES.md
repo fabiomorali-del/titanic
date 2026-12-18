@@ -4382,3 +4382,51 @@ marque como OBSOLETA e diga por que.
     o 42-feature se beneficia do vazamento porque carrega agregados de grupo.
     Confirmacao independente da licao 285: o full42 e' fruto do vazamento que
     os agregados de grupo criam. Nao reabre o eixo de features.
+
+289. **RETRATACAO DA 288: o desenho do projeto NAO tem vazamento de grupo. A 288
+    mediu um vazamento que nao existe no CV real.** Ao investigar a 287 descobri
+    que os arquivos `/tmp/sn/folds/folds_s{seed}.csv` — usados por TODOS os
+    membros do stack — sao `StratifiedGroupKFold` (sha256 `8b8d8882...`, ja
+    registrado na licao 3340). Verificado diretamente:
+    ```
+    grupos multi-membro: 1412
+    grupos com membros em >1 fold: 0  (nas 5 seeds: 42, 123, 2026, 7, 99)
+    ```
+    Ou seja: **nenhum grupo cruza folds no desenho real**, exatamente como
+    nenhum grupo cruza train/test. A comparacao da 288 (`StratifiedKFold` puro
+    contra `GroupKFold`, ambos construidos por mim na hora) mediu a diferenca
+    entre dois desenhos que o projeto NAO usa. O numero -0,002991 / +0,002761
+    esta correto como medicao de `StratifiedKFold` vs `GroupKFold`, mas
+    **nao se aplica ao CV do projeto**.
+    **Consequencia:** a 285 (full42 pior que baseline23) NAO pode ser explicada
+    por "full42 se beneficia do vazamento" — porque nao ha vazamento. O full42 e'
+    pior por outro motivo (features espaciais/relativas sao ruido para o GBDT),
+    que ja era a leitura original da 285. A 288 fica registrada como medicao
+    valida de um fenomeno irrelevante para este projeto.
+    **Regra:** antes de atribuir um delta a "vazamento de grupo", verificar o
+    gerador das folds (`sha256` + teste direto de grupos por fold), nao o nome do
+    splitter. `StratifiedKFold` no codigo de uma sonda nao significa que o CV do
+    projeto seja `StratifiedKFold`.
+
+290. **O gap OOF->LB NAO e' estatisticamente distinguivel de zero. Nunca foi.**
+    Com os pares OOF/LB conhecidos (4 submissoes distintas; 59778998 e 59778960
+    sao o mesmo arquivo e contam uma vez):
+    ```
+    59778998  OOF 0.82756  LB 0.82137  gap -0.006190
+    59818774  OOF 0.83182  LB 0.82020  gap -0.011620
+    60026263  OOF 0.83228  LB 0.82183  gap -0.010450
+    60029831  OOF 0.831128 LB 0.82604  gap -0.005088
+    ```
+    Erro de amostragem de CADA lado, na escala do problema:
+    ```
+    SE do LB  (binom, p=0.826, n=4277)  = 0.005797
+    SE do OOF (binom, p=0.831, n=8693)  = 0.004018
+    SE combinado de uma comparacao       = 0.007053
+    gap medio -0.00791 = 1.12 SE combinados -> p bilateral 0.26
+    ```
+    **O gap medio nao passa de 1,2 desvios.** O sinal de consistencia (4/4
+    negativas, p=0.0625 por teste de sinais) sugere um vies pequeno e real, mas
+    a MAGNITUDE que eu vinha tratando como fato (-0,00837) esta dentro do ruido
+    de amostragem. **Regra:** nao usar o gap OOF->LB como quantidade conhecida.
+    Ele nao justifica nenhum desenho, e qualquer estrategia baseada em
+    "compensar o gap" estaria calibrando contra ruido.
