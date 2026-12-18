@@ -5559,3 +5559,42 @@ marque como OBSOLETA e diga por que.
     Limite honesto desta via: nosso spread medido e' 0.60x o binomial (licao
     334) e cada lote consome cota (10/dia). Para P>=0.5 com spread binomial
     precisariamos de ~N=40 candidatos genuinamente diversos por lote.
+
+345. **O PLANO DE LOTES FOI MEDIDO E NAO COMPRA O CORTE — disparado nos 47
+    candidatos reais (13 membros x 5 seeds = 47 predicoes OOF).** Simulacao
+    honesta: metade A escolhe por OOF, metade B mede; 200 repeticoes.
+    ```
+    k= 1: E[acc_B]=0.82716  P(>=0.83867)=0.000
+    k= 2: 0.82773  0.005 | k= 3: 0.82868  0.005 | k= 5: 0.82960  0.020
+    k=10: 0.83034  0.015 | k=20: 0.83156  0.030 | k=40: 0.83246  0.025
+    k=65: 0.83225  0.035
+    ```
+    Escolhendo 1 por OOF (o que de fato temos): **E[acc_B] = 0.82695 ± 0.00371,
+    P(>=0.83867) = 0.0000**. Mesmo com 47 candidatos, o maximo nao passa de
+    0,8325 — o corte esta' a +0,0061 de distancia do teto do que temos.
+    **Razao:** os 47 candidatos sao clones. Discordancia par a par 0,0545 (max
+    0,0875) contra 0,29 se independentes. O maximo de N clones converge para o
+    mesmo limite.
+    **Preco do max-de-N em OOF (guloso, OTIMISTA — ve o OOF inteiro):** melhor
+    single 0,82998; melhor blend de 8 = 0,83182; nunca passa de 0,83182.
+    Contra o OOF do artefato 0,831128 (reproduzido), **nao ha' ganho**.
+
+346. **O ORACULO DO POOL E' 0,9172 — e ele mostra onde esta' a informacao que
+    falta.** Linhas em que ALGUM dos 47 candidatos acerta: 7973/8693 = 0,917175.
+    Linhas em que NENHUM acerta: 720 (0,0828) = erro irredutivel do pool.
+    ```
+    oraculo linha-a-linha (47 candidatos) = 0.917175
+    corte top-10                          = 0.838670
+    escolha por OOF (real)                = 0.827-0.832
+    distancia real -> oraculo             = +0.085
+    ```
+    Por membro (5 seeds): cat_base 0,8722; kumo_m 0,8643; tabicl2 0,8490;
+    tp35_frozen 0,8612; tp35_ft 0,8727; tp35_ft_long_ne2 0,8887; tp35_ftrefit
+    0,8673 — todos bem acima do corte! **Ou seja: o pool TEM a informacao; o que
+    nao existe e' um seletor honesto que a cose.**
+    Isto e' o mesmo que a licao 328 ja' dizia dos 7 membros (oraculo 0,880939):
+    a informacao esta' la'; sem rotulo de teste, nao ha' cola.
+    **O plano de lotes, como estrategia ("acumular e escolher o maximo"),
+    morre aqui por medicao.** O que sobra e' a pergunta da licao 344: gerar
+    candidatos **fortes E com spread** (nao clones) — unico jeito de o max-de-N
+    subir sem oraculo.
