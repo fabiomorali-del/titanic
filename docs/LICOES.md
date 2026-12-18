@@ -4044,3 +4044,42 @@ marque como OBSOLETA e diga por que.
     1/3 positivo, media negativa. O desequilibrio de acerto por estrato e'
     real mas o limiar 0.5 ja' e' otimo em ambos: a diferenca de acerto vem da
     **dificuldade**, nao de um vies de calibracao corrigivel por threshold.
+
+270. **TabPFN fine-tune LOCAL: a capacidade existe (`FinetunedTabPFNClassifier`),
+    mas nesta maquina (RTX 3050 6GB) e' inviavel como eixo de medicao.**
+    - GPU: `ctx=500` cabe (17s), `ctx>=1000` da' OOM intermitente (o processo
+      do modelo precisa ~5GB so' de contexto). `ctx=3000` rodou 3x mas com
+      acuracia IDENTICA (0.8160) -> o FT nao estava aprendendo com 1 epoca.
+    - CPU: `ctx=4000, epochs=8` roda em **26 min/fold** (1567s). Resultado do
+      fold 1: **acc 0.8183, AUC 0.9137** vs 0.8160 sem FT.
+    Com n=1739 no fold, SE ~= 0.0092 -> o "+0.0023" e' **inconclusivo**.
+    5 folds x 3 seeds = 6.5h para um teste que o SE nao resolve.
+    Registrado como capacidade existente e nao como ganho.
+
+271. **O gap OOF->LB NAO e' distribution shift nem prior shift. Medido:**
+    - Distribuicoes train vs test quase identicas: frac_single 0.5527 vs 0.5471,
+      grp_size 2.036 vs 1.997, age_nan 0.0206 vs 0.0213, spend0 0.420 vs 0.422.
+      As unicas diferencas >5% relativo sao em features RARAS
+      (`VIP` 0.0229 vs 0.0173, `CryoSleep` NaN 0.025 vs 0.0217) e ambas
+      apontariam LB **maior** que OOF, nao menor.
+    - Prior shift: o stack prediz pos=0.5034 no OOF vs prior real 0.5036 ->
+      calibrado. Forcar o threshold para igualar o prior: -2 / +0 / +1 linhas.
+      Varredura 0.44-0.57: melhor +0.0010 (s99), negativo nas outras.
+    - Confianca OOF vs test: **identica** (|p-.5| medio 0.3242 vs 0.3230).
+      Os 13 membros predizem 0.516 de positivos no teste vs 0.508 no OOF, mas
+      isso e' 0.5 desvio padrao da contagem esperada (4277*0.008=34 linhas).
+    Conclusao: o gap e' **do desenho**, nao de covariate/prior shift. A
+    explicacao que sobra e' a de 265: o OOF foi usado para ESCOLHER, e a
+    escolha nao transfere.
+
+272. **Selecao por SINGLETON nao reordena os membros (hipotese refutada).**
+    Suspeita: OOF de grupos multi inflado por colegas de grupo no train
+    (45% das linhas). Medido por membro, acc singleton vs multi:
+    ```
+    gap multi-singleton = +0.0291 a +0.0364 em TODOS os 13 membros
+    ranking por OOF total : tp35_ft_long_ne2, tp35_ft_o1, tp35_a1_ne2, ...
+    ranking por SINGLETON : tp35_a1_ne2, tp35_ft_long_ne2, tp35_a1_ctx, kumo_m
+    ```
+    O gap e' uniforme (~0.033) e nao muda a conclusao: e' **dificuldade**, nao
+    vazamento — confirmado pelo `reports/groupkfold_probe.json`, onde GroupKFold
+    custa apenas -0.0036 (IC95 [-0.0087, +0.0016], p=0.19).
