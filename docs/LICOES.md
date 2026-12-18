@@ -5086,3 +5086,54 @@ marque como OBSOLETA e diga por que.
     nunca sobe; selecionar diversos sobe.
     **Eixo novo, honesto e no escopo: construir portfolio com diversidade REAL
     (discordancia pairwise 3-8%, nao 1-2%) e selecionar por LB.**
+
+326. **CORRECAO DA LICAO 325 (que usou E[max] estimado por formula) — simulacao
+    medida do max de N submissoes independentes:**
+    ```
+    acc verdadeira p=0.8216 (media dos 8 clones OOF-selecionados):
+      N=  6: E[max]=0.82905  P(max>=0.83867)=0.0118
+      N= 10: E[max]=0.83053  P(max>=0.83867)=0.0187
+      N= 40: E[max]=0.83413  P(max>=0.83867)=0.0645
+      N= 63: E[max]=0.83514  P(max>=0.83867)=0.0920
+      N=125: E[max]=0.83662  P(max>=0.83867)=0.1963
+      N=159: E[max]=0.83705  P(max>=0.83867)=0.2300
+    acc verdadeira p=0.82604 (o campeao):
+      N=  6: E[max]=0.83337  P(max>=0.83867)=0.0815
+      N= 40: E[max]=0.83845  P(max>=0.83867)=0.4522
+    ```
+    **O que decide nao e' so' N: e' a acc verdadeira p.** Com p=0.8216, 159
+    submissoes dao P=23%; com p=0.82604, 40 dao P=45%. Logo as duas coisas que
+    importam, por ordem: **(1) acc verdadeira mais alta que 0.82604; (2) N
+    (submissoes)**. A regra 324 continua valendo: parei de usar teto como
+    resposta. Mas o caminho honesto para o corte exige primeiro um modelo
+    **melhor de verdade**, nao so' mais clones.
+
+327. **MATRIZ DE DIVERSIDADE DOS CANDIDATOS DISPONIVEIS (discordancia pairwise
+    no teste, 25 vetores).** O regime que temos e' de clones; o util e' a cauda
+    de discordancia 6-12%. Por ordem de discordancia com o campeao:
+    ```
+    rsub_SubBaseV2      12.18%  (521 linhas)  -> 1785 True, enviesado, fraco
+    rsub_SubBlendV2      9.84%  (421)         -> 2531 True
+    ravi_12640           8.70%  (372)         -> 2023 artefato, sem OOF
+    dhuvie               8.67%  (371)         -> sem OOF, features fechadas
+    jay_lgb31_features   8.25%  (353)         -> COM OOF, GBDT
+    jay_lgb15_features   8.11%  (347)         -> COM OOF, GBDT
+    ravi_12545           7.29%  (312)         -> sem OOF
+    kali_cat_c           6.94%  (297)         -> COM OOF (cat_context_d8)
+    ravi_12465           6.92%  (296)         -> sem OOF
+    jay_frozen_cat650    6.62%  (282)         -> COM OOF
+    kali_lgb_c           6.59%  (282)         -> COM OOF (lgb_context)
+    tabicl2              6.41%  (274)         -> COM OOF, TabICLv2 (fora da familia GBDT)
+    cat_base             6.24%  (267)         -> COM OOF, CatBoost 23-col
+    jay_cat7_features    6.20%  (265)         -> COM OOF
+    kumo_m               3.86%  (165)
+    tp35_*               1.2-3.3%             -> 11 membros TabPFN = clones do stack4
+    ```
+    **Leitura correta:** os "membros" da familia TabPFN (11) sao clones (1-3%
+    de discordancia); a diversidade real esta' em `tabicl2`, `cat_base`,
+    `kumo_m`, nos 4 GBDTs `jay_*` e nos 2 `kali_*`. 7 dos candidatos genuinamente
+    diversos tem OOF completo e podem entrar em stack; os 5 sem OOF nao podem.
+    **O erro que cometemos ate' aqui foi empilhar 11 clones TabPFN (discordancia
+    1-3%) — o stack4 e' 4 clones.** O eixo que sobra, honesto: **stacker sobre
+    membros GENUINAMENTE diversos** (nao 4 clones) e/ou selecao por LB de
+    candidatos diferentes de verdade.
