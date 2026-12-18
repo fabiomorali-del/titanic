@@ -18,5 +18,10 @@
     "ref": "60029831",
     "desc": "public stack4 (frozen+ft+ftrefit+ft_long_ne2, CC BY 4.0) byte-identical to author 0.82604 artifact",
     "at": "2026-12-17T19:25:34-03:00"
+  },
+  "1d20498e1e778ad92f4a7a7c94c445e7e4711c2a88c4c3d6b63bdd9c75f97033": {
+    "ref": "60065128",
+    "desc": "stack7 OOF-medio 5 seeds (condicao alinhada ao teste)",
+    "at": "2026-12-18T11:04:34-03:00"
   }
 }

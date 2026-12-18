@@ -4656,3 +4656,26 @@ marque como OBSOLETA e diga por que.
     (1 modelo vs media de 5), o stacker aprende numa escala e decide noutra.
     Alinhar as condicoes (promediar o OOF por seed) e' um eixo de stacking
     que ninguem havia testado — e e' barato: nao muda modelo, so' a entrada.
+
+301. **O CANDIDATO DO ALINHAMENTO DE CONDICAO FALHOU NO LB: 0.82207 (-17 linhas).
+    A licao 300 continua correta como MEDICAO, mas nao transfere.** Submetido
+    `60065128`:
+    ```
+    campeao     60029831: OOF 0.831128  LB 0.82604  gap -0.005088
+    candidato7  60065128: OOF 0.834695  LB 0.82207  gap -0.012625
+    OOF +0.003567 -> LB -0.003970 (-17 linhas)
+    ```
+    Das 101 linhas trocadas, o ganho liquido foi **-17**: taxa de acerto nas
+    trocas ~41.6% (abaixo da moeda de 50%). O ganho esperado (+4 a +5 linhas)
+    nao apareceu.
+    **Diagnostico:** as 101 trocas estavam TODAS em conf<0.20 do campeao
+    (media 0.0211) — a banda que o projeto ja' mediu acertar ~0.52 no train.
+    Mas no TESTE elas acertam ~0.42. O ganho de OOF (+0.0046) foi comprado
+    inteiramente nessa banda, e a banda nao transfere: e' exatamente onde o
+    OOF e o LB divergem.
+    **Confirmacao da licao 273 com n=10:** `corr(OOF,LB)` continua ~0. O melhor
+    OOF do projeto (0.834695) agora deu o **3o pior LB** (0.82207). O ranking
+    de OOF e' ativamente anti-correlacionado com o LB neste dataset.
+    **Regra:** ganho de OOF comprado SO' na banda de baixa confianca nao e'
+    ganho. Antes de submeter, medir a fracao do delta que vem de linhas com
+    `conf < 0.20` do modelo de referencia; se for ~100%, o LB nao vai seguir.
