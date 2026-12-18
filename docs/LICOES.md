@@ -4430,3 +4430,85 @@ marque como OBSOLETA e diga por que.
     de amostragem. **Regra:** nao usar o gap OOF->LB como quantidade conhecida.
     Ele nao justifica nenhum desenho, e qualquer estrategia baseada em
     "compensar o gap" estaria calibrando contra ruido.
+
+291. **Regra "adotar o voto dos membros onde discorda do stack" PERDE — e a
+    versao que parecia ganhar era tautologica.** Primeiro medi "+0,016335"
+    adotando o voto nas linhas onde `stack4 erra & voto discorda`. Isso e'
+    identidade binaria, nao regra: onde o stack4 erra e o voto discorda, o voto
+    acerta por construcao. A regra CEGA (discorda -> adota, sem olhar `y`):
+    ```
+    linhas onde o voto discorda do stack4: 307 (3.5%)
+      voto acerta nessas:   46.3%   (moeda = 50%)
+      stack4 acerta nessas: 53.7%
+    acc da regra cega = 0.828483  vs  0.831128  ->  delta -0.002646
+    ```
+    Bolsao que parecia promissor (conf<0.05, voto 52.7% vs 47.3%) nao replica:
+    ```
+    thr<0.02: delta -0.001518  0/5 seeds
+    thr<0.05: delta -0.000230  1/5 seeds   McNemar n01=623 n10=633 p=0.7995
+    thr<0.10: delta -0.001772  1/5 seeds
+    thr<0.15: delta -0.002209  0/5 seeds
+    ```
+    **Regra:** toda regra de pos-processamento tem de ser avaliada sem filtrar
+    por `y`. "Adotar X onde o modelo erra" e' tautologia, nao estrategia. O
+    filtro `y` so' pode entrar DEPOIS, para diagnosticar, nunca para escolher.
+
+292. **Autocorrelacao de rotulo na ordem de geracao: NULA.** A licao 221 mediu
+    que `Cabin number` decodifica a ordem de geracao (R2=0.9717). Testei se o
+    gerador escreveu rotulos com dependencia LOCAL nessa ordem (6217 grupos do
+    train, ordenados por gid):
+    ```
+    P(mesmo rotulo) por |delta gid|      lift sobre independente (0.5004)
+      lag 1      0.5121                  +0.0124
+      lag 2      0.5004                  +0.0008
+      lag 3      0.4913                  -0.0083
+      lag 6-10   0.5065                  +0.0069
+      lag 101-300 0.5052                 +0.0055
+    corr(rotulo_grupo, gid) = +0.0302
+    lag-1 autocorr          = +0.0234
+    acc do vizinho de geracao = 0.506193 (vs prior sempre-1 = 0.513753)
+    AUC do score de vizinhanca = 0.5176
+    ```
+    O vizinho de geracao acerta MENOS que prever sempre a classe majoritaria.
+    Nao ha' dependencia local a explorar. Combinado com 221 (ordem -> y AUC
+    0.515): **a ordem de geracao e' totalmente decodificavel e totalmente
+    inutil para o alvo.** Eixo fechado.
+
+293. **Stacker COM FEATURES (gating por segmento): -0.0022 (LR) e -0.0041 (HGB).**
+    Lacuna real: o stacker sempre recebeu 4 logits e nada mais, entao nao podia
+    aprender "confie no membro A quando CryoSleep=True, no B quando deck=G".
+    Dei as 42 features do passageiro junto dos 4 logits, folds reais
+    (StratifiedGroupKFold), 5 seeds:
+    ```
+    seed   base(4logits)  +feat LR   +feat HGB   dLR        dHGB
+      42     0.831128     0.825952   0.825837   -0.005177  -0.005292
+     123     0.829518     0.827217   0.825377   -0.002301  -0.004141
+    2026     0.827102     0.823306   0.822731   -0.003796  -0.004371
+       7     0.823651     0.824802   0.819740   +0.001150  -0.003911
+      99     0.828828     0.827792   0.826067   -0.001035  -0.002761
+    +feat LR : -0.002232  t=-2.04  1/5 positivas
+    +feat HGB: -0.004095  t=-10.05 0/5 positivas
+    ```
+    Mecanismo: os 4 membros ja sao versoes do MESMO modelo sobre as MESMAS
+    features. Dar as features ao stacker so' lhe da' os insumos que os membros
+    ja consumiram — o stacker nao descobre um gate novo, ele re-aprende o
+    problema com 1/13 do dado (8693 linhas contra os ~7000 de cada membro).
+    **Fecha a familia "stacker aprende a confiar":** com membros homogeneos,
+    nao ha' heterogeneidade de erro a explorar por segmento. Confirma 286
+    (meta-modelos nao-lineares piores) e 276 (meta-modelo de erro AUC 0.824 <
+    0.835 do `|p-0.5|`).
+
+294. **Group-out confirma que NAO ha' vazamento de grupo no OOF: +0.0025 em
+    n=400 (ruido).** Teste direto: para 400 linhas de grupos multi-membro,
+    treinar em 8693 MENOS o grupo inteiro da linha e comparar com a predicao
+    OOF da mesma linha:
+    ```
+    OOF (folds StratifiedGroupKFold, fit em 6954) : 0.803865
+    group-out nas mesmas 400 linhas               : 0.825000
+    delta group-out - OOF                         : +0.002500
+    discordancia de rotulo                        : 4.75%
+    corr(p_groupout, p_oof)                       : 0.9787
+    ```
+    SE de 400 linhas com p~0.82 e' 0.0192, entao +0.0025 e' 0.13 SE: **zero**.
+    O OOF de um modelo cujas features incluem agregados de grupo NAO esta
+    inflado — as folds ja isolam o grupo. Coerente com 289 e com a licao 41.
