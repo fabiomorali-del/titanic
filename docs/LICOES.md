@@ -5779,3 +5779,45 @@ marque como OBSOLETA e diga por que.
     jogando o mesmo jogo de rho alto e N grande: quem tem N>=160 tem 1/3 de
     chance; os 27 times com nsub<=22 que superam 0.82604 sao a cauda de 0.5%
     (licao 344). **Nao ha' modelo melhor: ha' mais bilhetes no mesmo rho.**
+
+355. **O ERRO CONFIAVEL TEM ASSINATURA (AUC 0.78) — mas a assinatura NAO chega
+    a P(erro)>0.5, entao flip nao compra.** O unico sinal novo em 60+ eixos:
+    treinando um GBDT sobre as 42 features para prever "o campeao errou",
+    com validacao honesta por fold:
+    ```
+    AUC por seed de fold: 42 0.7795 | 123 0.7825 | 2026 0.7744 | 7 0.7788 | 99 0.7802
+    ```
+    (Na rodada anterior com HGB em 31 features deu 0.7078; com as 42 e
+    min_samples_leaf=40, 0.78 — estavel nas 5 seeds.)
+    **Mas flipar perde em TODO threshold** (media das 5 seeds):
+    ```
+    thr=0.3  0.783573  delta -0.047555  0/5
+    thr=0.4  0.810675  delta -0.020453  0/5
+    thr=0.5  0.826504  delta -0.004624  0/5
+    thr=0.6  0.830369  delta -0.000759  0/5
+    thr=0.7  0.831059  delta -0.000069  2/5
+    so' nas confiantes thr=0.6: 0.830944 delta -0.000184 1/5
+    ```
+    **O mecanismo (medido): o score adversarial e' bem calibrado, mas o teto
+    da regiao de risco e' 0.40–0.42.** Calibracao observada:
+    ```
+    faixa        n     err_real   score_medio
+    [0.00,0.05) 2740   0.0237     0.0226
+    [0.10,0.15)  964   0.1473     0.1225
+    [0.25,0.30)  460   0.2935     0.2753
+    [0.30,0.40) 1020   0.3814     0.3495
+    [0.40,1.01)  888   0.4009     0.4745   <- score 0.47 mas err real 0.40
+    top-200 por risco: err_real 0.4200
+    top-50:            0.4600
+    top-20:            0.5500
+    ```
+    **A aritmetica do flip:** ganho = k*(2*err_rate - 1). Só ganha com err>0.5.
+    Existe, mas so' nas ~20 primeiras linhas: +2 linhas liquidas. Precisamos
+    +54. **O AUC 0.78 e' ranking, nao magnitude: o modelo separa "provavel
+    erro" de "provavel acerto" com 78% de probabilidade de ordenar certo, mas
+    nem na cauda a chance de erro passa de 42% em massa (so' nas 20 mais
+    extremas).**
+    Interpretacao: o erro residual e' **quase-ruido** — o adversario acha um
+    vies fraco e sistematico (linhas F/Mars com gasto zero, ausentes do pool
+    e do campeao), mas o vies nao domina o rotulo. E' o maximo que os dados
+    permitem: um sinal de 40% de acerto nao e' um sinal de flip.
