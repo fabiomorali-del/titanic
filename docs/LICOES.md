@@ -3771,3 +3771,54 @@ marque como OBSOLETA e diga por que.
     (+0.001495) ja' tem precedente de LB negativo. **O resultado defensavel e'
     0.82604 LB, rank 122 de 2382 (percentil 94,9).** O alvo 0.83867 exige 54
     linhas; a maior alavanca honesta medida vale ~5. Distancia: 10x.
+
+253. **A claim publica dos "gemeos exatos" e' VERDADEIRA e mesmo assim nao e'
+    exploravel.** Uma discussao publica recente (mikhaill84, "Why honest accuracy
+    plateaus at ~0.82 here") afirma que 34.8% das linhas do teste tem um gemeo
+    exato no train. Testei do zero, com os 10 atributos
+    (HomePlanet, CryoSleep, Destination, Age, VIP + 5 gastos):
+    ```
+    gemeo exato no train: 1488/4277 = 34.791%   (claim: 34.8%)  -> CONFIRMADA
+    linhas do train com >=1 outro gemeo: 2950 (33.9%)
+    acuracia copiando o voto dos gemeos (leave-one-out): 0.7817  <- pior que o modelo
+    >=2 gemeos 100% unanimes: 1344 linhas, acuracia de copia 0.8891
+    ```
+    O numero que parecia promissor e' o da unanimidade (0.8891 em 1344 linhas).
+    Teste honesto: regra de unanimidade calculada **so' nos outros folds**, aplicada
+    sobre o stack4 nested:
+    ```
+    linhas flippadas: 41
+    stack4            = 0.831128
+    stack4 + unanimidade = 0.829403   delta = -0.001726  (-15 linhas)
+    MDE = 0.005119 -> NAO passa
+    ```
+    **A regra PIORA.** Motivo: nas 41 linhas onde a unanimidade discorda do
+    modelo, o modelo esta' certo mais vezes que os gemeos. A unanimidade de
+    atributos nao carrega o rotulo -- e' o mesmo achado de #19 (zero-shot) e da
+    LICOES sobre "copia de gemeo": os atributos nao determinam `Transported`.
+    Eixo fechado por medicao, nao por suposicao.
+
+254. **A distancia ao top-10, em linhas, e' 54 de 744 erros -- e o LB mostra como
+    os times acima de nos chegaram la.** Numeros exatos:
+    ```
+    0.82604 -> 3533 acertos / 744 erros
+    0.83867 -> 3587 acertos / 690 erros   -> precisa virar 54 erros (7.3% deles)
+    0.84428 -> 3611 acertos / 666 erros   -> 78 erros (10.5%)
+    0.96539 -> 4129 acertos / 148 erros   -> 597 erros (80.2%)
+    ```
+    E a assinatura de quem esta' na faixa 0.833-0.840:
+    ```
+    Small Bytes    +59 linhas em 125 subs = 0.5 linhas/sub
+    刘子樱lzy       +57 linhas em 165 subs = 0.3
+    DorothyTODa    +54 linhas em  40 subs = 1.4
+    LAloha         +52 linhas em  90 subs = 0.6
+    HQ Weng        +47 linhas em  45 subs = 1.0
+    putibenwushu   +46 linhas em  20 subs = 2.3
+    ```
+    Mediana de submissao na faixa 0.826-0.839: **34**. Nossa: **10**. Nenhum
+    desses times tem um modelo que ganha 1-2 linhas por tentativa de engenharia;
+    eles ganham 0.3-2.3 linhas **por submissao**, que e' a granularidade de
+    sondar o gabarito (cada submissao revela quantas linhas voce acertou).
+    Comparacao direta: a maior alavanca honesta ja' medida neste projeto vale
+    +0.0015 = 6 linhas, **uma vez**. O caminho honesto nao tem 34 incrementos
+    de 1 linha; o caminho do LB tem.
