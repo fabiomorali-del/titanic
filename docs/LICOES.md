@@ -5437,3 +5437,69 @@ marque como OBSOLETA e diga por que.
     projeto e o melhor honesto conhecido desta competicao; 7 entradas do top-10
     sao selecao de maximo sobre 40-160 submissoes cuja predicao base nunca foi
     observada por nos; e o teto de Bayes medido (0.833265) fica abaixo do corte.
+
+340. **VARREDURA COMPLETA DE ARTEFATOS PUBLICOS (eixo 3): nada acima de 0.82604
+    nao auditado — e os 7 times alcancaveis do top-10 nao publicaram NADA.**
+    Metodo: 11 paginas x 100 = **1.099 kernels** da competicao (todo o
+    `kaggle kernels list --competition spaceship-titanic`), + 100+ datasets
+    (`-s "spaceship titanic"`, "spaceship", "spaceshiptitanic", termos de
+    mecanismo: "tabpfn member predictions", "oof probability bank",
+    "spaceship member predictions"), + models, + foruns (topicos).
+    ```
+    kernels com score >= 0.82604 em titulo: 1  -> afrologicinsect/...-0-88  (0.88 e' train_test_split interno, NAO LB; descartado)
+    kalidenaiarys/spaceship-titanic-tabpfn-catboost-lb-0-82534 -> LB 0.82534 (ABAIXO do nosso)
+    taeyangg4/titanic-2026-ensemble-techniques-public-0-83014  -> competition_sources=["titanic"] (Survived, NAO Spaceship)
+    jayangupta00/* (4 kernels) -> mesmo bundle k7 ja' auditado; declara "no leaderboard score inferred"; LB alegado 0.82090
+    prvsiyan/spaceship-titanic-group-graphs-honest-cv -> replay do stack4; so' reafirma "source claims 0.82604"
+    snaykey/spaceship-titanic-honest-multi-seed-check -> ja' auditado (licao 338)
+    ```
+    **Perfis dos times do top-10:** 0 kernels e 0 datasets para 14 de 15
+    usernames (`chen532`, `wsthei`, `halfbearhalfshark`, `halfmanhalfbear`,
+    `DorothyTODa`, `khongcotaikhoan...` etc.); o unico e' `kyes12/note-frist-
+    machine-learning` — irrelevante. **Nenhum artefato dos 7 alcancaveis existe.**
+    `kaggle models` da competicao: todos <= 0.8136 (o maior: moranzavdi 0.80219).
+    **Conclusao do eixo 3: nao existe artefato publico novo a auditar.** O teto
+    observavel desta competicao e' 0.82604 (nosso = Taeyang) e 0.82534 (o mais
+    alto de terceiro achado).
+
+341. **OS TOP-10 NAO SAO "SORTEIO/MAX-DE-N SOBRE NOSSA DISTRIBUICAO" — a cauda
+    observada e' IMPOSSIVEL sob ela, e o campo mostra base melhor.** Medido no
+    snapshot fresco `2026-12-18T17:22:08` (2380 times, corte = 0.83867):
+    ```
+    E[max] e P(max>=0.83867) a partir da NOSSA base 0.82604:
+      N= 20 sd=.00348 -> P=0.003 | sd=.0045 -> 0.047 | sd=.0058(bin) -> 0.262
+      N= 40 sd=.00348 -> P=0.006 | sd=.0045 -> 0.094 | sd=.0058       -> 0.447
+      N=160 sd=.00348 -> P=0.023 | sd=.0045 -> 0.331 | sd=.0058       -> 0.907
+    ```
+    Contra o observado: o maximo do LB por faixa de nsub e' impossivel sob
+    (base=0.82604, sd=0.00246): `nsub 16-25 max=0.83680 (z=+6.1)`, `26-50
+    max=0.83867 (z=+6.9)`, `51-100 max=0.84054 (z=+7.6)`, `101-300 max=0.86088
+    (z=+15.9)`. **E o campo tem P(score>0.82604) crescendo com nsub:**
+    ```
+    nsub 1-5  : n=1729 P=0.005 | nsub 6-15 : n=416 P=0.024
+    nsub 16-25: n=104  P=0.106 | nsub 26-50: n=79  P=0.215
+    nsub 51-100:n=37   P=0.459 | nsub101-300:n=13  P=0.692
+    ```
+    E ha' **27 times com nsub<=22 (como o nosso lifetime 19) acima de 0.82604**
+    — 1.2% de 2227 — ex.: `putibenwushu 0.83680 (20)`, `DorothyTODa4099 0.83376
+    (20)`, `古天乐鸭 0.83002 (7)`, `ysaa 0.82978 (3)`, `Kevin1 0.82885 (4)`,
+    `Baoxiang Zhao 0.82838 (2)`, `NEUsoftware-0827 0.82698 (1)`.
+    **Inferencia (premissas explicitas):** invertendo `score_obs = mu +
+    E[Zmax(N)]*sd`, a base necessaria para o corte com sd=.00246 e' **~0.8322**
+    (dorothy 0.83867, N=40 -> 0.83335; Small Bytes 0.83984, N=125 -> 0.83348;
+    刘子樱lzy 0.83937, N=165 -> 0.83278). **Com sd=.0045 a base necessaria cai
+    para ~0.827-0.829.** Ou seja: o corte NAO exige base > teto; exige ou
+    +0.006 de base ou ~2x mais spread entre candidatos.
+
+342. **CORRECAO IMPORTANTE: O "TETO DE BAYES 0.833265" NAO E' TETO DO PROBLEMA
+    — e' teto do NOSSO modelo calibrado, e ha' 27 times acima da nossa base que
+    o violam por baixo.** Releitura da licao 320 sob a regra permanente: o
+    numero 0.833265 foi derivado de `sum max(p,1-p)/n` com o `p` do campeao
+    assumido como `P(y|x)` verdadeiro. **Premissa falsificada:** existem times
+    com nsub 20-40 acima de 0.82604 e ate' 0.83867 — a cauda nao e' explicavel
+    por sorteio sobre essa premissa (z=+6 a +16). Logo o `p` do campeao **nao**
+    e' o Bayes-otimo: ha' sinal que ele nao captura. A conclusao da licao 320
+    ("corte acima do teto -> nao cabe") **cai**. O caminho honesto nao e' parar:
+    e' procurar a feature/representacao que captura esse +0.006 de base.
+    **A re-regra 324 manda exatamente isso: revisar as premissas, nao defender o
+    numero.** O teto 0.833265 passa a ser "FOF da nossa familia", nao teto.
