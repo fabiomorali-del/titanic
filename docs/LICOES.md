@@ -5215,3 +5215,40 @@ marque como OBSOLETA e diga por que.
     expectativa acima de 0.82604. Se alguem do top-10 chegou la' com 40-160
     submisssoes, foi com um modelo melhor de verdade que o nosso — nao com
     selecao de clones.
+
+330. **CALIBRACAO OOF->LB COM n=14 SUBMISSOES (a medicao que faltava): OOF NAO
+    PREDIZ LB NESTA COMPETICAO. R2=0.18, p=0.13.** Usando todas as submissoes
+    nossas com OOF e LB registrados:
+    ```
+    n=14 | OOF range 0.827560-0.834695 | LB range 0.81646-0.82604
+    Pearson  r=+0.4227 (p=0.1321, R2=0.1787)
+    Spearman r=+0.3230 (p=0.2600)
+    regressao LB = +0.4986*OOF + 0.4075  (SE inclinacao 0.3086 -> IC95 [-0.17,+1.17])
+    OOF max = 0.834695 -> LB 0.82207 (stack7 5seeds)
+    LB  max = 0.82604  -> OOF 0.831128 (artefato stack4)
+    ```
+    **O ponto de OOF MAIS ALTO (0.834695) deu o 2o PIOR LB (0.82207); o melhor LB
+    (0.82604) veio de OOF intermediario (0.831128).** Inclinacao ~0.5 com IC que
+    cobre 0 e 1: nao ha relacao utilizavel. Isto **corrige** a calibracao
+    "LB=2.82x delta OOF" que eu tinha derivado de UM unico par (stack3->stack4):
+    com n=14 a inclinacao e' 0.4986, nao 2.82. Aquele numero era fragil e fica
+    retratado aqui.
+    **Consequencia:** nenhum candidato pode ser escolhido por OOF. O unico sinal
+    que pagou nesta competicao (licao 303) continua sendo artefato publico com
+    LB ja' publicado.
+
+331. **STACK10 (4 core + 6 membros TabPFN extras) MEDIDO: instavel entre seeds e
+    NAO deve gastar a ultima cota.**
+    ```
+    seed  7: stack4 OOF 0.823651 | stack10 OOF 0.827447 (+0.003796)
+    seed 99: stack4 OOF 0.828828 | stack10 OOF 0.829058 (+0.000230)
+    media das 2 seeds: OOF 0.829058 | teste difere do artefato em 93 linhas
+    ```
+    O ganho de +0.0038 na seed 7 nao se repete na 99 (+0.0002): razao 16x. Pela
+    calibracao 330 (inclinacao 0.4986), LB previsto = 0.82089, **-22 linhas** vs
+    o campeao. Os 6 membros extras so' existem nas seeds 7/99 (nao na 42), entao
+    o stack10 nao tem versao na seed canonica do projeto.
+    **Lacuna real e acionavel (GPU, nao cota):** rodar os 6 membros TabPFN
+    extras (a1_ctx, a1_ne2, a2, ft_o1, ft_o2, ftbag) na **seed 42**, onde estao
+    as folds canonicas e os 4 membros core. So' entao o stack10 fica comparavel
+    ao artefato. Isso e' run de Colab T4, nao gasta submissao.
