@@ -4182,3 +4182,44 @@ marque como OBSOLETA e diga por que.
     0.64 para 0.67 de acerto — mas as 341+421 linhas mais ambiguas estao em
     **0.52**, que e' literalmente moeda justa. Nenhum dos 42+ eixos testados
     moveu essa faixa.
+
+279. **FECHAMENTO DA RODADA 2026-12-18: 3 perturbacoes do champ, 3 pioras, 0 ganhos.**
+    Submissoes desta rodada:
+    ```
+    ref        descricao                              LB        delta vs champ
+    60039932   stack13 (13 membros) 3-seed bag       0.82137   -20 linhas
+    60041299   stack4+kumo_m (controlado, 61 linhas) 0.82253   -15 linhas
+    60041362   stack4 5-seed majority vote            0.82066   -23 linhas
+    champ      60029831 (artefato publico CC BY 4.0)  0.82604   base
+    ```
+    `submission.csv` restaurado ao hash do champ:
+    `cba1b98a2a8ad88ed7a5d00113963bb64dfcf9ae9c37bd45bf700f2817953431`.
+    7 submissoes restantes hoje, nao gastas.
+
+    **Eixos medidos e refutados nesta rodada (todos com numero):**
+    | eixo | resultado |
+    |---|---|
+    | Fisher-Rao bariocentro geodesico | 0/3 seeds positivos como feature |
+    | Born / matriz de densidade | -0.0037 / -0.0021 (linear no Bloch) |
+    | MWRP (arXiv:2410.22722) | -0.0040 / -0.0016 |
+    | Rede multivector Cl(10), Dirac, Spin(10) | +0.000115 (+1 linha) |
+    | TabDPT 1.3.2 (foundation model) | corr 0.94-0.98 com todos; -0.000575 |
+    | Kumo large (NVIDIA, 20 e 42 cols) | corr 0.996/0.984 com medium; -0.000345 |
+    | Kumo full 42 features (sozinho) | 0.829633 — melhor individual, nao entra |
+    | TabPFN fine-tune local | OOM na GPU, 26 min/fold CPU, inconclusivo |
+    | Pseudo-labeling transdutivo | 5/18 configs positivos, melhor +0.000575 |
+    | Group smoothing / resolve por grupo | 3/3 e 12/12 negativos |
+    | Threshold por estrato | 1/3 positivo |
+    | Threshold global / prior shift | -2 / 0 / +1 linhas |
+    | Meta-modelo de erro | AUC 0.824 < 0.835 do proprio \|p-0.5\| |
+    | Selecao aninhada de membros | stack13 vira empate com stack4 |
+
+    **O que a rodada ENSINOU (e' mais importante que os deltas):**
+    a) `corr(OOF, LB) = +0.145` em 9 submissoes. OOF nao ordena LB.
+    b) O melhor OOF da historia do projeto (0.83389) deu o 2o pior LB.
+    c) Toda perturbacao de 60-100 rotulos em linhas ambiguas custa 15-23 linhas,
+       porque a taxa de acerto nessas trocas e' ~25-30% (abaixo de 50%).
+       O sinal de "mudar" e' ANTI-correlacionado com estar certo.
+    d) O erro e' irredutivel dado o modelo: nem 42 features novas, nem
+       meta-modelo, nem geometria de informacao, nem algebra de Clifford,
+       nem foundation models de 3 familias diferentes movem a banda ambigua.
