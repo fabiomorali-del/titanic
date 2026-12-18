@@ -5361,3 +5361,40 @@ marque como OBSOLETA e diga por que.
     dos 10 eixos medidos nesta sessao moveu o LB. A regra 324 continua valendo
     (nao uso "teto" como resposta), mas o inventario honesto e': 10 eixos
     fechados por medicao, 0 abertos com expectativa positiva.
+
+337. **EIXO 1 (rodar os 6 membros extras na seed 42) JA' FOI EXECUTADO PELO
+    PROPRIO AUTOR — com seed 42, 5 folds, e LB medido de cada variante.** O
+    repositorio GitHub do Taeyang
+    (`TaeyanG4/kaggle-spaceship-titanic-experiments`, publico) contem os scripts
+    e os relatorios de todos os 6 membros extras, todos na seed 42:
+    ```
+    ha39_a1  (a1_ctx, a1_ne2, a1_ne16): acc 0.827102 (variants: ctx .828598, ne2 .829748, ne16 .825607)
+    ha39_a2  (a2_ctx, a2_ne2, a2_ne16): acc 0.827217 (ctx .828253, ne2 .826987, ne16 .825147)
+    ha35_ft_o1: 0.827677 | ha35_ft_o2: 0.826642
+    ```
+    E, mais decisivo, ele **submeteu os stacks combinando esses extras na seed 42**
+    e registrou o LB (`docs/evidence/kaggle-submissions.csv`):
+    ```
+    sub_stack3_plus_a1ne2.csv   LB 0.82604   <- NOSSO artefato (0 linhas de diferenca)
+    sub_a1mix_stack.csv         LB 0.82487
+    sub_avg4.csv                LB 0.82440
+    sub_combo5.csv              LB 0.82417
+    sub_combo7.csv              LB 0.82417
+    sub_stack_a1ctx.csv         LB 0.82253
+    sub_combo7_bag3.csv         LB 0.82137
+    sub_a1mix_single.csv        LB 0.82066
+    ha27_stack3.csv             LB 0.82020
+    ha12_tabpfn.csv             LB 0.81786
+    ```
+    **O melhor dos 8 (combo7 = stack3 + a1_ne2 + a1_ctx + a2 + ftbag) deu
+    LB 0.82417 — ABAIXO do nosso artefato 0.82604.** Ou seja: o autor tentou
+    adicionar 4 dos 6 extras ao stack3, submeteu em lote os 8 candidatos, e
+    nenhum bateu 0.82604. A tese da licao 331 ("rodar na seed 42 e' a lacuna")
+    **estava errada: a lacuna nao existia.**
+    O proprio README do autor (secao "What did not work"): "All 8 fine-tuning
+    candidates beat the champion on the leaderboard, but LB order did not follow
+    CV order — trust the direction, not the ranking." E: "the last 8 candidates
+    were ranked by CV and submitted once, together."
+    **Conclusao:** o eixo 1 nao era uma lacuna — era o experimento do autor, ja
+    feito e ja' medido. O melhor resultado honesto publicado neste concurso
+    continua sendo o NOSSO 0.82604 (reproduzido byte a byte do arquivo do autor).
