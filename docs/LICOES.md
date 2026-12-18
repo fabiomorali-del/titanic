@@ -4547,3 +4547,52 @@ marque como OBSOLETA e diga por que.
     Baixado e auditado: `neural3.csv` tem 10 colunas model_1..10, 4277 linhas,
     probabilidades em (0,1). Serve no maximo como voto externo de consenso,
     classe ja' medida (291: voto que discorda perde). Guardado em /tmp/nnpreds.
+
+298. **MINERACAO EXAUSTIVA DE REGRAS DETERMINISTICAS: 1100 regras puras, e o
+    override ANINHADO PERDE -0.008973.** Eixo que o dossie tratava como "2
+    regras conhecidas" (Mars&Age<13; Europa&CryoSleep). Varri todas as
+    conjuncoes de ate 3 condicoes sobre 70 condicoes atomicas (categoricas +
+    faixas de Age/tot + flags de gasto):
+    ```
+    combinacoes de <=3 condicoes : 57.225
+    com n>=30                    : 32.046
+    puras (taxa>=0.97 ou <=0.03) : ~1.100 por fold (877 a 1134)
+    ```
+    Teste HONESTO e ANINHADO (minerar SO nos folds != k, aplicar no fold k,
+    ordem da regra mais especifica para a mais geral):
+    ```
+    champ OOF acc          = 0.831128
+    override acc           = 0.822156
+    delta                  = -0.008973
+    linhas trocadas: 140  | ganhos: 31  | perdidos: 109
+    ```
+    **O campeao e' mais confiavel que a regra minerada.** As regras puras do
+    treino sao sobreajuste de mineracao: 1100 regras em 8693 linhas, com
+    n>=30, produzem pureza por sorte. E' a licao 17 (estatistica de ordem)
+    aplicada a regras: o melhor de N regras nao e' achado.
+    **Eixo "regra deterministica" FECHADO.** Nenhuma conjuncao de ate 3
+    condicoes supera o stack.
+
+299. **A contradicao "Europa + gasto zero" era FALSA ALARME: o champ ja' esta'
+    calibrado na subcelula.** A regra `HomePlanet=Europa & tot==0` tem taxa
+    97.06% no treino (n=1021) e o champ parecia contradize-la em 11 linhas do
+    teste. Afinando:
+    ```
+    Europa+zero                              n=1021  taxa 0.9706
+      +CryoSleep=False                       n=  80  taxa 0.7625
+        +Dest=TRAPPIST-1e                    n=  68  taxa 0.7206
+          +VIP=False                         n=  62  taxa 0.7258
+            +Side=P                          n=  34  taxa 0.6176
+              +Age 25-46                     n=  16  taxa 0.3125
+                +Deck A/B                    n=  12  taxa 0.2500
+                  +singleton                 n=   9  taxa 0.2222
+    ```
+    As 11 linhas do teste sao exatamente essa subcelula (Europa, Cryo=False,
+    zero, TRAPPIST-1e, VIP=False, Side=P, Age 25-46) — e o champ lhes da'
+    p = 0,325..0,461, ou seja **prevê False com confianca moderada**, coerente
+    com a taxa real de 31,25%. Nao ha' contradicao: a regra de 97% vale para
+    a celula grossa, e o champ desceu para a subcelula correta.
+    **Regra:** antes de chamar de "erro do modelo" uma contradicao de regra,
+    refinar a celula condicional ate' o nivel em que as linhas do teste caem e
+    comparar com o p do modelo. Um p de 0,37 contra uma taxa de 0,31 e'
+    calibracao, nao erro.
