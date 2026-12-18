@@ -4223,3 +4223,37 @@ marque como OBSOLETA e diga por que.
     d) O erro e' irredutivel dado o modelo: nem 42 features novas, nem
        meta-modelo, nem geometria de informacao, nem algebra de Clifford,
        nem foundation models de 3 familias diferentes movem a banda ambigua.
+
+280. **ASSINATURA DE SONDAGEM no LB publico (dado publico, 2382 times).**
+    O topo do leaderboard e' dirigido por numero de submissoes, nao por
+    modelagem. Medido no CSV publico de 2026-12-17:
+    ```
+    faixa de score    n times   subissoes mediana   media
+    [0.80,0.81)        1312             3             5.5
+    [0.81,0.82)         179            10            17.9
+    [0.82,0.83)         121            16            28.0
+    [0.83,0.84)          23            44            58.9
+    [0.84,0.86)           4           189           173.2
+    [0.86,1.00)           3           214           269.3
+    top-10               10           162 (vs global 2)
+    ```
+    `corr(SubmissionCount, Score) = +0.1238` global.
+    **CADang: 0.96539 com `SubmissionCount = 1`.** Andrei Calinescu: 0.94061
+    com 593 submissoes. Um unico envio nao chega a 0.965 por modelagem: e'
+    consulta ao gabarito (o LB calcula sobre o teste inteiro).
+    Isso NAO e' um caminho para nos: Section 10 veda e ja' recusamos sondar.
+    Mas explica por que "eles conseguiram e nos nao": o top-10 nao e' top-10
+    de modelagem — e' top-10 de **orcamento de submissoes** contra o gabarito.
+    Os 10 primeiros tem 40 a 593 envios; nos temos 10/dia e 7 restantes.
+
+281. **Especialista treinado SO' na banda ambigua: -74 linhas. Refutado.**
+    HGB (250 arvores) treinado apenas nas linhas conf<0.35 do fold-treino:
+    ```
+    base na banda (stack4)                 acc 0.6472  AUC 0.7046
+    especialista (42 features + stack)     acc 0.6268  (-0.0204, -74)  AUC 0.6752
+    especialista (42 features so')         acc 0.5997  (-0.0474, -172) AUC 0.6352
+    especialista LR em conf<0.10           acc 0.4885 vs base 0.5463
+    ```
+    Treinar so' nas ambiguas = treinar no ruido. E' a confirmacao direta de
+    276: o erro dessas linhas e' irredutivel dado o modelo; nao ha' estrutura
+    escondida que um especialista consiga aprender nelas.
