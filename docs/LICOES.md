@@ -3925,3 +3925,52 @@ marque como OBSOLETA e diga por que.
     [0.826,0.828) tem 82 times (o maior aglomerado depois do pico em 0.807).
     Implicacao: subir de 0.82604 exige **sair do stack publico**, e todo eixo
     medido para sair dele deu <= MDE.
+
+261. **STACK13 (13 membros) SOBE OOF EM 5/5 SEEDS E MESMO ASSIM PIORA O LB.**
+    Recurso que estava subexplorado: o bundle `/tmp/sn` tem **13 membros**
+    (CatBoost, TabICL, Kumo, 10 variantes TabPFN), nao os 4 que eu vinha usando.
+    ```
+    seed   n_membros  stack4     stack13    delta
+    42        7       0.831128   0.833889   +0.002761 (+24)
+    7        13       0.823651   0.825607   +0.001956 (+17)
+    123       7       0.829518   0.831244   +0.001726 (+15)
+    2026      7       0.827102   0.827792   +0.000690 (+6)
+    99       13       0.828828   0.830093   +0.001265 (+11)
+    media +0.001680  sd 0.000774  SE 0.000346  t=+4.85  5/5 positivos
+    ```
+    O ganho vem de **familia nova**, nao de matematica nova: `kumo_m`
+    (KumoTabular) sozinho tem OOF 0.8299, o melhor membro individual, e
+    `+kumo_m+tabicl2+cat_base` ao stack4 rende +0.002761.
+    **MAS a submissao 60039932 deu LB 0.82137** — 20 linhas PIOR que 0.82604.
+    Pareado: 80 rotulos trocados, saldo -20 acertos -> z=-4.47, p=7.7e-06.
+    Ou seja: **+0.00168 de OOF virou -0.00467 de LB**. O gap OOF->LB
+    (licao 259) nao e' constante: ele *cresce* quando o ensemble fica mais
+    "esperto" no OOF. Confirmacao 7/7 de que OOF nao ordena LB.
+
+262. **Fisher-Rao, Born/densidade e MWRP nao batem o stack LR — 0/3 seeds.**
+    Implementados com a matematica correta (nao analogia):
+    - Fisher-Rao: `theta=arcsin(sqrt(p))`, bariocentro geodesico = media de
+      theta, `p=sin^2(theta_bar)`. Puro: -0.003566 / -0.002301. Como feature
+      extra do stack: -0.000690 / -0.001035 / -0.000575 (**0/3 positivos**).
+    - Born: mistura de matrizes de densidade e' linear no vetor de Bloch ->
+      equivale a media de p (controle teorico). -0.003681 / -0.002071.
+    - MWRP (arXiv:2410.22722, retangulo de peso maximo): -0.004026 / -0.001610.
+    Conclusao: a informacao dos 13 membros ja' e' linearmente separavel pelo
+    LR; geometria nao-linear dos *mesmos* membros nao acrescenta nada.
+
+263. **Rede multivector Cl(10) sobre as 10 dimensoes brutas: nao passa o MDE.**
+    Algebra de Clifford real: 10 geradores gama 32x32 com `{G_i,G_j}=2*delta_ij`
+    verificado, espaco de multivectores de dim 2^10=1024, derivada de Dirac
+    `D=sum_i G_i d/dx_i`, rotor `R=exp(-B/2)` do grupo Spin(10), medida de Born
+    com mistura multiversal por matriz de densidade.
+    - MVNet sozinha: **0.778212** (3 seeds, nested 5-fold).
+    - Como 14o membro do stack13: **+0.000115 (+1 linha)**. corr com kumo_m +0.83.
+    Nao passa o MDE. A estrutura geometrica das 10 colunas nao contem sinal que
+    o GBDT/TabPFN ja' nao tenha extraido.
+
+264. **Group smoothing (coerencia dentro do grupo) piora sempre — 3/3 seeds.**
+    `p' = (1-a)*p + a*mean(p | Group)`. alpha=0.05 ja' empata no melhor caso;
+    alpha>=0.1 e' monotonicamente negativo (-0.0006 a -0.064). Base nos grupos
+    multi e' alta (0.8531 em s42), mas forcar coerencia **destroi** essa
+    vantagem: 56.4% dos grupos multi sao mistos de verdade no train. Copiar o
+    grupo e' errado porque o rotulo nao e' propriedade do grupo.
