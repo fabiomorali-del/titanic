@@ -5026,3 +5026,30 @@ marque como OBSOLETA e diga por que.
     (0.82604) tinha o LB publicado antes. O `0.82604` e' o teto do proprio projeto
     publico de onde veio (licao 316) — nao ha' versao mais alta dele para pescar.
     **Nao existe um quarto caminho medido.** 55+ eixos fechados.
+
+322. **NAO HA' SINAL RESIDUAL NA BANDA DE MOEDA — especialista treinado SO' nas
+    linhas ambiguas nao supera o campeao.** Ultima frente honesta que restava:
+    se o campeao nao e' Bayes-otimo nestas features, um modelo treinado apenas
+    onde ele tem p medio deveria achar o sinal que falta. Medido (HGB, 5-fold
+    StratifiedGroupKFold, bandas aninhadas):
+    ```
+    banda [0.35,0.65] n=1916: campeao acc 0.5678 | especialista acc 0.5318 AUC 0.5485
+    banda [0.40,0.60] n=1351: campeao acc 0.5463 | especialista acc 0.5300 AUC 0.5352
+    banda [0.45,0.55] n= 762: campeao acc 0.5210 | especialista acc 0.5525 AUC 0.5759
+    blend w_esp=0.2: delta -0.000575 | w_esp=0.3: delta -0.011849 | w_esp=0.5: delta -0.321523
+    ```
+    O especialista tem AUC ~0.55 (quase moeda) e **adicionar nao ajuda** em
+    nenhum peso. O campeao ja' extrai o que ha' naquelas linhas. Consistente
+    com o teto de Bayes (licao 320: 0.833265) e com a licao 293.
+
+323. **"ATTRIBUTE TWINS" (mikhail84): 22% dos vizinhos a dist<0.5 tem rotulo
+    OPOSTO — e isso e' o ruido que fecha o teto, nao uma solucao.** Medido no
+    espaco de features padrao (excluindo grupo, StandardScaler):
+    ```
+    vizinhos a distancia < 0.5: n=2743 | rotulos opostos = 603 (22.0%)
+    (confere com a medicao anterior: discordancia 0.228 na faixa [0,0.3))
+    ```
+    O rotulo nao e' funcao deterministica das features visiveis: vizinhos quase
+    identicos discordam em 1 de cada 5 casos. A discussao que leva o nome
+    "attribute twins" e' evidencia de PLATO, nao de caminho novo. **Nao reabre
+    eixo.**
