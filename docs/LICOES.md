@@ -4139,3 +4139,46 @@ marque como OBSOLETA e diga por que.
     Como membro extra do stack: **-0.000345**. Substituindo o `kumo_m`: -0.000345.
     Os dois juntos: -0.000575. A familia Kumo satura em ~0.8299 independente
     do tamanho do modelo e do conjunto de features — o teto e' da FAMILIA.
+
+276. **Meta-modelo de erro nao supera a propria confianca.**
+    Treinado HistGradientBoosting para prever "o stack4 acerta esta linha?",
+    com as 42 features + pr + |p-0.5|, 5-fold aninhado:
+    ```
+    AUC do meta-modelo        = 0.8240
+    AUC do |p-0.5| sozinho    = 0.8350   <- MELHOR que o meta
+    ```
+    As 42 features nao acrescentam NADA sobre a confianca do proprio modelo
+    para prever o erro. Inverter a predicao onde o meta diz "vai errar":
+    -8 linhas -> +0.000230; -64 -> -0.001380; -395 -> -0.006787.
+    Ou seja: **o erro do modelo e' essencialmente irredutivel dado o modelo**.
+    Nao ha' "onde ele erra" que seja previsivel por outra via.
+
+277. **Resolver linha ambigua pelo voto dos colegas de grupo: 12/12 negativos.**
+    Regra: linha com conf<tau_amb cujo grupo tem membros confiaveis (conf>=
+    tau_conf) e unanimes adota o voto do grupo. Varredura completa:
+    ```
+    tau_amb=0.20, tau_conf=0.35/0.40/0.45 -> -63 / -36 / -24 linhas
+    tau_amb=0.35, tau_conf=0.35/0.40/0.45 -> -127 / -102 / -79 linhas
+    maioria>=0.6/0.75/1.0                 -> -0.0076 a -0.0155
+    ```
+    Diferente do group smoothing (licao 264), aqui so' as AMBIGUAS mudam e
+    ainda assim e' monotonicamente pior. Combinado com 264 e 269, isto fecha
+    a estrutura de grupo como fonte de sinal: **o rotulo nao e' propriedade
+    do grupo** (56.4% dos grupos multi sao mistos).
+
+278. **A banda ambigua e' o unico lugar com massa para +54, e ela e' 50/50.**
+    Medido no train, por faixa de |p-0.5|:
+    ```
+    faixa        n     acc      erros
+    [0.00,0.02)  341  0.5220     163
+    [0.02,0.05)  421  0.5202     202
+    [0.05,0.10)  589  0.5789     248
+    [0.10,0.20) 1012  0.6285     375
+    [0.20,0.35) 1262  0.7702     290
+    [0.35,1.01) 5068  0.9627     189
+    ```
+    No teste, a faixa conf<0.35 tem **1803 linhas** (42% do teste) e projeta
+    ~550 dos 744 erros. Para ganhar 54 linhas seria preciso subir essa faixa de
+    0.64 para 0.67 de acerto — mas as 341+421 linhas mais ambiguas estao em
+    **0.52**, que e' literalmente moeda justa. Nenhum dos 42+ eixos testados
+    moveu essa faixa.
