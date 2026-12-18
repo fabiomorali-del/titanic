@@ -4306,3 +4306,40 @@ marque como OBSOLETA e diga por que.
     acertam **50%** (1/2). Logo, virar as 2 daria, no melhor caso, +2 linhas
     (0.82604 -> 0.8265), e no pior -2. **Nao gasto submissao com isso**: o
     teto de ganho e' +2 e o alvo exige +54.
+
+285. **As 42 features COMPLETAS sao PIORES que o baseline de 23 — 0/3 seeds.**
+    Lacuna que existia: `reports/ablation.csv` so' testou grupos ISOLADOS um a
+    um sobre o baseline. Nenhum modelo forte havia sido treinado com as 42
+    colunas de `FEATURE_GROUPS` juntas. Medido com LightGBM (600 arvores,
+    lr 0.045, 31 folhas), mesmas folds:
+    ```
+                  seed42    seed7    seed2026   media
+    baseline23   0.809272  0.811342  0.807891  0.809502
+    full42       0.809042  0.804325  0.805936  0.806434
+    delta = -0.003068  sd 0.003528  t=-1.51  0/3 seeds positivas
+    ```
+    Adicionar SECTOR, ANOM_BAND, GRP_SPEND_SHARE, CABIN_SPREAD, AGE_GROUP etc.
+    **piora** o GBDT. Os grupos "espaciais" que pareciam promissores por taxa
+    do alvo (licao do ANOM_BAND: 0.63-0.75 vs 0.42) sao ruido para o modelo —
+    a taxa alta daquela faixa tem n pequeno e nao generaliza.
+
+286. **O stacker esta' no otimo: LR C=1 bate todos os meta-modelos nao-lineares.**
+    Lacuna que existia: o stacker sempre foi `LogisticRegression(C=1)`, nunca
+    varrido. Varredura completa, 3 seeds:
+    ```
+    meta-modelo        media 3 seeds    delta vs LR_C1
+    LR_C3              0.828061          +0.000192
+    LR_C10             0.828023          +0.000154
+    LR_C100            0.827984          +0.000115
+    LR_C0.3            0.827946          +0.000077
+    LR_C1 (baseline)   0.827869          0
+    LR_C0.1            0.827447          -0.000422
+    HGB                0.826680          -0.001189  (0/3)
+    SVC                0.826144          -0.001726  (0/3)
+    RF                 0.826105          -0.001764  (0/3)
+    ```
+    C=3/10 da' +0.0002 = 1-2 linhas (ruido, dentro do MDE). Os nao-lineares
+    sao TODOS piores: com 4 features de entrada e 8693 linhas, a fronteira
+    e' linear e modelos mais flexiveis so' ajustam ruido.
+    Combinado com 265 (selecao de membros), 276 (meta de erro) e 282
+    (calibracao): **a camada de stacking esta' esgotada por todos os lados.**
