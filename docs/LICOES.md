@@ -6376,3 +6376,40 @@ marque como OBSOLETA e diga por que.
     de LB da mesma ordem (a reponderacao e' linear), e a meta e' ~16 linhas
     de OOF acima do artefato (0.8444 - 0.831128 = 0.0133 = 116 linhas).
     **Isto e' o estado consolidado. Nada aberto no escopo medido.**
+
+384. **DATASET PUBLICO DE NN (`ahmetarifturkmen/nnpreds`) — a MAIOR diversidade
+    ja' medida, e mesmo assim nao adiciona.** 10 modelos de rede neural, sem
+    OOF, so' predicoes de teste (460 KB, 2022-11-18).
+    ```
+    E[acc] artefato = 0.827398
+    E[acc] NN media = 0.823563  (10 modelos: 0.8224 a 0.8294)
+    model_9: E[acc]=0.829405  <- unico acima do artefato (+0.0020)
+    discordancia NN x artefato: 0.0846 (362 linhas) — 2.4x a dos membros TabPFN
+    discordancia NN x consenso 13: 0.0708 (303 linhas)
+    dissenso interno NN: 0.0447
+    ```
+    **Discordancia e' o DOBRO dos membros, mas o blend linear so' piora:**
+    ```
+    w_nn 0.05 -0.00111 | 0.10 -0.00212 | 0.20 -0.00392 | 0.50 -0.00706
+    ```
+    **LICENCA: "unknown"** — nao satisfaz o 7.C do nosso padrao (que exigiu
+    CC BY 4.0 no `taeyangg4` e no `snaykey`). **Nao usei.** Fica registrado para
+    quem quiser: o dataset e' publico e gratuito, mas sem licenca declarada.
+
+385. **MINHA PROPRIA NN (MLP 512x256, 42 features) — a maior diversidade de
+    todas as familias medidas, e nao passa.** Construida para ter OOF honesto
+    (o dataset publico nao tem):
+    ```
+    OOF 0.796273  (delta -0.034855; E[acc] teste 0.813555)
+    discordancia com artefato: OOF 0.1349 | TESTE 0.1239  (vs 0.036 dos membros)
+    corr(erros) com artefato: 0.560  (vs 0.813 dos membros!)
+    ```
+    **E' a familia mais diversa que ja' medi** — e o blend linear ainda so' da'
+    +0.000920 em w=0.05 (p=0.38, NAO passa a regra da 366):
+    ```
+    w 0.05 +0.00092 | 0.10 +0.00046 | 0.15 -0.00104 | 0.20 -0.00115 | 0.50 -0.00598
+    ```
+    **A licao 360 confirmada pela terceira vez:** diversidade sem mu nao paga.
+    Uma familia 3.5pp pior, mesmo com corr 0.56, nao move o campeao.
+    **A diversidade e' condicao necessaria mas nao suficiente — o preco em mu
+    e' sempre maior que o ganho em rho.**
