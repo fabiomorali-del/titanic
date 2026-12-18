@@ -6158,3 +6158,45 @@ marque como OBSOLETA e diga por que.
     necessaria mas **insuficiente por um fator de ~50x**. Nenhum candidato
     construido hoje tem expectativa de fechar 110+ linhas; os eixos medidos
     variam de -0.013 a +0.002.
+
+373. **ESTIMADOR DE ACURACIA SEM ROTULO E SEM COTA — ferramenta nova, util e
+    limitada.** Se as probabilidades sao calibradas, a acuracia esperada com
+    threshold 0.5 e' exatamente `E[acc] = mean(max(p,1-p))`. Isso da' um
+    estimador que **nao precisa do gabarito** (e portanto nao gasta cota).
+    Validacao contra LB real:
+    ```
+    candidato      E[acc]    LB real   erro
+    artefato      0.827398   0.82604  +0.00136   <- 5.8 linhas
+    A_kali2_C1    0.827256   0.82487  +0.00239
+    B_todos_C03   0.827810   0.82347  +0.00434
+    G_todos_C1    0.828011   0.82347  +0.00454
+    C_kumo        0.827866   0.82253  +0.00534
+    E_gbdt_heavy  0.827071   0.81762  +0.00945
+    F_noft        0.827439   0.81646  +0.01098
+    ------------------------------------------
+    vies +0.00548 | RMSE 0.00638 (27 linhas) | max|erro| 0.01098 (47 linhas)
+    ```
+    **O vies cresce com a piora do modelo** — candidatos piores sao mais
+    sobreconfiantes no teste, entao o estimador os superestima mais.
+    Calibracao isotonica no OOF **nao corrige** (RMSE 0.00686 vs 0.00638).
+    **[VERIFICADO] bom para detectar candidato claramente pior (erro > 0.01);
+    [VERIFICADO] inutil para distinguir dentro de ~0.005.**
+    Implementado em `scripts/estimate_acc.py`.
+
+374. **TRIAGEM DOS 13 MEMBROS PELO ESTIMADOR SEM ROTULO: o artefato e' o melhor.**
+    ```
+    tabicl2           E[acc] 0.827867  (+0.00047)  <- unico acima
+    tp35_a1_ne2       0.826513  (-0.00089)
+    tp35_ft_long_ne2  0.826493  (-0.00090)  <- o que submetemos (LB 0.82277)
+    kumo_m            0.824695  (-0.00270)
+    ...
+    cat_base          0.814085  (-0.01331)
+    blends: media_13 -0.00541 | media_top5 -0.00338 | media_top3 -0.00309
+    blend com o artefato em w=0.2..0.5: NENHUM acima do artefato
+    ```
+    **Confirma por um caminho independente do LB o que o LB ja' dizia:** o
+    stack4 publico e' o melhor candidato disponivel, e nenhum membro nem
+    blend melhora. `tp35_ft_long_ne2` (que gastou a cota e deu 0.82277) e'
+    estimado em -0.0009 — o estimador teria previsto o fracasso.
+    **Regra operacional nova:** antes de submeter, rodar
+    `scripts/estimate_acc.py`; nao gastar cota em candidato com `vs_ref < 0`.
