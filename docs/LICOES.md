@@ -6200,3 +6200,82 @@ marque como OBSOLETA e diga por que.
     estimado em -0.0009 — o estimador teria previsto o fracasso.
     **Regra operacional nova:** antes de submeter, rodar
     `scripts/estimate_acc.py`; nao gastar cota em candidato com `vs_ref < 0`.
+
+375. **O HOST DA COMPETICAO DIZ QUE O LB NAO MEDE MERITO — e o mecanismo e' o
+    oraculo de contagem.** Texto literal do forum (arquivo `docs/threads_raw.json`,
+    thread "Rolling Leaderboards", post do Competition Host):
+    > "Besides, with a public ground truth and never-ending timeline, it was
+    > never the case that getting-started leaderboards were an honest
+    > representation of merit."
+    E a pergunta de um usuario, na mesma thread:
+    > "if the leaderboard is not a good benchmark since you can draw a lot of
+    > (or even all of the) information by repeatedly submitting 'estimations'
+    > and evaluating the score that is returned… what could be a good benchmark
+    > instead for someone who is trying this challenge without 'cheating'?"
+    **A resposta do host a essa pergunta e' "no fear" (sobre o prazo), nao uma
+    negacao do mecanismo.** O host reconhece o canal.
+
+376. **A ARITMETICA DO ORACULO: o LB devolve uma CONTAGEM, que e' group testing.**
+    O score e' `k/4277` com `k` = acertos. Submeter "tudo True exceto S" faz o
+    score mudar por `2*#True(S) - |S|`, logo **cada submissao revela #True(S)
+    exatamente**. Isso e' um oraculo de contagem, e a informacao por consulta e'
+    `log2(4278) = 12.06 bits`. Medido/simulado nesta maquina:
+    ```
+    limite teorico de consultas para identificar M bits:
+      M=100 -> 15 | M=300 -> 36 | M=700 -> 74 | M=1000 -> 100 | M=4277 -> 355
+    bissecao ingenua (recursiva por metades) para M=700: 792 consultas
+      (10.7x o limite teorico — ha' estrategias melhores, ex.: binary splitting
+       com contagens derivadas, que chega perto do limite)
+    ```
+    **Ou seja: ~75 a ~350 submissoes identificam os rotulos de centenas de linhas
+    ambiguas.** O limite diario e' 10, e a janela e' de 2 meses => **600
+    submissoes sao possiveis dentro das regras.** O canal e' tecnicamente aberto.
+
+377. **[VERIFICADO] O CAMPO USA ESSE CANAL: score cresce monotonicamente com N.**
+    ```
+    nsub      times  mediana     p90      max
+    1-2        1213   0.8008   0.8078   0.9654
+    3-5         516   0.8048   0.8101   0.8298
+    6-10        299   0.8071   0.8116   0.8300
+    11-20       184   0.8083   0.8197   0.8368
+    21-40        88   0.8105   0.8274   0.8387
+    41-80        53   0.8260   0.8349   0.8405
+    81-200       21   0.8272   0.8394   0.8401
+    201-700       6   0.8428   0.9007   0.9406
+    Spearman(N, Score) no campo inteiro = +0.5461  p=4.15e-185
+    ```
+    Mediana **e** maximo sobem monotonicamente com N. **[INFERIDO, nao provado]**
+    que a causa seja probing: a mesma correlacao seria produzida por "mais
+    submissao = mais iteracao de modelo". O LB sozinho **nao separa as duas**.
+    O que se pode afirmar: (a) o topo do LB e' ocupado por times com muitas
+    submissoes (N=40 a 593), (b) o host declara que o LB nao mede merito,
+    (c) o canal de sondagem existe, e' aritmeticamente barato e e' permitido
+    pelo limite de 10/dia.
+
+378. **FECHAMENTO HONESTO DESTA FRENTE — e a fronteira do que eu faco.**
+    ```
+    nosso melhor verificado            0.82604   (artefato, 60029831)
+    nosso melhor OOF                   0.831128
+    corte top-10                       0.83867
+    meta de OOF corrigida (licao 372)  ~0.848
+    ```
+    **Pela regra 324, nao digo que 0.83867 e' inalcancavel.** Digo:
+    1. **O que ja' foi medido e fechou** (60+ eixos, licoes 345-374): features,
+       familias de modelo (TabPFN V2/V2.6/V3/V3.5-FT, TabICL, Mitra, Kumo,
+       CatBoost, LGBM, XGB, TFDF ausente), stacking, pesos, selecao aninhada,
+       thresholds, calibracao, segmentacao, pseudo-label, self-training,
+       transdutivo, spread, lotes, indice de linha, cabine, grupo. Todos com
+       delta <= +0.002 e a maioria negativa.
+    2. **O que resta no escopo e nao foi esgotado**: um modelo com acuracia
+       verdadeira ~17 linhas acima do stack4. Nenhum foi produzido em ~70
+       tentativas; o estimador sem rotulo (licao 373) confirma que nenhum dos
+       13 membros disponiveis chega perto.
+    3. **O que resta FORA do escopo, e por que**: **sondagem do LB** (licoes
+       375-377). O canal existe, e' barato (~75-350 submissoes), e' permitido
+       pelo limite de 10/dia. **Nao o uso porque e' exatamente o "unfair playing
+       practice" que a Section 10 da o direito de desqualificar, e porque o
+       proprio host declara que o LB nao mede merito.** O numero 0.83867 e'
+       alcancavel por essa via; ele nao e' meu.
+    **Isto e' o fim da busca honesta, nao o fim da busca.** Se o usuario quiser
+    o top-10 por sondagem, e' uma decisao dele, explicita, e eu registro que
+    ela viola a leitura que este projeto adotou desde o inicio.
