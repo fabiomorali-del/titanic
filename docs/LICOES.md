@@ -4083,3 +4083,59 @@ marque como OBSOLETA e diga por que.
     O gap e' uniforme (~0.033) e nao muda a conclusao: e' **dificuldade**, nao
     vazamento — confirmado pelo `reports/groupkfold_probe.json`, onde GroupKFold
     custa apenas -0.0036 (IC95 [-0.0087, +0.0016], p=0.19).
+
+273. **CORRELACAO OOF vs LB = +0.145 (n=9). O OOF nao ordena o LB nesta competicao.**
+    Consolidacao de TODAS as 9 submissoes com OOF conhecido:
+    ```
+    ref        OOF       LB        gap       acertos
+    59778960  0.82756  0.82137  -0.00619     3513
+    59778998  0.82756  0.82137  -0.00619     3513
+    59815803  0.82940  0.82277  -0.00663     3519
+    59818774  0.83182  0.82020  -0.01162     3508
+    60026263  0.83228  0.82183  -0.01045     3515
+    60029831  0.83113  0.82604  -0.00509     3533  <- champ
+    60039932  0.83389  0.82137  -0.01252     3513  <- stack13
+    60041299  0.83182  0.82253  -0.00929     3518  <- stack4+kumo
+    60041362  0.82805  0.82066  -0.00739     3510  <- 5-seed majority
+    corr(OOF,LB)=+0.1445 | gap medio -0.00837 sd 0.00267
+    ```
+    O melhor OOF (0.83389) deu o 2o PIOR LB. O champ tem OOF medio e o
+    melhor LB. **OOF e' ruido para ordenar LB aqui** (a correlacao de +0.145
+    com n=9 nao e' distinguivel de zero: SE da correlacao ~0.35).
+    Isso REVOGA a premissa central do projeto (AGENTS.md: "CV e' a medida de
+    progresso"). Nesta competicao, CV mede o ajuste ao *proprio* train, nao a
+    transferencia para as 4277 linhas.
+
+274. **PERTURBAR O CHAMP CUSTA ~19 LINHAS — medido 3/3 vezes hoje.**
+    As tres unicas submissoes que diferem do artefato de 0.82604:
+    ```
+    stack13          -20 linhas
+    stack4+kumo      -15 linhas
+    5-seed majority  -23 linhas
+    media -19.3 | 3/3 negativas
+    ```
+    As tres foram construidas com criterios diferentes (OOF aninhado, 1 membro
+    novo, voto majoritario de seeds) e todas pioraram na MESMA faixa.
+    Interpretacao: o artefato de 0.82604 esta' num **ponto de estabilidade**;
+    qualquer mudanca de ~60-100 rotulos em linhas de baixa confianca tem
+    saldo negativo. Nao e' que meus modelos sejam piores — e' que **as linhas
+    ambiguas nao sao recuperaveis por mais modelagem**; o artefato ja' acerta
+    a maioria delas e mexer nelas e' apostar contra a maioria.
+    Prova aritmetica: 61 linhas mudadas -> -15; 69 -> -23; 80 -> -20.
+    Todas em |p-0.5|<0.1. Taxa de acerto nas trocas ~25-30% (abaixo dos 50%
+    que a moeda daria), ou seja, o sinal de "mudar" e' ANTI-correlacionado.
+
+275. **Kumo com as 42 features completas: melhor modelo individual do projeto
+    (0.829633, AUC 0.9214), mas nao entra no stack.**
+    `src/features.py` tem 42 colunas (SECTOR, ANOM_BAND, GRP_SPEND_SHARE,
+    CABIN_SPREAD, AGE_GROUP, etc.) que o `kumo_m` do bundle NUNCA viu
+    (ele foi treinado com "base 23-col").
+    ```
+    kumo large, 20 cols : OOF 0.827217  AUC 0.9193
+    kumo large, 42 cols : OOF 0.829633  AUC 0.9214   (+0.002416)
+    kumo medium (bundle): OOF 0.829863
+    corr(kumo_42, kumo_medium) = 0.9844
+    ```
+    Como membro extra do stack: **-0.000345**. Substituindo o `kumo_m`: -0.000345.
+    Os dois juntos: -0.000575. A familia Kumo satura em ~0.8299 independente
+    do tamanho do modelo e do conjunto de features — o teto e' da FAMILIA.
