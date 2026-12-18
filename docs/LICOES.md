@@ -4980,3 +4980,49 @@ marque como OBSOLETA e diga por que.
     unfair playing practices").
     **Nao existe um quarto caminho medido.** 55+ eixos fechados por medicao; nenhum
     move >= MDE 0.005119.
+
+320. **TETO DE BAYES PELAS PROBABILIDADES CALIBRADAS: 0.833265 — ABAIXO DO CORTE
+    TOP-10 (0.83867).** Se o modelo esta' calibrado, `p(x) = P(y=1|x)` e' a melhor
+    estimativa da probabilidade condicional, e o melhor classificador possivel
+    acerta `max(p,1-p)` em expectativa. Somando: **0.833265**. Calibracao conferida
+    (ECE = 0.00777, bins de 0.005 a 0.995 sem vies sistematico):
+    ```
+    bin            n     p medio  y medio     gap
+    [0.00,0.02)   660    0.0050   0.0076   +0.0025
+    [0.20,0.35)   599    0.2702   0.3072   +0.0370
+    [0.45,0.55)   762    0.5039   0.5105   +0.0066
+    [0.90,0.95)   212    0.9286   0.9434   +0.0148
+    [0.98,1.00)  1811    0.9946   0.9928   -0.0018
+    ECE = 0.00777
+    ```
+    ```
+    teto (sum max(p,1-p)/n)      = 0.833265
+    acc observada (OOF)          = 0.831128
+    folga                        = +0.002137
+    corte top-10                 = 0.83867
+    margem                       = -0.005405   -> NAO cabe
+    ```
+    **Caveat honesto (INFERIDO, nao VERIFICADO):** o teto usa o `p` do campeao como
+    se fosse o `P(y|x)` verdadeiro. Se o campeao perde sinal que existe, o teto real
+    e' mais alto. O que sustenta o numero: (a) calibracao boa (ECE 0.008); (b) 55+
+    eixos fechados por medicao, nenhum movendo >= MDE; (c) o teto e' GENEROSO, porque
+    o stack tem `p` mais extremo que qualquer membro individual (tetos por membro:
+    0.82459 / 0.82741 / 0.82807 / 0.83253) — ou seja, o stack ja' e' o mais
+    "confiante" que a familia consegue ser. Nas faixas de alta confianca o bound e'
+    apertadissimo (|p-.5|>=0.3: acc 0.95089 vs teto 0.94857 — o modelo ja' esta'
+    ACIMA do bound nominal, sinal de que o bound por bin e' levemente pessimista
+    localmente mas correto no agregado).
+
+321. **FECHAMENTO: a pergunta "tem solucao melhor ainda?" tem resposta medida —
+    para MODELAGEM HONESTA, nao.** As tres unicas coisas que produzem LB acima de
+    0.826 nesta competicao estao identificadas e documentadas por terceiros:
+    ```
+    (i)   rotulo de teste recuperado/memorizado  -> topo do LB (0.83-0.96)
+    (ii)  bitstring fixo de override publico      -> saharshcs declara explicitamente
+    (iii) sondagem adaptativa do LB              -> Section 10, linha 138
+    ```
+    E a nossa propria trilha confirma pelo lado empirico: em 10 submissoes, as 9
+    escolhidas por OOF caem em 0.82020-0.82277 (sd 0.00083); a unica que subiu
+    (0.82604) tinha o LB publicado antes. O `0.82604` e' o teto do proprio projeto
+    publico de onde veio (licao 316) — nao ha' versao mais alta dele para pescar.
+    **Nao existe um quarto caminho medido.** 55+ eixos fechados.
