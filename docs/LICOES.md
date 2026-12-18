@@ -6000,3 +6000,17 @@ marque como OBSOLETA e diga por que.
     (CADang 0.96539 = 148 erros contra ~720 de um modelo honesto), vedada pela
     Section 10. **Nao afirmo que 0.83867 e' inalcancavel; afirmo que as vias
     medidas fecharam e nomeio a via nao medida que viola a regra.**
+
+364. **TabPFN V2 (checkpoint local, familia de pre-treino DIFERENTE) — negativo em
+    todo peso de blend.** V2.6 e V3 nao estao em cache (so' V2 29MB e V3.5 876MB),
+    entao rodei o V2 nos 5 folds congelados:
+    ```
+    V2  OOF = 0.817784   delta -0.013344
+    discordancia vs stack4 = 0.0748  (maior que os 0.0359 dos membros!)
+    corr(erros) com stack4 = 0.743
+    blend: w=0.05 -0.000230 | w=0.10 -0.000690 | w=0.20 -0.001955 | w=0.50 -0.002300
+    melhor w = 0  ->  +0 linhas
+    ```
+    **V2 tem mais spread (0.0748 vs 0.0359) e mesmo assim nao ajuda**, porque
+    e' 1.3pp pior. E' a demonstracao direta da licao 360: spread sem mu nao vale.
+    Fecha o eixo "TabPFN de outra geracao" para as versoes em cache.
