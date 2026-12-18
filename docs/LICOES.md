@@ -4257,3 +4257,43 @@ marque como OBSOLETA e diga por que.
     Treinar so' nas ambiguas = treinar no ruido. E' a confirmacao direta de
     276: o erro dessas linhas e' irredutivel dado o modelo; nao ha' estrutura
     escondida que um especialista consiga aprender nelas.
+
+282. **CALIBRACAO POR SEGMENTO: o champ e' impecavel. 0 de 47 segmentos mal
+    calibrados.** Comparando p_medio previsto (OOF do stack4) com a taxa real
+    no treino, por deck, cryo, solo, spend0, HomePlanet, deck x cryo,
+    cryo x spend0 e faixa de idade (n>=80):
+    ```
+    |z| maximo = 1.18 (age_bin=1: p 0.6518 vs real 0.6059)
+    todos os outros |z| < 0.6
+    deck=F   n=2794  p 0.4395  real 0.4399  z=-0.03
+    deck=G   n=2559  p 0.5192  real 0.5162  z=+0.21
+    cryo=T   n=3037  p 0.8165  real 0.8176  z=-0.11
+    ```
+    Nenhum segmento com |z|>2.5. **Nao existe erro sistematico corrigivel por
+    segmento**: a calibracao do artefato e' o melhor que se mediu neste projeto.
+    Isso fecha a familia de eixos "recalibrar/corrigir vies" (licoes 269, 271).
+
+283. **Artefatos publicos de outros competidores: 21 submissoes binarias + 3
+    colunas de probabilidade, auditados e usados como teste de consenso.**
+    Fontes: `jbomitchell/spaceship-titanic-models` (21 CSVs, scores 0.767-0.821)
+    e `ravi20076/spacetitanicsubmissions` (`Submissions.csv`, 3 colunas de
+    probabilidade, 0.821-0.827). Ambos publicos e gratuitos (7.C/8.B).
+    Auditoria de integridade ANTES de usar: `lavagod/.../train_target.csv` e'
+    exatamente o `y` oficial do treino (match **8693/8693**) e
+    `train_test_clear.csv` nao tem coluna alvo -> **nenhum gabarito vazado**.
+    Resultado do consenso:
+    ```
+    21 submissoes concordam entre si em 2938 linhas (68.7% do teste)
+    dessas, discordam do champ em 25 linhas
+    confianca do champ nessas 25: mediana 0.083; apenas 2 com conf > 0.35
+    ```
+    As 2 linhas de atrito real: `7384_01` (champ p=0.8609) e `9200_01`
+    (p=0.9286). Ambas sao singleton, Earth, CryoSleep=False, RoomService
+    alto e TODO o resto zero. No treino esse padrao exato tem taxa real:
+    ```
+    RS>=800 e resto==0 : n=40  taxa 0.2000
+    mesmo padrao, deck E: n=16  taxa 0.0625
+    ```
+    Ou seja: o champ erra essas duas com confianca alta. **Mas sao 2 linhas.**
+    Trocar 2 rotulos move o score em +-2/4277 = +-0.00047, e o alvo exige +54.
+    Registrado como erro real e como irrelevante para a meta.
