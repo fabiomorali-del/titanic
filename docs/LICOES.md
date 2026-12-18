@@ -5952,3 +5952,51 @@ marque como OBSOLETA e diga por que.
     fechados por medicao, (b) o gargalo e' mu, (c) os eixos de mu medidos
     fecharam, e (d) o que resta fora do escopo medido e' gabarito/memorizacao
     (a cauda 0.86-0.96, licao 328), vedado pelas regras da competicao.
+
+362. **O GAP OOF->LB E' RUIDO (0.89 SE) E O TESTE E' ESTATISTICAMENTE IGUAL AO
+    OOF — nao ha' ganho "gratis" no gap.** Medido com o artefato:
+    ```
+    OOF : n=8693 acc=0.831128 fracTrue=0.5089 |p-.5| medio=0.3333
+    TEST: n=4277 fracTrue=0.5144            |p-.5| medio=0.3274
+    KS(2 amostras) = 0.0212  p=0.1479   -> mesma distribuicao
+    gap = 0.831128 - 0.82604 = 0.00509 = 0.89 * SE(0.00573)
+    ```
+    **Nao ha' piora sistematica no teste**: a confianca e' a mesma, a
+    distribuicao de p e' a mesma, e o gap de 22 linhas esta' dentro de 1 sd.
+    **Consequencia dura:** nao existe ganho a extrair de "calibrar para o teste"
+    ou "corrigir o gap" — ele e' amostragem. Para o LB = corte com gap zero,
+    o OOF teria de ser **0.83867**; com gap de 1 sd, **0.84440**.
+    Nosso OOF e' 0.831128. **Faltam 0.0075 a 0.0133 de OOF, ou 32 a 57 linhas.**
+
+363. **BALANCO FINAL DESTA SESSAO — 19 eixos medidos, nenhum candidato acima do
+    artefato.** Tudo o que foi testado nas licoes 345-362:
+    ```
+    eixo                                      resultado medido
+    ----------------------------------------  ---------------------------------
+    spread por features disjuntas (5x3=15)     discord 0.33 mas acc 0.58-0.80 (inutil)
+    spread por familia+features (30 GBDT)      discord 0.0558 = a dos membros
+    correlacao de erro controlando acc         TabPFN 0.725 vs GBDT 0.754 -> igual
+    lotes max-de-N (47 reais, sim A/B)         P(corte)=0.000-0.035
+    seletores honestos (9 variantes)           0.8269-0.8301
+    gate condicional as features               -0.000759 (1/5 seeds, p=0.35)
+    meta-modelo 78 probs + features            -0.000529 / -0.000621 (p=0.37/0.35)
+    flip por celula de alto erro               -0.072 a -0.089
+    quorum honesto (voto sem rotulo)           -0.0002 a -0.0026 em todo thr
+    adversarial de erro + flip                 AUC 0.78 mas err_real satura 0.40
+    decomposicao do adversarial                features 0.7849 vs confianca 0.8215
+    amostragem da posterior (Bernoulli(p))     0.7787 (perde a informacao do threshold)
+    fronteira alcancavel (mu x sigma)          melhor E[max]=0.83325 vs corte 0.83867
+    teste da sorte (auditado)                  base honesta sem outlier: 0 acima do corte
+    estrutura de bloco no indice               e' o grupo (corr -0.011 controlando)
+    cabine treino x teste                      intersecao ZERO (grupos disjuntos)
+    gap OOF->LB                                ruido (0.89 SE), KS p=0.15
+    ```
+    **O gargalo esta' isolado: `mu` (acertos), nao `rho` (spread) nem `N`
+    (lotes).** O spread maximo alcancavel vale +0.0021 e custa -0.0015 de mu.
+    Para o corte, o OOF tem de subir de 0.831128 para 0.83867 (32 linhas).
+    **Pela regra 324, o que resta fora do escopo medido:** (a) um modelo
+    genuinamente melhor (nenhum dos 60+ eixos de feature/modelo deu delta > 0
+    com 3+ seeds); (b) gabarito/memorizacao — a cauda 0.86-0.96 com N=1-4
+    (CADang 0.96539 = 148 erros contra ~720 de um modelo honesto), vedada pela
+    Section 10. **Nao afirmo que 0.83867 e' inalcancavel; afirmo que as vias
+    medidas fecharam e nomeio a via nao medida que viola a regra.**
