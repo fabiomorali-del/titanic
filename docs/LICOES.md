@@ -3974,3 +3974,36 @@ marque como OBSOLETA e diga por que.
     multi e' alta (0.8531 em s42), mas forcar coerencia **destroi** essa
     vantagem: 56.4% dos grupos multi sao mistos de verdade no train. Copiar o
     grupo e' errado porque o rotulo nao e' propriedade do grupo.
+
+265. **O +0.00168 do stack13 era VIES DE SELECAO — nao existe com selecao aninhada.**
+    O stack13 foi "escolhido" olhando o OOF das 5 seeds (mesmo dado que o
+    avalia). Teste honesto: escolher membros por **CV interna** (3-fold) dentro
+    do fold de treino, sem ver o fold externo. Resultado (seed 42):
+    ```
+    stack13 todos, escolhido olhando OOF (viesado)   = 0.833889
+    stack13 com selecao ANINHADA (honesta)            = 0.831244  (-0.002646)
+    stack4 fixo (4 originais)                         = 0.831128
+    ```
+    Com selecao aninhada o stack13 empata com o stack4 (+0.000116 = ruido).
+    E a selecao interna escolheu `kumo_m` + 3 dos 4 base + `tp35_ftrefit` nos
+    5/5 folds — ou seja **a unica contribuicao real e' o `kumo_m`**, e o resto
+    do "+0.00168" era o proprio ato de escolher 13 entre 13.
+    Isso explica o LB 0.82137 (licao 261): o OOF viesado nao transferiu.
+    **Regra nova: todo ganho de stack tem de ser reportado com selecao
+    aninhada; "todos os membros" nao e' um baseline honesto se os membros
+    foram descobertos nos mesmos 5 seeds que os avaliam.**
+
+266. **Pseudo-labeling transdutivo (o unico eixo que ainda nao tinha sido medido)
+    e' ruido — 5/18 configs positivos, melhor +0.000575.**
+    Rótulos pseudo gerados pelo modelo do fold-treino sobre as features do
+    TESTE (sem usar y do teste), re-treino com peso `w`. 3 seeds x 6 configs
+    de (confianca, peso):
+    ```
+    seed 42: conf 0.0..0.4 -> -0.002186 a +0.000460
+    seed  7: conf 0.0..0.4 -> -0.000230 a +0.000575
+    seed 99: conf 0.0..0.4 -> -0.001610 a -0.000690  (todas negativas)
+    ```
+    media -0.000492 | melhor +0.000575 | 5/18 positivos | MDE=0.005119.
+    A estrutura transdutiva (45.3% do teste em grupo multi) nao ajuda
+    um modelo que ja' usa as features de grupo: o pseudo-rotulo so' reforca
+    o que o proprio modelo ja' acredita (auto-confirmacao).
