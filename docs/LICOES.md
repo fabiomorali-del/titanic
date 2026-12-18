@@ -5622,3 +5622,46 @@ marque como OBSOLETA e diga por que.
     que nao esta' em nenhuma funcao das 47 probabilidades — so' no rotulo.
     Correlacao media entre os ERROS dos 47 candidatos: **0,813** (erros
     independentes dariam ~0). E' a medida direta do porque' N nao compra nada.
+
+348. **FRENTE 1 (SPREAD): trocar familia E features NAO descorrelaciona os erros —
+    a correlacao e' dos DADOS, nao do modelo.** Construi 30 candidatos GBDT em
+    features ablacionadas (5 subconjuntos que empatam no `ablation.csv` x HGB/LGB/XGB
+    x 2 seeds), medidos em OOF s42:
+    ```
+    acuracia: 0.80179 - 0.80709 (sd 0.0014)   <- 0.024 pior que a familia TabPFN (0.814-0.830)
+    discordancia media: 0.0558  (max 0.0796)
+    membros TabPFN:     0.0498  (max 0.0775)
+    independente seria: ~0.29
+    ```
+    **E o controle decisivo:** comparando as correlacoes de erro das duas
+    familias, o GBDT e' 0.02 pior em acc, entao a correlacao esta confundida
+    com a acc (modelo pior erra mais onde os outros tambem erram). Controlando
+    pelo erro irredutivel (555 linhas onde NENHUM dos 77 acerta, excluidas):
+    ```
+    TabPFN (47)   corr erros = 0.725 | discordancia = 0.0582
+    GBDT (30)     corr erros = 0.754 | discordancia = 0.0596
+    -> MESMA correlacao. Nao ha' familia/feature que descorrelacione os erros.
+    ```
+    Interpretacao: se as erros fossem independentes, `2q(1-q) ~ 0.30` de
+    discordancia. O observado (0.055) e' 5.4x menor. Os erros se concentram nas
+    MESMAS linhas — as linhas ambiguas (atributos iguais com rotulos opostos,
+    licao 323: 22% dos twins a dist<0.5 tem rotulo oposto; esta' no dado).
+    **Nao e' um problema de diversidade de arquitetura: e' o ruido do dado.**
+
+349. **FRENTE 2 (LOTES) NAO COMPRA — reiterado com pool 77 e a aritmetica do
+    oraculo.** Pool total (47 TabPFN + 30 GBDT):
+    ```
+    oraculo (algum acerta a linha)            = 0.936156
+    erro irredutivel (nenhum acerta)          = 0.063844  (555 linhas)
+    erro permitido no corte 0.83867           = 0.161330  (690 linhas)
+    margem (permitido - irredutivel)          = +135 linhas
+    melhor seletor honesto medido (voto top10)= 0.830093
+    -> gap seletor entre 0.830 e oraculo      = 0.106  (~453 linhas)
+    ```
+    O corte e' ALCANCAVEL em principio (oraculo 0.936 >> 0.839) — mas o seletor
+    honesto esta' 453 linhas abaixo do oraculo. E as duas coisas medem o mesmo:
+    **a informacao de QUAL candidato acertar cada linha so' existe no rotulo.**
+    Nenhuma funcao das 77 probabilidades a recupera: os 9 seletores testados
+    (licao 347 + confianca + conf^2 + conf^4 + media ponderada + top10) ficam em
+    0.8269-0.8301. E o maximo de clones nao sobe com N (licao 345: 47 cands
+    -> melhor blend OOF 0.83182, < 0.831128 empate mesmo OTIMISTA).
