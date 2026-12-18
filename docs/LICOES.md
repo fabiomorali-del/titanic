@@ -4512,3 +4512,38 @@ marque como OBSOLETA e diga por que.
     SE de 400 linhas com p~0.82 e' 0.0192, entao +0.0025 e' 0.13 SE: **zero**.
     O OOF de um modelo cujas features incluem agregados de grupo NAO esta
     inflado — as folds ja isolam o grupo. Coerente com 289 e com a licao 41.
+
+295. **Notebook publico `prvsiyan/...-group-graphs-honest-cv` (nov/2026) NAO tem
+    eixo novo — e' replay do stack4 do Taeyang.** Baixei e li todo o codigo.
+    Faz exatamente o que ja' temos (nested 5-fold LR sobre os 4 logits, C=1,
+    fold-disjunto por grupo, sha256 `8b8d8882...`), e testa 2 variantes:
+    (a) C escolhido por CV interno -> ja' refutado (licao 286: C=3/10 +0.0002 ruido);
+    (b) group consensus alpha=0,25 (encolhe p para a media do grupo) -> ja'
+        refutado (licoes 35, 67: group smoothing negativo).
+    O notebook declara 0.831128 nested CV = o mesmo OOF do nosso stack4.
+    **Nada a extrair.** Confirma que a comunidade publica (2026) tambem nao
+    superou o stack4. Regra: notebook publico novo entra pela mesma porta -
+    ler codigo, mapear cada variante a uma licao ja' medida, e so' entao rodar.
+
+296. **Match exato de linha treino<->teste e' raro (5 de 4277) e nao paga.**
+    (O "852 linhas identicas" que circulou na rodada veio de comparar strings de
+    key com `set()` incluindo o namespace errado; o numero posterior estava
+    correto ao re-calcular a interseccao: 5 linhas.)
+    ```
+    match exato no train nas 11 colunas (sem Name)  : 5 / 4277 (0.1%)
+    confianca do modelo nessas 5                     : 0.2592 vs 0.3275 no resto
+    modelo concorda com o rotulo do match            : 4/5 = 80%
+    desses 5, match em grupo PURO do train           : 4
+    ```
+    Sao 5 linhas; teto de ganho +-5 linhas. Nao ha' massa. O eixo "copia de
+    rotulo de duplicata" e' inexistente neste dataset (o gerador nao repete
+    linhas exatas treino->teste). Regra: antes de propor "reaproveitar rotulo de
+    duplicata", medir quantas linhas tem match exato de verdade.
+
+297. **`ahmetarifturkmen/nnpreds` (dataset publico, 2022) = 10 colunas de
+    probabilidade de redes neurais sobre o TESTE (4277 linhas, sem OOF).**
+    Sem OOF nao da' para usar como membro de stack honesto (nao ha' como
+    medir em CV; a unica avaliacao possivel seria o LB, que e' o gabarito).
+    Baixado e auditado: `neural3.csv` tem 10 colunas model_1..10, 4277 linhas,
+    probabilidades em (0,1). Serve no maximo como voto externo de consenso,
+    classe ja' medida (291: voto que discorda perde). Guardado em /tmp/nnpreds.
