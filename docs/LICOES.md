@@ -5874,3 +5874,81 @@ marque como OBSOLETA e diga por que.
     passou de 0.8319 em OOF** (o artefato e' 0.831128). O caminho que resta
     fora do escopo medido e' o que a licao 328 ja' isolou: gabarito/memorizacao
     (a cauda 0.86-0.96 com N=1-4), vedado pelas regras da competicao.
+
+358. **O TESTE DA SORTE — e a auditoria que o derrubou na forma ingenua.**
+    Testei se os times de N baixo que nos superam sao sorte, comparando
+    observado vs `sum_N (1-(1-p)^N)` com `p` estimado dos times de N<=5:
+    ```
+    T=0.82604, base N<=5 (n=1729, p=0.01215)
+      1-22   obs 53  exp 102.9  razao 0.51
+      23-50  obs 32  exp  34.3  razao 0.93
+    T=0.83867, mesma base (p=0.00058)
+      1-22   obs  1  exp   5.1  razao 0.20
+      TODOS  obs 10  exp  10.4  razao 0.96   <- parecia "e' tudo sorte"
+    ```
+    **A auditoria derrubou a leitura:** `p=0.00058` e' **1/1729**, e esse 1 e'
+    o `CADang 0.96539` (1 submissao) — o caso de gabarito/memorizacao ja'
+    isolado na licao 328. Excluindo-o:
+    ```
+    base N<=5 e score<0.86: n=1728 max=0.82978 p(>=corte)=0.000000
+      1-22   obs 1  exp 0.00 | 101-300 obs 6 exp 0.00 | TODOS obs 10 exp 0.00
+    ```
+    **Sem o outlier, a base honesta nao tem NENHUMA submissao acima do corte.**
+    Entao os 10 que estao la' NAO sao reamostragem da nossa distribuicao.
+    (A cauda `N=1-22, obs=1` e' o proprio CADang — tambem contaminado.)
+    **Licao de metodo: estimar `p` da cauda com 1 evento e' estimar com zero
+    informacao. O teste da sorte nao estava provando o que eu disse.**
+
+359. **RETRATACAO DA LICAO 354: nao e' "o mesmo modelo com mais bilhetes" —
+    e' modelo melhor.** A 354 afirmou que o top-10 sai de max-de-N no mesmo rho.
+    A medicao da fronteira (abaixo) falsifica isso. O que o LB implica:
+    ```
+    time                    LB      N    mu se sigma=0.00580   mu se sigma=0.00246
+    DorothyTODa          0.83867   40          0.82615                0.83336
+    Small Bytes          0.83984  125          0.82485                0.83348
+    putibenwushu         0.83680   20          0.82598                0.83221
+    刘子樱lzy               0.83937  165          0.82383                0.83277
+    halfbearhalfshark    0.84054   63          0.82699                0.83479
+    ```
+    Com sigma **binomial** (candidatos independentes), mu ~0.824-0.827 = a nossa
+    faixa. Com sigma **de clones** (0.00246, o nosso caso medido), mu teria de
+    ser 0.832-0.835 — **acima de tudo que ja' produzimos**. Ou seja: a hipotese
+    "mesmo modelo, mais spread" exige candidatos genuinamente independentes,
+    e a hipotese "modelo melhor" exige mu 0.832+. **As duas sao caras; a 354
+    escolheu a primeira sem medir se era alcancavel.**
+
+360. **A FRONTEIRA ALCANCAVEL — o teste que fecha a questao do spread.**
+    Randomizando SO' as linhas ambiguas (|p-0.5| < t) e preservando as
+    confiantes, medi (mu, sigma) e `E[max] = mu + sigma*E[Z_N]`:
+    ```
+      t    n_rand     mu      sigma  |  N=10    N=20    N=40    N=80
+    0.00       0  0.83113  0.00000  | 0.8311  0.8311  0.8311  0.8311
+    0.05     762  0.82959  0.00151  | 0.8319  0.8324  0.8328  0.8332  <- melhor
+    0.10    1351  0.82475  0.00223  | 0.8282  0.8289  0.8296  0.8302
+    0.15    1916  0.81961  0.00249  | 0.8234  0.8243  0.8250  0.8256
+    0.20    2363  0.81443  0.00307  | 0.8191  0.8202  0.8211  0.8219
+    0.30    3134  0.80429  0.00248  | 0.8081  0.8089  0.8097  0.8103
+    0.50    8693  0.77889  0.00397  | 0.7850  0.7863  0.7875  0.7885
+    corte = 0.83867
+    ```
+    **O melhor ponto de toda a fronteira alcancavel e' 0.83325 (t=0.05, N=80)
+    — 0.0054 abaixo do corte (23 linhas).** E note a direcao: randomizar sobe
+    sigma e DERRUBA mu; o produto mal se move. **Spread nao substitui mu.**
+    O ganho maximo de spread sobre o campeao e' `+0.0021`, e ele custa `-0.0015`
+    de mu — liquido +0.0021 no melhor caso, contra um gap de 0.0075.
+
+361. **O DIAGNOSTICO FINAL, agora com o numero certo: o gargalo e' MU, nao rho.**
+    ```
+    nosso OOF (campeao)                     0.831128
+    melhor E[max] alcancavel por spread     0.833250  (+0.0021, 23 linhas curtas)
+    corte                                   0.838670
+    gap a fechar em mu                      ~0.0054  (23 linhas)
+    ```
+    As duas frentes que voce pediu (spread e lotes) estao medidas: spread vale
+    no maximo +0.0021 e lotes nao mudam nada sem spread. **O que falta e' mu:
+    um modelo ~23 linhas melhor que o stack4 em OOF.** Todos os 60+ eixos de
+    feature/modelo medidos ate' hoje deram delta <= 0 (licoes 345-357).
+    **Pela regra 324, nao digo "nao da'":** digo que (a) spread e lotes estao
+    fechados por medicao, (b) o gargalo e' mu, (c) os eixos de mu medidos
+    fecharam, e (d) o que resta fora do escopo medido e' gabarito/memorizacao
+    (a cauda 0.86-0.96, licao 328), vedado pelas regras da competicao.
