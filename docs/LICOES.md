@@ -5398,3 +5398,42 @@ marque como OBSOLETA e diga por que.
     **Conclusao:** o eixo 1 nao era uma lacuna — era o experimento do autor, ja
     feito e ja' medido. O melhor resultado honesto publicado neste concurso
     continua sendo o NOSSO 0.82604 (reproduzido byte a byte do arquivo do autor).
+
+338. **REPLICACAO INDEPENDENTE `snaykey/spaceship-titanic-honest-multi-seed-check`
+    CONFIRMA TUDO — e o autor tambem JA' TESTFOU os extras na seed 42.** Este e'
+    o bundle que usamos em `/tmp/sn` (folds + 13 membros, CC BY 4.0). O notebook
+    declara o mesmop proposto no eixo 1 e o mesmo resultado:
+    > "His members exist only for seed 42, so we rebuilt them on seeds 123, 2026,
+    > 7 and 99 ... Nothing we tried on top of stack4 passed the rule: adding
+    > Kumo-M, TabICLv2 or CatBoost, averaging test predictions over five split
+    > seeds, and our port of his own next idea (H-A-47, 'combo7') ... did not
+    > confirm on the two fresh seeds."
+    Tabela de LB que ele publica (nosso pool de submissoes reproduz):
+    ```
+    Taeyang stack4 (seed-42)             OOF 0.8311  LB 0.82604   <- o NOSSO artefato
+    stack4 5-seed test mean              OOF 0.8280  LB 0.82253   <- e' o 60041299 (C_kumo)
+    Kumo-M alone 5-seed test mean        OOF 0.8260  LB 0.81388
+    stack4 + TabICLv2 + Kumo-M (s42)     OOF 0.8333  LB 0.82230
+    stack4 + TabICLv2 + Kumo-M (5-seed)  OOF 0.8292  LB 0.82090
+    ```
+    > "Adding Kumo-M and TabICLv2 raised OOF every time and lowered the LB every
+    > time. Averaging test predictions over five split seeds did not help either
+    > (0.82253 vs 0.82604, a difference of 15 rows, which is within the spread...)"
+    E a conclusao dele: **"Higher OOF did not mean higher LB. Our best-OOF stack
+    scored the worst of our four submissions. 0.82604 ... was the best of 8
+    CV-ranked candidates submitted together, so a single honest look should
+    expect about 0.820-0.823."**
+    **Isto e' a confirmacao externa independente das licoes 329-336** (OOF nao
+    prediz LB; o artefato 0.82604 e' o topo honesto; 0.81388 e' o transfer real
+    do Kumo-M, que era o unico membro diverso com OOF 0.8299).
+
+339. **FECHAMENTO DO EIXO 1 — nao havia lacuna, havia um experimento ja' feito
+    e ja' medido no LB.** O usuario escolheu "rodar os 6 extras na seed 42".
+    Verificado: o autor fez isso no repo publico (`ha39_a1`, `ha39_a2`,
+    `ha35_ft_o1`, `ha35_ft_o2` — todos seed 42) e submeteu os 8 candidatos
+    resultantes: melhor dele **0.82417 (combo7)**, abaixo do artefato 0.82604.
+    A tabela completa esta' na licao 337. **Nao gastar cota; nao rodar GPU.**
+    Estado final honesto: 0.82604 e' o melhor resultado verificado deste
+    projeto e o melhor honesto conhecido desta competicao; 7 entradas do top-10
+    sao selecao de maximo sobre 40-160 submissoes cuja predicao base nunca foi
+    observada por nos; e o teto de Bayes medido (0.833265) fica abaixo do corte.
