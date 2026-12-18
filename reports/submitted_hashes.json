@@ -48,5 +48,10 @@
     "ref": "60069099",
     "desc": "DIVERSIDADE: F_noft (familia GBDT/TabICL, OOF abaixo do campeao) \u2014 mapa de generalizacao",
     "at": "2026-12-18T12:42:09-03:00"
+  },
+  "e27267168885457c03a2b9b414ae3175aeafe30fbf7e8c65984d927c4591ea50": {
+    "ref": "60081767",
+    "desc": "tp35_ft_long_ne2 media-5-seeds (OOF 0.831934 vs artefato 0.831128, +7 linhas pareadas p=0.74)",
+    "at": "2026-12-18T20:09:33-03:00"
   }
 }

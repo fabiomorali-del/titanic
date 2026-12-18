@@ -6037,3 +6037,25 @@ marque como OBSOLETA e diga por que.
     **Regra de metodo (terceira vez que aparece nesta sessao): o baseline tem de
     ser o ARTEFATO, e o candidato tem de ser gerado com os MESMOS folds em que
     e' avaliado.** A 350 e a 365 sao a mesma armadilha.
+
+366. **A COTA GASTA: tp35_ft_long_ne2 (media 5 seeds) — OOF +7 linhas sobre o
+    artefato, LB -14 linhas.** Era a melhor aposta disponivel e foi honesta.
+    ```
+    candidato: tp35_ft_long_ne2, media das 5 seeds (s42/123/2026/7/99)
+      OOF por seed: 0.829748 0.829403 0.829518 0.826527 0.828943
+      OOF media-5 : 0.831934   vs artefato 0.831128  (+0.000805 = +7 linhas)
+      pareado nas 321 linhas em disputa: 164 a favor, 157 contra, p=0.7378
+      discordancia vs artefato: 0.0369 (0.0173-0.0320 no teste por seed)
+      fracTrue no teste: 0.5167
+    LB: ref 60081767 = 0.82277 = 3519/4277   (artefato = 0.82604 = 3533)
+      delta LB = -0.00327 = -14 linhas  (0.57 SE de 0.0058)
+    ```
+    **E' o resultado que a licao 362 previa:** o ganho de OOF era +0.0008 com
+    p=0.74 (nao significativo) — dentro do ruido de amostragem. No LB ele
+    apareceu como -14 linhas. **Diferenca de OOF < ~0.002 (9 linhas) nao e'
+    previsivel no LB deste n=4277**; o erro padrao do score e' 0.0058.
+    Cota de hoje: 10/10 usada; lifetime 20. `0.82604` (60029831) continua
+    sendo o melhor verificado. O LB guarda o maximo, entao nao houve perda.
+    **Regra operacional que fica:** antes de gastar cota num candidato, exigir
+    `delta OOF >= 0.002` (9 linhas) **e** p<0.05 no pareado — nao apenas
+    "OOF maior que o artefato". O +7 era ruido e a cota foi gasta em ruido.
