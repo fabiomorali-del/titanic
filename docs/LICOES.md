@@ -4343,3 +4343,42 @@ marque como OBSOLETA e diga por que.
     e' linear e modelos mais flexiveis so' ajustam ruido.
     Combinado com 265 (selecao de membros), 276 (meta de erro) e 282
     (calibracao): **a camada de stacking esta' esgotada por todos os lados.**
+
+287. **AUC adversarial 0,6425 ERA VAZAMENTO DE GRUPO — o shift honesto e' 0,4848.
+    RETRATACAO registrada.** Na rodada anterior medi "AUC adversarial = 0,6425
+    -> ha' shift" com `StratifiedKFold` sobre as 42 features. O numero estava
+    errado em DOIS sentidos:
+    - **StratifiedKFold sobre features com agregados de grupo** poe colegas de
+      grupo em folds diferentes; os agregados (CabinCount, CabinOcc, GroupSize,
+      GrpSpendPC, CabinSpread...) sao CONSTANTES dentro do grupo, o modelo
+      memoriza o grupo no treino e o reconhece na validacao -> AUC inflado. E'
+      o mesmo vazamento de estrutura de grupo, mas no eixo train-vs-test.
+    - **Encoding separado** em train e test (mapa de categoria construido em cada
+      frame) criou um segundo artefato, ainda maior: AUC 0,9941.
+    Medicao CORRETA (encoding unico no frame concatenado, controle de permutacao
+    = 0,4977, e GroupKFold para que grupo nenhum cruze folds):
+    ```
+    real / StratifiedKFold : AUC = 0.6425
+    real / GroupKFold      : AUC = 0.4848   <- honesto
+    permutado / Stratified : AUC = 0.4977   <- controle ok
+    ```
+    E feature-por-feature, o maximo |AUC - 0.5| nas 42 colunas e' 0.011 (DeckSafe
+    0.4887; CabNum 0.5055; CabinSpread 0.5109) — todas ~moeda.
+    **VEREDITO: confirma a licao 73 e a premissa do dossie — train e test sao
+    iid.** Nao existe explainable shift que o starter nao tenha visto; o gap
+    OOF->LB NAO vem de covariate shift. Retrata a frase "ha' shift sim" da
+    rodada anterior, que estava baseada no numero inflado.
+
+288. **Vazamento de grupo NA CV, por modelo: 0.8086 -> 0.8116 no baseline;
+    0.8067 -> 0.8040 no full42 (bug de escopo corrigido).** A versao anterior do
+    teste GroupKFold tinha bug de escopo (bloco baseline usa `X` do modulo, nao
+    o argumento) e deu numeros identicos; reexecutado com correcao:
+    ```
+    features      Stratified   GroupKFold   vazamento   linhas
+    baseline23      0.808582     0.811573    -0.002991      -26
+    full42          0.806741     0.803980    +0.002761      +24
+    ```
+    O baseline MELHORA fora do vazamento (+0,0030) e o full42 piora (-0,0028):
+    o 42-feature se beneficia do vazamento porque carrega agregados de grupo.
+    Confirmacao independente da licao 285: o full42 e' fruto do vazamento que
+    os agregados de grupo criam. Nao reabre o eixo de features.
