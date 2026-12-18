@@ -5298,3 +5298,30 @@ marque como OBSOLETA e diga por que.
     independentes**, nao rewarded/stack de clones (licao 329 mostrou que stack
     de diversos nao transferiu; a saida e' tilt/variar o modelo de forma
     genuina, ou aceitar o piso).
+
+334. **CORRECAO DA LICAO 333: a simulacao P(max>=0.83867)=0.91 a N=160 estava
+    ERRADA — assumia independencia plena entre submissoes, e a medicao diz que
+    nao ha'.** A licao 333 usou `binomial(n,p,N)` que trata as N submissoes como
+    sorteios independentes. Mas o chi2 da propria licao (sd_obs/sd_bin = 0.425)
+    diz o contrario: as submissoes compartilham erro.
+    ```
+    pool n=15:            sd LB = 0.00246  (0.42x do binomial 0.00580)
+    6 candidatos diversos: sd LB = 0.00348  (0.60x do binomial)
+    N_efetivo (pela variancia) = 15 * 0.425^2 = 2.7  (nao 15)
+    ```
+    Simulacao corrigida, usando o **sd medido** (0.00246) em vez do binomial:
+    ```
+    N=  6: E[max]=0.82919  P(max>=0.83867)=0.0000
+    N= 15: E[max]=0.83033  P(max>=0.83867)=0.0000
+    N= 40: E[max]=0.83137  P(max>=0.83867)=0.0000
+    N= 80: E[max]=0.83202  P(max>=0.83867)=0.0000
+    N=160: E[max]=0.83262  P(max>=0.83867)=0.0001
+    ```
+    **Mesmo os 6 candidatos "diversos" tem sd 0.60x o binomial — eles tambem
+    compartilham erro.** Logo: acumular submissao de candidato correlacionado
+    **nao** sobe o maximo. O que a licao 333 tinha de certo: o mecanismo do
+    top-10 e' maximo-de-N. O que tinha de errado: assumir que N nosso compraria
+    o corte. **Para o maximo subir, as predicoes precisam ser genuinamente
+    descorrelacionadas (erro quase independente), e nos nunca produzimos isso**
+    — todo o nosso arsenal (TabPFN family, GBDT, Kumo, TabICL) erra nos MESMOS
+    ~740 passageiros (licao 308: 189 erros de alta confianca compartilhados).
