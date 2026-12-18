@@ -4297,3 +4297,12 @@ marque como OBSOLETA e diga por que.
     Ou seja: o champ erra essas duas com confianca alta. **Mas sao 2 linhas.**
     Trocar 2 rotulos move o score em +-2/4277 = +-0.00047, e o alvo exige +54.
     Registrado como erro real e como irrelevante para a meta.
+
+284. **As 2 linhas de consenso externo (7384_01, 9200_01): erro provavel mas
+    aposta de moeda.** No treino, o padrao (RS>=800, resto~0, deck E) tem
+    p_medio do modelo 0.138 vs taxa real 0.146 -> **o modelo esta' calibrado
+    no padrao**. As 2 linhas do teste tem p=0.8609 e 0.9286 -> sao OUTLIERS
+    de p dentro do padrao. Mas no treino, as 2 linhas do padrao com p>=0.8
+    acertam **50%** (1/2). Logo, virar as 2 daria, no melhor caso, +2 linhas
+    (0.82604 -> 0.8265), e no pior -2. **Nao gasto submissao com isso**: o
+    teto de ganho e' +2 e o alvo exige +54.
