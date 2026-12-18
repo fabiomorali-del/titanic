@@ -5712,3 +5712,70 @@ marque como OBSOLETA e diga por que.
     que voce pediu foram executadas e medidas, e que o proximo eixo honesto
     precisa atacar o RUÍDO DO ROTULO, nao a diversidade dos modelos — e nenhum
     dos 60+ eixos medidos ate' hoje achou uma feature que o faca.
+
+352. **ANATOMIA DO ERRO UNANIME E DO QUORUM: as 555 sao ruido, e o quorum nao
+    cose.** As 555 linhas onde NENHUM dos 77 acerta:
+    ```
+    |p-.5| [0,0.05):   n=15   acc=0.000  p_medio=0.525
+    |p-.5| [0.05,0.15): n=124  acc=0.000  p_medio=0.560
+    |p-.5| [0.15,0.30): n=188  acc=0.000  p_medio=0.521
+    |p-.5| [0.3,0.45):  n=185  acc=0.000  p_medio=0.265
+    |p-.5| [0.45,0.51): n=43   acc=0.000  p_medio=0.561
+    direcao: campeao previu True 0.497 | y verdadeiro True 0.503  (simetrico)
+    ```
+    **228 das 555 sao vies confiante (|p-.5|>=0.3) e 327 sao quase-moeda.**
+    A assinatura por deck e' so' a distribuicao natural (F ratio 1,00; G 1,51
+    porque G e' concentrado nos gastos baixos — taxa de erro do campeao em G=0
+    e' 0.329 com yrate 0.602, ou seja o deck nao explica). Flip por celula de
+    alto erro: **−0.072 a −0.089** (perde 629–778 linhas). O erro e' simetrico:
+    flip cego perde metade, confirmado por medicao.
+    **Quorum honesto** (v = fracao que prediz True, sem rotulo):
+    ```
+    d=0 (unanimes, n=6259)          champ_acc=0.9110  voto=0.9113
+    d in (0,.1) (n=829)             champ_acc=0.6743
+    d in (.1,.2) (n=439)            champ_acc=0.6105
+    d in (.2,.3) (n=383)            champ_acc=0.5796
+    d in (.3,.4) (n=376)            champ_acc=0.5984
+    d in (.4,.51) (n=407)           champ_acc=0.6118  voto=0.5184
+    ```
+    Regra "seguir voto onde ha' quorum forte": **negativa em todo thr** —
+    v>=.9: −0.001035 (net −9); v>=.95: −0.000230 (net −2); onde campeao diverge
+    do quorum (n=61–288): campeao certo 0.538–0.574, quorum 0.426–0.462.
+    Trocar para voto majoritario onde a maioria vence: +26 −35 = **net −9**.
+    **O campeao ganha do quorum onde eles discordam, mas so' por 54–57% -> e'
+    moeda disfarcada.** Nao ha' seletor honesto: a informacao e' do rotulo.
+
+353. **O SPREAD NO TESTE (o que decide) e' ainda MENOR que no OOF — e a
+    simulacao mostra o que o corte exige.** 47 candidatos com predicao de teste:
+    ```
+    discordancia no teste: media 0.0359 (OOF 0.0545; independente ~0.29)
+    discordancia artefato vs candidatos: 0.0384 (min 0.0119, max 0.0669)
+    linhas unanimes entre os 65: 3678/4277 (86.0%) | disputadas 599
+    ```
+    Aritmetica exata:
+    ```
+    corte 0.83867 -> 3587/4277 (690 erros) | nosso LB 0.82604 -> 3533 (744 erros)
+    faltam 54 linhas liquidas | OOF 0.831128 -> 3555 (722 erros) -> faltam 32
+    ```
+    Simulacao (score = 0.831 + comum*sqrt(rho) + proprio, 2000 repeticoes):
+    ```
+    rho   P(max>=0.83867) N=10  N=20  N=40  N=80
+    0.00       0.596  0.846  0.978  1.000
+    0.30       0.474  0.630  0.742  0.856
+    0.50       0.362  0.503  0.590  0.671
+    0.70       0.286  0.354  0.429  0.482
+    0.85       0.230  0.236  0.284  0.335
+    ```
+    **Nosso rho implicito ~0.81–0.88 (discordancia 0.054 OOF / 0.036 teste contra
+    0.29 independente).** Com esse rho, N=40 da' P=0.28 e N=80 da' P=0.33 —
+    **lotes so' ajudam se rho cair para ~0.5 ou menos**. E nenhuma tentativa de
+    trocar familia/features baixou rho (licao 348: 0.725 vs 0.754).
+
+354. **ARQUITETURA DO TOP-10 (re-analise com o dado fresco): o top-10 nao tem
+    rho baixo — tem o MESMO jogo de max-de-N, e por isso so' 10 chegam.** A
+    medicao 353 da' o numero que faltava: se o rho fosse ~0.85, P(max>=corte)
+    com N=40 = 0.28; com N=160 = ~0.33. **E' exatamente a fracao de times com
+    nsub>=160 (13 de 2380 = 0.5%) que compra o corte.** O campo inteiro esta'
+    jogando o mesmo jogo de rho alto e N grande: quem tem N>=160 tem 1/3 de
+    chance; os 27 times com nsub<=22 que superam 0.82604 sao a cauda de 0.5%
+    (licao 344). **Nao ha' modelo melhor: ha' mais bilhetes no mesmo rho.**
