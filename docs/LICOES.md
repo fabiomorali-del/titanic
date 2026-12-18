@@ -6087,3 +6087,74 @@ marque como OBSOLETA e diga por que.
     K=13), ou a selecao tem de ser aninhada (licao 347: 9 seletores honestos,
     0.8269-0.8301, todos abaixo do artefato).** Foi o que a 366 exigiu depois:
     `delta OOF >= 0.002` E `p<0.05` pareado, nao "OOF maior".
+
+369. **O GAP OOF->LB E' SISTEMATICO, NAO RUIDO — a licao 362 estava errada por
+    usar n=1.** A 362 mediu o gap do artefato (-0.00509), viu 0.89 SE e chamou
+    de amostragem. Com as **15 submissoes reais** (todas nos mesmos folds — o
+    sha do `folds_s42` confere com o metadata do artefato):
+    ```
+    gap medio = -0.009274   sd=0.002462  SE=0.000636
+    t = -14.589   p = 7.34e-10   IC95 = [-0.01052, -0.00803]
+    em linhas do LB: -39.7
+    ```
+    **Sistematico e grande.** O OOF superestima o LB em ~40 linhas, nao 22.
+    O erro da 362 foi estimar um parametro com um unico ponto — e justamente
+    o ponto atipico (ver 370).
+
+370. **O ARTEFATO E' O OUTLIER DOS 15 — porque o autor o selecionou no LB.**
+    ```
+    artefato 60029831: gap -0.00509
+    resto (n=14)     : gap medio -0.00957  sd 0.00225
+    z do artefato contra o resto = +1.92
+    resto: t=-15.887 p=6.78e-10
+    ```
+    E o padrao separa **selecao** de **modelo**:
+    ```
+    candidatos NAO selecionados por OOF:
+      FT_3seed    OOF 0.827560  LB 0.82137  gap -0.00619
+      maj5        OOF 0.828050  LB 0.82066  gap -0.00739
+      nest4_05    OOF 0.829400  LB 0.82277  gap -0.00663
+      media dos 3 = -0.00674 (SE 0.00035)
+    candidatos SELECIONADOS por OOF (stack13, stack7, blend, long_ne2...):
+      gap -0.0082 a -0.0127
+    ```
+    **Leitura: o gap base de um candidato honesto e' ~-0.0067. A selecao por
+    OOF adiciona ~-0.003 de inflacao.** Nao e' o modelo que piora no teste —
+    e' o OOF que sobe por winner's curse quando escolhemos entre K candidatos.
+    **Isso explica, com um mecanismo unico, todas as 9 falhas de 2026-12-18.**
+
+371. **OOF EXPLICA SO' 19% DA VARIANCIA DO LB — o instrumento e' fraco.**
+    ```
+    Pearson(OOF, LB)  r=+0.4359  p=0.1043   -> r^2 = 19.0%
+    Spearman          r=+0.3402  p=0.2147
+    LOO prediz LB     RMSE 0.00246 (10.5 linhas)
+    "LB = OOF - 0.00927" (constante)  RMSE 0.00238 (10.2 linhas)  <- MELHOR
+    ```
+    O modelo com slope (regressao do gap) **nao bate** o gap constante fora da
+    amostra. E o slope **nao e' significativo**:
+    ```
+    slope = -0.494  t=-1.70 p=0.1125  IC95 bootstrap [-1.033, +0.204]
+    -> fracao de variancia do OOF que e' ruido: ponto -49.4%, mas IC
+       [-3.3%, +120.4%] -> NAO da' para afirmar a fracao
+    ```
+    **[VERIFICADO]** o gap e' sistematico; **[INFERIDO, nao provado]** que
+    ~metade da variancia do OOF seja ruido — o IC do slope inclui zero.
+    O que se pode afirmar sem extrapolar: **o OOF ordena mal o LB, e o melhor
+    preditor disponivel e' OOF menos uma constante (~0.0093), nao o OOF puro.**
+
+372. **A META CORRIGIDA: o corte exige OOF ~0.848, nao 0.8387.** Com o gap
+    medido:
+    ```
+    corte LB                         0.83867
+    gap do artefato (-0.00509)  -> OOF necessario 0.84376   (110 linhas)
+    gap base honesto (-0.00674) -> OOF necessario 0.84541   (124 linhas)
+    gap medio das 15 (-0.00927) -> OOF necessario 0.84794   (146 linhas)
+    nosso melhor OOF medido          0.831128
+    ```
+    **O gap a fechar nao e' 32 linhas; e' 110 a 146 linhas de OOF.** Isso
+    invalida a contabilidade que eu vinha usando desde a licao 360 (que
+    comparava OOF com o corte como se fossem a mesma escala).
+    **Consequencia operacional:** a regra da 366 (`delta OOF >= 0.002`) e'
+    necessaria mas **insuficiente por um fator de ~50x**. Nenhum candidato
+    construido hoje tem expectativa de fechar 110+ linhas; os eixos medidos
+    variam de -0.013 a +0.002.
