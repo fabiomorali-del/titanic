@@ -6014,3 +6014,26 @@ marque como OBSOLETA e diga por que.
     **V2 tem mais spread (0.0748 vs 0.0359) e mesmo assim nao ajuda**, porque
     e' 1.3pp pior. E' a demonstracao direta da licao 360: spread sem mu nao vale.
     Fecha o eixo "TabPFN de outra geracao" para as versoes em cache.
+
+365. **PESOS OTIMIZADOS: parecia +0.0019 (5/5, p=0.0006) — era VAZAMENTO. Com
+    protocolo estrito, fica ABAIXO do artefato.** Primeira rodada (candidatos de
+    TODAS as seeds em cada avaliacao):
+    ```
+    delta vs stack4: +0.001726 +0.001380 +0.002071 +0.002531 +0.001726
+    media +0.001887 sd 0.000435, 5/5 positivos, t=9.698 p=0.0006
+    ```
+    **Furo:** um candidato com OOF gerado em `folds_s42` era avaliado numa fold de
+    `folds_s123` — a linha podia ter sido vista pelo modelo. Protocolo estrito
+    (so' candidatos com `s{fs}_oof.csv`, baseline = melhor single honesto):
+    ```
+    seed 42  n=7   acc_pesos 0.829748 | melhor single 0.817324
+    seed 123 n=7   acc_pesos 0.827677 | 0.816749
+    seed 2026 n=7  acc_pesos 0.827447 | 0.818245
+    seed 7   n=13  acc_pesos 0.824341 | 0.816864
+    seed 99  n=13  acc_pesos 0.825837 | 0.816979
+    ```
+    O `+0.010` e' contra os **membros isolados** (0.817), nao contra o artefato.
+    Contra 0.831128, **o blend ponderado perde em todas as 5 seeds** (0.824-0.830).
+    **Regra de metodo (terceira vez que aparece nesta sessao): o baseline tem de
+    ser o ARTEFATO, e o candidato tem de ser gerado com os MESMOS folds em que
+    e' avaliado.** A 350 e a 365 sao a mesma armadilha.
