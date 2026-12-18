@@ -3822,3 +3822,106 @@ marque como OBSOLETA e diga por que.
     Comparacao direta: a maior alavanca honesta ja' medida neste projeto vale
     +0.0015 = 6 linhas, **uma vez**. O caminho honesto nao tem 34 incrementos
     de 1 linha; o caminho do LB tem.
+
+255. **TETO ARITMETICO MEDIDO: nem acertar 100% da alta confianca chega ao top-10.**
+    Distribuicao do erro por faixa de p no stack4 nested (OOF 0.831128):
+    ```
+    faixa p         n     erro    % dos erros
+    [0.00,0.05)  1185   0.0160      1.3%
+    [0.05,0.20)  1725   0.1038     12.2%
+    [0.20,0.35)   599   0.3072     12.5%
+    [0.35,0.50)   760   0.4329     22.4%
+    [0.50,0.65)  1156   0.4317     34.0%
+    [0.65,0.80)   619   0.2956     12.5%
+    [0.80,0.95)   453   0.1104      3.4%
+    [0.95,1.01)  2196   0.0114      1.7%
+    ```
+    Linhas de altissima confianca (p<.05 ou p>=.95): **3381 linhas, 44 erros**.
+    Se eu acertasse **todas** as 3381, ganharia **44 linhas = +0.0051**.
+    A distancia ao top-10 e' **54 linhas**. **44 < 54.**
+    Ou seja: mesmo um oraculo perfeito na faixa onde o modelo tem 98,7% de
+    acerto nao fecha a distancia. O que falta esta' nas 1006 linhas ambiguas
+    (0.35-0.65), onde o erro e' 43% e nao ha' sinal medido que o reduza.
+    **Este e' o argumento mais duro ja' produzido: nao e' "nao achei modelo",
+    e' "a aritmetica do erro nao permite".**
+
+256. **ONDA DO GERADOR EM ESCALA FINA: zero. Fechado nas 6 escalas.**
+    Faltava testar W pequeno (a medicao anterior so' foi de 100 a 2000, e com
+    o modelo antigo). Com o stack4 e W=20..1000, `corr(residuo, taxa local dos
+    vizinhos de id)`:
+    ```
+    W=20   r=-0.0020 z=-0.18 | W=50  r=+0.0037 z=+0.34
+    W=100  r=-0.0038 z=-0.36 | W=200 r=-0.0103 z=-0.96
+    W=500  r=-0.0015 z=-0.14 | W=1000 r=+0.0006 z=+0.05
+    ```
+    Nenhuma escala passa de |z|=0.96. A onda existe (LICOES #169) mas o modelo
+    a consome por completo em **todas** as escalas. Eixo encerrado.
+
+257. **EIXOS EXOTICOS DA RODADA 2026-12-18: 8 novos, todos refutados.**
+    Pedido do usuario: "algo exotico, ficcao cientifica". Inventario medido:
+    ```
+    autoencoder 16-dim sobre train+test (nao supervisionado)
+        LGBM 0.812148 -> +AE 0.805016  delta -0.007132 (-62 linhas)
+        blend logit                    delta +0.000230  (ruido)
+    MLP 3-camadas (256-128-64, 3 seeds, GPU) como 5o membro do stack
+        OOF 0.800644 AUC 0.8876; corr com tp35_frozen = +0.9044
+        stack4 0.831128 -> +MLP 0.830668  delta -0.000460 (-4 linhas)
+    KNN espacial (vizinhos de cabine |dnum|<=2, grupo diferente)
+        copiar voto dos vizinhos: 0.5386 vs modelo 0.8321 nas mesmas linhas
+        como feature do stacker: delta -0.000115
+    regra de unanimidade de gemeos exatos (>=2 gemeos 100% de acordo)
+        stack4 0.831128 -> +unanimidade 0.829403  delta -0.001726 (-15 linhas)
+    colapso de p para gemeos de 10 colunas (features identicas = mesma prob)
+        delta -0.000690; e com Cabin (11 col) os "gemeos" nao sao gemeos:
+        Cabin separa 207/210 grupos mistos -> o teto de 0.8268 era ARTEFATO
+    gsz/pos/interacao como feature do stacker
+        +gsz +0.000345 | +pos +0.000115 | +gsz+pos +0.000230 | +solo -0.000230
+    regra Medium "CryoSleep=True & spend=0 -> True"
+        delta -0.002761 (nas 228 linhas onde o modelo diz False, taxa real 0.447)
+    busca forense de hash/posicao no gerador (md5/sha1/crc32/indice/pid mod k)
+        todas entre 0.4789 e 0.5358 -> nenhum sinal (esperado: 0.5036)
+    ```
+    **8/8 refutados.** O teto nao e' falta de criatividade de modelo.
+
+258. **CURVA DE APRENDIZADO: saturada em 85% do treino.** Nunca medida.
+    ```
+    frac  n_train  OOF acc   erro
+    0.10     695   0.778097  0.2219
+    0.20    1390   0.789831  0.2102
+    0.35    2434   0.791211  0.2088
+    0.50    3477   0.797883  0.2021
+    0.70    4868   0.803635  0.1964
+    0.85    5911   0.806741  0.1933
+    1.00    6954   0.806511  0.1935
+    ```
+    delta 85%->100% = **-0.000230**. Mais dados nao ajudam: o limite e' do
+    **conjunto de features**, nao do tamanho da amostra. E o train acc do stack4
+    (0.8314) vs OOF (0.8311) tem gap de **+0.0002** -> o modelo nao tem nem
+    capacidade de memorizar o que sobra. Nao ha' overfit a explorar.
+
+259. **O GAP OOF->LB e' sistematico e negativo: t=-7.08.** Consolidacao de todas
+    as submissoes proprias com OOF conhecido:
+    ```
+    ref        LB        OOF       gap
+    59778960  0.82137  0.82756  -0.00619
+    59778998  0.82137  0.82756  -0.00619
+    59815803  0.82277  0.82940  -0.00663
+    59818774  0.82020  0.83182  -0.01162
+    60026263  0.82183  0.83228  -0.01045
+    60029831  0.82604  0.83113  -0.00509
+    media -0.00769  sd 0.00266  SE 0.00109  t=-7.08  IC95 [-0.01015,-0.00524]
+    ```
+    **Para o LB dar 0.83867 seria preciso OOF 0.84636.** Nosso melhor OOF
+    medido e' 0.831128. A distancia em OOF e' **0.0152**, que e' 3x o MDE do
+    desenho e 5,7x o maior delta honesto ja' medido neste projeto (+0.0027).
+    E o gap **nao e' ruido**: t=-7.08 significa que o LB entrega
+    sistematicamente ~0.008 menos que o OOF, em 6/6 artefatos.
+
+260. **49 times tem EXATAMENTE 0.82604 — o mesmo score do nosso artefato.** O
+    `submission.csv` de 0.82604 e' byte-identico ao bundle publico CC BY 4.0 do
+    Taeyang. Nao e' coincidencia de modelagem: **49 equipes submeteram o mesmo
+    notebook publico**. Isso significa que 0.82604 nao e' um "teto dos dados",
+    e' o **ponto de convergencia do stack publico** — e explica por que a banda
+    [0.826,0.828) tem 82 times (o maior aglomerado depois do pico em 0.807).
+    Implicacao: subir de 0.82604 exige **sair do stack publico**, e todo eixo
+    medido para sair dele deu <= MDE.
