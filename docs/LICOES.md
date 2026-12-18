@@ -5665,3 +5665,50 @@ marque como OBSOLETA e diga por que.
     (licao 347 + confianca + conf^2 + conf^4 + media ponderada + top10) ficam em
     0.8269-0.8301. E o maximo de clones nao sobe com N (licao 345: 47 cands
     -> melhor blend OOF 0.83182, < 0.831128 empate mesmo OTIMISTA).
+
+350. **O GATE CONDICIONAL PARECIA GANHAR (+0.0016, 4/5 seeds) — mas PERDE para o
+    artefato quando o stack4 entra no pool. Era winner's curse.** O seletor
+    condicional as features (`deck x quartil de gasto`) escolhia, por celula, o
+    candidato com maior acc OOF nos folds de treino. Contra o melhor single:
+    ```
+    seed 42 +0.001956 | 123 +0.000345 | 2026 -0.000575 | 7 +0.004601 | 99 +0.001495
+    media +0.001564 +/- 0.001758, 4/5 positivos
+    ```
+    Parecia o primeiro ganho honesto em 60+ eixos. **Mas o "melhor single"
+    (0.829978) nao era o artefato.** Colocando o STACK4 (0.831128) no pool e
+    comparando contra ele:
+    ```
+    seed 42  +0.000000 | 123 -0.001380 | 2026 -0.003106 | 7 +0.001150 | 99 -0.000460
+    media -0.000759 sd 0.001597 | positivos 1/5 | t=-1.063 p=0.3478
+    ```
+    **O gate PERDE.** O ganho de +0.0016 era contra um baseline mais fraco que o
+    nosso proprio artefato — erro meu de comparacao. **Licao operacional: todo
+    seletor novo tem de ser comparado contra o artefato 0.831128, nunca contra
+    "melhor single do pool".** Melhor gate = 0.830369, ainda 36 linhas abaixo do
+    corte.
+
+351. **FECHAMENTO DAS DUAS FRENTES PEDIDAS (spread + lotes): ambas medidas e
+    ambas negativas, com o mesmo diagnostico.** Estado final:
+    ```
+    eixo                                    resultado medido
+    --------------------------------------  ------------------------------------
+    spread por features disjuntas (fracas)   discordancia 0.33, mas acc 0.58-0.80 (inutil)
+    spread por familia+features (fortes)     discordancia 0.0558 = a dos membros; acc 0.80-0.81
+    correlacao de erros controlando acc      TabPFN 0.725 vs GBDT 0.754 -> MESMA
+    lotes (max-de-N, 47 reais)               melhor blend OOF 0.83182 (OTIMISTA) vs artefato 0.831128
+    lotes (simulacao honesta A/B)            P(>=0.83867) = 0.000 a 0.035
+    seletores honestos (9 testados)          0.8269-0.8301
+    gate condicional as features             -0.000759 vs artefato (1/5 seeds, p=0.35)
+    oraculo do pool (78 candidatos)          0.936156  <- a informacao EXISTE
+    erro irredutivel (ninguem acerta)        0.063844  (555 linhas)
+    erro permitido no corte                  0.161330  (690 linhas) -> margem +135
+    ```
+    **O diagnostico unico:** os erros de TODAS as 78 predicoes se concentram nas
+    mesmas ~555 linhas. Nao ha' arquitetura, feature ou seletor que as separe,
+    porque o rotulo nessas linhas nao e' funcao das features (licao 323: 22% dos
+    attribute twins a dist<0.5 tem rotulo OPOSTO; licao 322: especialista na banda
+    de moeda tem AUC 0.55). O oraculo 0.936 nao e' alcancavel sem o rotulo.
+    **A regra 324 continua valendo** (nao digo "teto"): digo que as duas frentes
+    que voce pediu foram executadas e medidas, e que o proximo eixo honesto
+    precisa atacar o RUÍDO DO ROTULO, nao a diversidade dos modelos — e nenhum
+    dos 60+ eixos medidos ate' hoje achou uma feature que o faca.
