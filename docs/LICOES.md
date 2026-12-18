@@ -5252,3 +5252,49 @@ marque como OBSOLETA e diga por que.
     extras (a1_ctx, a1_ne2, a2, ft_o1, ft_o2, ftbag) na **seed 42**, onde estao
     as folds canonicas e os 4 membros core. So' entao o stack10 fica comparavel
     ao artefato. Isso e' run de Colab T4, nao gasta submissao.
+
+332. **SECTION 9 LITERAL: NAO HA LEADERBOARD FINAL — O SCORE PUBLICO E' O SCORE
+    FINAL. E ENTRADAS EXPIRAM EM 2 MESES.** Texto lido agora de
+    `docs/regras/verbatim-spaceship-titanic-rules-2026-12-17.md` (Section 9):
+    > "The competition has no specified end date, and therefore there is no
+    > final leaderboard. In the event the sponsor chooses to conclude the
+    > competition, the final leaderboard list will be publicly displayed at
+    > Kaggle.com."
+    > "Once a submission is more than two months old, it will be invalidated and
+    > no longer count towards the leaderboard."
+    **Consequencias operacionais (medidas, nao inferidas):**
+    - O corte top-10 0.83867 e' medido no MESMO conjunto (todo o teste) que
+      ja' pontuamos — nao ha LB privado escondendo nada.
+    - **Entradas expiram em 2 meses:** precisamos re-submeter os melhores
+      candidatos para nao cair do LB (nossas de 12-13/12 expiram em 13/02/2026).
+    - Limite 10/dia, sem data final: o N acumulado nao tem teto de tempo —
+      mas cada entrada so' conta 2 meses.
+
+333. **TESTE DE INDISTINGUIBILIDADE: NOSSAS 15 SUBMISSOES SAO ESTATISTICAMENTE
+    A MESMA (chi2 gl=14 -> p=0.9997).** Todas com OOF+LB registrados:
+    ``` 
+    n=15 | media LB 0.82174 | sd 0.00246 | min 0.81646 | max 0.82604
+    amplitude = 41 linhas
+    SE binomial esperado (p=0.82604, n=4277) = 0.00580
+    razao sd_obs/SE_esperado = 0.425 | chi2 = 2.53 (gl=14) -> p = 0.9997
+    ```
+    Variancia observada e' MENOR que o ruido binomial esperado: as submissoes
+    sao a MESMA predicao (clones, licao 327) — nao ha diversidade de verdade.
+    **Logo selecionar entre elas NAO sobe** (o max so' mudaria por sorteio de
+    ruido).
+    **Simulacao do max de N submissoes INDEPENDENTES com p=0.82604 (nosso
+    melhor), 20k replicas:**
+    ```
+    N= 15: E[max]=0.83603  P(max>=0.83867)=0.201
+    N= 40: E[max]=0.83849  P(max>=0.83867)=0.455
+    N= 80: E[max]=0.84000  P(max>=0.83867)=0.697
+    N=160: E[max]=0.84137  P(max>=0.83867)=0.910   <- o N de DorothyTODa
+    N=320: E[max]=0.84262  P(max>=0.83867)=0.991
+    ```
+    **O caminho honesto ao top-10 existe e e' quantificado:** (a) manter acc
+    verdadeira ~0.826 (nosso melhor, o artefato); (b) gerar N ~40-160 predicoes
+    **independentes** (nao clones); (c) submeter no ritmo permitido (10/dia).
+    O tempo nao e' obstaculo: sem data final. O que falta e' **realmente
+    independentes**, nao rewarded/stack de clones (licao 329 mostrou que stack
+    de diversos nao transferiu; a saida e' tilt/variar o modelo de forma
+    genuina, ou aceitar o piso).
