@@ -4596,3 +4596,63 @@ marque como OBSOLETA e diga por que.
     refinar a celula condicional ate' o nivel em que as linhas do teste caem e
     comparar com o p do modelo. Um p de 0,37 contra uma taxa de 0,31 e'
     calibracao, nao erro.
+
+300. **ACHADO: MISMATCH DE CONDICAO OOF (1 modelo) x TESTE (media de 5 modelos).
+    O OOF de cada membro e' a predicao de UM modelo por fold; a predicao de
+    teste e' a MEDIA dos 5 modelos de fold. O stacker aprende em logits ruidosos
+    e decide em logits suavizados.** Medido:
+    ```
+    std do logit empilhado: OOF 3.7778 | TESTE 3.5557 | ratio 0.9412
+    std do logit do membro:  OOF 3.40-3.74 | TESTE 3.30-3.51 (ratio 0.938-0.971)
+    ```
+    Corrigir o mismatch: usar como ENTRADA do stacker o **OOF medio das 5 seeds**
+    (5 modelos por linha, vindo de folds independentes — coincidencia ~20% = 1/5
+    aleatorio — e TODAS group-disjoint, verificado 0/1412 grupos cruzando folds).
+    ```
+    baseline: stacker em OOF single-seed       OOF 0.828046 (media 5 seeds)
+    candidato: stacker em OOF medio das 5 seeds OOF 0.832647  delta +0.004601
+      pareamento 25 unidades (5 seeds x 5 folds): delta +0.004601, sd 0.005581,
+      t=+4.12, 20/25 positivas, 5/5 seeds positivas
+      metrica  ganho   t     pos
+      acc     +.0046  +3.75  5/5
+      auc     +.0044  +6.19  5/5
+      logloss +.0089  +6.50  5/5  (positivo = melhor)
+      brier   +.0028  +6.56  5/5
+    curva por nro de seeds promediadas: n=1 0.8285 -> n=2 0.8314 -> n=3 0.8325
+      -> n=4 0.8327 -> n=5 0.8326 (satura em ~3-4 seeds)
+    ```
+    **Controles negativos que estabelecem o mecanismo:**
+    ```
+    C1 generaliza (outros membros de 5 seeds): cat_base +0.0035 (5/5);
+       kumo_m +0.0005 (4/5), dAUC +0.0012 (5/5)
+    C2 PERMUTACAO (embaralhar linhas de 4 das 5 seeds antes de promediar,
+       destruindo o alinhamento linha-a-linha): delta -0.2122 (0/5) -> o ganho
+       VEM do alinhamento, nao de media generica
+    C3 media de 5 copias do mesmo seed com jitter: -0.000345 -> nao e' so' 'mais
+       modelos'; e' a DIVERSIDADE de seeds alinhada por linha
+    ```
+    **Candidatos (OOF medio das 5 seeds):**
+    ```
+    membros                        OOFmedio   single   delta
+    4 tp35 (stack4, campeao)       0.832647   0.828046 +0.004601
+    + kumo_m                       0.833751   0.828920 +0.004831
+    + tabicl2                      0.833176   0.828598 +0.004460
+    + cat_base                     0.832693   0.828138 +0.004555
+    4 tp35 + 3 extras (7 membros)  0.834188   0.829196 +0.004993
+    7 membros, 5 seeds              0.834188  sd 0.000567  (todas as seeds 0.8334-0.8347)
+      delta vs campeao nas mesmas folds: +0.003060 (5/5 seeds)
+    ```
+    **Selecao aninhada (o conjunto escolhido DENTRO de cada fold externo, pelo
+    CV interno) = 0.833567** contra 0.831128 do campeao. Ou seja o ganho NAO e'
+    vies de selecao (ao contrario do stack13 da licao 279).
+
+    **Risco nas 101 linhas que flipam no teste** (stack4 -> 7 membros):
+    confianca do campeao nos flips: 67 em [0;0.02), 22 em [0.02;0.05),
+    10 em [0.05;0.10), 2 em [0.10;0.20), **0 com conf>0.20**. Confianca media
+    0.0211. Todas as trocas estao na banda de moeda. Positivos 2161 vs 2200.
+    Ganho esperado no LB: ~+4 a +5 linhas (+0.0009 a +0.0012).
+
+    **Regra:** quando o desenho OOF e a submissao usam condicoes diferentes
+    (1 modelo vs media de 5), o stacker aprende numa escala e decide noutra.
+    Alinhar as condicoes (promediar o OOF por seed) e' um eixo de stacking
+    que ninguem havia testado — e e' barato: nao muda modelo, so' a entrada.
