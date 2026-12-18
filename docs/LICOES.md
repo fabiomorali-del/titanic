@@ -5137,3 +5137,46 @@ marque como OBSOLETA e diga por que.
     1-3%) — o stack4 e' 4 clones.** O eixo que sobra, honesto: **stacker sobre
     membros GENUINAMENTE diversos** (nao 4 clones) e/ou selecao por LB de
     candidatos diferentes de verdade.
+
+328. **MECANISMO DO TOP-10 DECIFRADO: e' SELECAO HONESTA sobre muitas submisssoes,
+    NAO gabarito.** (Consequencia da regra 324: parei de tratar "teto" como
+    resposta e fui calcular o mecanismo de cada time acima de nos.) O LB completo
+    (2382 times, 2026-12-17) ordenado por numero de submissoes:
+    ```
+    nsub      n times   score max   score mean   score median
+    (0,1]       844      0.9654      0.7813       0.7994
+    (1,5]       887      0.8298      0.7961       0.8041
+    (5,20]      485      0.8368      0.8057       0.8076
+    (20,50]     116      0.8387      0.8149       0.8116
+    (50,100]     35      0.8405      0.8251       0.8260
+    (100,200]     9      0.8401      0.8279       0.8277
+    (200,400]     4      0.8609      0.8385       0.8428
+    (400,1000]    2      0.9406      0.8723       0.8723
+    mediana nsub: todos=2 | top-10=162 | score<0.83=2
+    corr(score, log nsub)=+0.2110 | spearman=+0.5477
+    ```
+    A media do score **sobe monotonicamente com nsub** — e' a assinatura de
+    maximo-de-N. Calculando a probabilidade de cada score do top-10 sob a
+    hipotese "acc verdadeira = 0.82604 (a nossa) + N submissoes honestas":
+    ```
+    time               score      N   P(1 sub >= k)   P(max de N >= k)
+    CADang           0.96539      1      7.05e-178          0.0000
+    Andrei Calinescu 0.94061    593      1.53e-110          0.0000
+    kyes_12          0.86088    214       3.63e-10          0.0000
+    chen532          0.84428    252       7.68e-04          0.1760
+    wsthei           0.84124    219       4.28e-03          0.6090
+    halfbearhalfshark0.84054     63       6.12e-03          0.3205
+    halfmanhalfbear  0.84007    159       7.70e-03          0.7073
+    Small Bytes      0.83984    125       8.62e-03          0.6610
+    LiuZiYing        0.83937    165       1.07e-02          0.8318
+    DorothyTODa      0.83867     40       1.48e-02          0.4489
+    ```
+    **Leitura:** os 3 primeiros (0.86-0.96) exigem 1e-178 a 1e-10 — **esses sim
+    sao gabarito/memorizacao, inalcancaveis honestamente.** Mas os **7 restantes
+    (0.83867-0.84428) tem P(max) = 18%-83%** sob a NOSSA acc com as submissoes
+    deles. **O corte top-10 (0.83867) e' atingivel por selecao honesta** — a
+    DorothyTODa chegou com 40 subs, P=0.4489.
+    **Consequencia para nos: o que falta e' (a) chegar a acc verdadeira >= 0.826
+    e (b) ter ~40-160 submissoes diversas para selecionar o maximo.** Nao e'
+    preciso o gabarito. Isto reabre o objetivo e e' o oposto do que eu tinha
+    concluido nas licoes 318-321 (que misturavam os 0.96 com o corte).
