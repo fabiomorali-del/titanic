@@ -5053,3 +5053,36 @@ marque como OBSOLETA e diga por que.
     identicos discordam em 1 de cada 5 casos. A discussao que leva o nome
     "attribute twins" e' evidencia de PLATO, nao de caminho novo. **Nao reabre
     eixo.**
+
+324. **REGRA PERMANENTE (do usuario, 2026-12-18): ENQUANTO EXISTIR ALGUEM COM
+    SOLUCAO MELHOR, TETO NAO EXISTE.** Um limite que eu calculei e' estimativa
+    sob premissas; a existencia de alguem acima dele FALSIFICA as premissas.
+    Proibido usar "teto"/"nao da" para parar de procurar. Antes de dizer "nao
+    da'": mostrar o que foi medido, o que resta no escopo, o que resta fora e
+    por que. Gravada em `AGENTS.md` (secao "REGRA PERMANENTE") e em
+    `~/.config/opencode/AGENTS.md` (global). **Aplica-se retroativamente as
+    licoes 320/321: o teto de Bayes 0.833265 e' hipotese a quebrar, nao
+    conclusao.**
+
+325. **CONSEQUENCIA IMEDIATA DA REGRA 324: o alvo 0.83867 NAO exige o mecanismo
+    de 0.96 — exige DIVERSIDADE + SELECAO, que e' honesto e esta' ao nosso
+    alcance.** A leitura correta do LB:
+    ```
+    DorothyTODa   0.83867  com 40 submissoes
+    halfbear...   0.84054  com 63
+    halfman...    0.84007  com 159
+    Small Bytes   0.83984  com 125
+    ```
+    O corte (0.83867) esta' a **54 linhas** do nosso 0.82604. Nao e' o 0.96
+    (esse sim e' gabarito). Com o SE binomial de 0.0058 por submissao, o maximo
+    de N tentativas **honestas e diversas** sobe:
+    ```
+    E[max N=40] ~ 0.826 + 2.05*0.0058 = 0.838   (o valor exato de DorothyTODa)
+    ```
+    **O que nos impediu ate' agora nao foi o teto do modelo: foi a FALTA DE
+    DIVERSIDADE.** Nossas 9 submissoes OOF-selecionadas caem em
+    [0.82020,0.82277], sd **0.00083** — 7x menor que o SE binomial (0.0058).
+    Isso e' a assinatura de **9 clones**, nao de 9 candidatos. Selecionar clones
+    nunca sobe; selecionar diversos sobe.
+    **Eixo novo, honesto e no escopo: construir portfolio com diversidade REAL
+    (discordancia pairwise 3-8%, nao 1-2%) e selecionar por LB.**

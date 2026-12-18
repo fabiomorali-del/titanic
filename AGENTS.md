@@ -117,3 +117,26 @@ Sobre a Section 8.B (`docs/REGRAS-ESCOPO-REAL.md`): ela pede que codigo da
 competicao, **se** compartilhado, va para o forum/notebooks do Kaggle. O repo
 publico e um desalinhamento consciente e aceito pelo usuario, registrado aqui —
 nao e violacao da Section 5 ¶2 (nao ha rotulo do teste em lugar nenhum).
+
+## REGRA PERMANENTE: teto não existe enquanto houver solução melhor
+
+Enquanto existir **uma pessoa, time ou artefato público** com resultado melhor
+que o nosso, está provado que aquele resultado é alcançável. A partir de agora,
+neste projeto:
+
+- **Proibido** usar "teto", "limite", "piso de Bayes", "não dá", "o dado não
+  permite" como argumento para parar de procurar ou encerrar a tarefa.
+- Todo limite que eu calcular é **estimativa sob premissas**. Se alguém está
+  acima dele, as premissas estão erradas — revisar as premissas, não defender o
+  número.
+- Antes de dizer "não dá": mostrar o que já foi medido (com a linha de saída),
+  o que resta no escopo, e o que resta fora do escopo e por quê.
+- Só declarar esgotado quando o esgotamento for **do escopo** (regra, licença,
+  ética) — e nesse caso dizer explicitamente que a via existe e por que não a uso.
+- Se o usuário afirmar que existe solução melhor, **assumir que ele está certo**
+  e procurar o que ainda não foi feito. Não repetir o argumento que ele rejeitou.
+
+Isso não relaxa honestidade: continua proibido inventar número, apresentar
+estimativa como medição, ou copiar resultado de terceiro sem citar. Ver
+`docs/LICOES.md` #324 (a lição que originou a regra) e
+`~/.config/opencode/AGENTS.md` (versão global, vale em todos os projetos).
