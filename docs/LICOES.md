@@ -5325,3 +5325,39 @@ marque como OBSOLETA e diga por que.
     descorrelacionadas (erro quase independente), e nos nunca produzimos isso**
     — todo o nosso arsenal (TabPFN family, GBDT, Kumo, TabICL) erra nos MESMOS
     ~740 passageiros (licao 308: 189 erros de alta confianca compartilhados).
+
+335. **OS 26 GRUPOS TODOS-ERRADOS NAO SAO DETECTAVEIS — o eixo "corrigir grupo"
+    morre.** O alvo +54 linhas = ~25 grupos de 2,2 membros. Existem exatamente
+    26 grupos com TODOS os membros errados (57 linhas), o que e' excesso real
+    sobre o acaso (~10 esperados). Mas:
+    ```
+    modelo de grupo (HGB sobre n,pmean,pstd,pmin,pmax,pdisagree,deck,side,tot,zero):
+      todos os membros = pred do grupo: 0.747498  (-0.083631)
+      so' onde pred e' unanime:         0.823651  (-0.007477)
+      blend w=0.1/0.2/0.3/0.5: -0.000575 / -0.004831 / -0.005867 / -0.036351
+    ```
+    Os 26 grupos errados **nao tem assinatura**: pmean bad = 2 abaixo de .35,
+    12 em [.35,.5), 7 em [.5,.65), 5 >= .65 — a mesma distribuicao dos bons.
+    Taxa de "todos errados" por confianca do grupo: 1.6%, 3.9%, 3.5%, 2.0%,
+    **0.0%** (nos grupos de alta confianca) — nao monotona, sem sinal.
+    Deck dos errados e' G (16 de 26) mas G e' tambem 156 dos bons: sem
+    especificidade. **Sao ruido irredutivel, nao um subconjunto identificavel.**
+    Consequencia: nao ha' "flipar 25 grupos" — nao se sabe QUAIS.
+
+336. **ESTADO HONESTO APOS A RODADA 322-335 (o que foi medido nesta sessao):**
+    | eixo | resultado medido |
+    |---|---|
+    | sinal residual na banda de moeda | especialista AUC 0.55, blend negativo |
+    | attribute twins (dist<0.5) | 22% rotulos opostos = ruido |
+    | stack com 6 membros diversos (LB) | **6/6 abaixo do artefato**, p=0.016 |
+    | calibracao OOF->LB (n=14) | R2=0.18, p=0.13 — OOF nao prediz LB |
+    | stack10 (6 TabPFN extras) | instavel entre seeds (+0.0038 vs +0.0002) |
+    | features do dataset lavagod | delta 0.000000, 420 linhas trocadas |
+    | modelo em nivel de grupo | -0.083631 (nao detecta os 26 grupos) |
+    | 15 submissoes nossas | chi2 p=0.9997 — clones indistinguiveis |
+    | N acumulado | N_efetivo 2.7; P(max>=0.83867) ~ 0 mesmo a N=160 |
+    **O unico resultado acima de 0.82604 em toda a historia do projeto continua
+    sendo o artefato publico stack4 (licao 303), que tem LB publicado.** Nenhum
+    dos 10 eixos medidos nesta sessao moveu o LB. A regra 324 continua valendo
+    (nao uso "teto" como resposta), mas o inventario honesto e': 10 eixos
+    fechados por medicao, 0 abertos com expectativa positiva.
