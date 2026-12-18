@@ -5598,3 +5598,27 @@ marque como OBSOLETA e diga por que.
     morre aqui por medicao.** O que sobra e' a pergunta da licao 344: gerar
     candidatos **fortes E com spread** (nao clones) — unico jeito de o max-de-N
     subir sem oraculo.
+
+347. **SELETOR POR CONFIANCA TAMBEM NAO COSE O ORACULO — todos os seletores
+    honestos ficam em 0,827-0,830, o oraculo em 0,917.** Testados 8 seletores
+    que NAO usam rotulo, sobre os 47 candidatos:
+    ```
+    melhor single                0.829978
+    voto majoritario (top-10)    0.830093   <- melhor seletor honesto
+    media top-10                 0.829748
+    confiante entre top-10       0.829288
+    mais confiante por linha     0.829173
+    media ponderada conf^2       0.828023
+    media simples (47)           0.827217
+    voto majoritario (47)        0.826987
+    ---
+    oraculo linha-a-linha        0.917175
+    ```
+    **A calibracao individual e' boa** (|p-.5| em [.45,.6) -> acc 0,984-0,988;
+    em [0,.1) -> 0,53), mas **nao e' comparavel ENTRE candidatos**: quando dois
+    membros discordam, o "mais confiante" acerta ~50% das vezes. Por isso
+    escolher o mais confiante nao supera a media.
+    **Isto fecha a familia de seletores.** O gap 0,830 -> 0,917 e' informacao
+    que nao esta' em nenhuma funcao das 47 probabilidades — so' no rotulo.
+    Correlacao media entre os ERROS dos 47 candidatos: **0,813** (erros
+    independentes dariam ~0). E' a medida direta do porque' N nao compra nada.
