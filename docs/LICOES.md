@@ -5503,3 +5503,59 @@ marque como OBSOLETA e diga por que.
     e' procurar a feature/representacao que captura esse +0.006 de base.
     **A re-regra 324 manda exatamente isso: revisar as premissas, nao defender o
     numero.** O teto 0.833265 passa a ser "FOF da nossa familia", nao teto.
+
+343. **RETRATACAO DA LICAO 342 — ELA ESTA' ERRADA. O teto de Bayes 0.833265 NAO
+    foi falsificado; o corte 0.83867 NAO o viola.** Eu usei o **sd entre as nossas
+    submissoes (0.00246)** como se fosse a escala de erro do SCORE no teste. Nao e'.
+    O score de um arquivo e' **deterministico** (acuracia no teste fixo de 4277
+    linhas); a dispersao entre candidatos mede diferenca de modelo, nao ruido de
+    medicao. A escala correta e' o **SE binomial do score**:
+    ```
+    SE = sqrt(p(1-p)/n) = sqrt(0.833265*0.166735/4277) = 0.00570
+    z(0.83867 vs teto 0.833265) = +0.95   -> P(1 arquivo >= 0.83867 | base=teto) = 0.171
+    z(0.83867 vs nosso OOF 0.831128)      = +1.32 -> P = 0.094
+    ```
+    **0.83867 esta a menos de 1 SE acima do teto. Nao falsifica nada.**
+    O que a licao 342 tinha de certo: a cauda EXTREMA (0.86-0.96) precisa de outro
+    mecanismo (z=+6.0 para kyes_12, +19.8 Andrei, +24.0 CADang) — isso a licao 328
+    ja' estabelecia. O que ela errou: (a) tratar 0.83867 como violacao do teto;
+    (b) usar sd=0.00246 para calcular o que um time "precisa ter de base".
+    **A "base necessaria ~0.8322" da licao 341 tambem cai:** aquela inversao usou
+    E[Zmax]*sd com o sd de clones. Refazendo com o SE do score:
+    ```
+    time (score, nsub)                base implicita (SE=.0057, max-de-N)
+    putibenwushu 0.83680 N=20   ->  0.83680 - 1.87*0.0057 = 0.82614
+    DorothyTODa  0.83867 N=40   ->  0.83867 - 2.24*0.0057 = 0.82590
+    Small Bytes  0.83984 N=125  ->  0.83984 - 2.66*0.0057 = 0.82468
+    ```
+    Ou seja: **a base dos times de top-10 e' consistente com ~0.824-0.826 — a
+    mesma faixa que a nossa.** Eles nao tem base melhor; eles tem **mais olhadas
+    (nsub 40-593) e mais spread**. Isto REABILITA a leitura de selecao — e a
+    licao 333/334 volta a valer: para subir o maximo precisamos de **spread**,
+    nao de base. Ver a licao 344 para o que isso implica.
+
+344. **A UNICA ALAVANCA MEDIDA QUE SOBRA E' O SPREAD ENTRE CANDIDATOS — e o nosso
+    e' 2x menor que o necessario.** Verificado no nosso pool de predicoes de teste
+    (7 vetores salvos, n=4277):
+    ```
+    discordancia par a par entre candidatos: 1.3% - 3.4%   (clones)
+    linhas unanimes entre os 7 vetores: 48.7% (2084/4277)
+    linhas disputadas: 2193
+    sd de probabilidade entre candidatos por linha: media 0.0964, p95 0.1726
+    ```
+    E o campo, medido (snapshot 2026-12-18): `P(score>0.82604)` cresce de 0.005
+    (nsub 1-5) para 0.692 (nsub 101-300). Com o **SE do score** (0.0057), a
+    simulacao de selecao reproduz o campo:
+    ```
+    N=20 : E[max]=0.83689  (observado no campo: 0.83680)   <- bate
+    N=36 : E[max]=0.83832  (observado: 0.83867)            <- bate
+    N=65 : E[max]=0.83964  (observado: 0.84054)            <- bate
+    ```
+    **O campo e' exatamente o que "selecionar o maximo de N candidatos com spread
+    binomial" prediz.** Logo o caminho honesto para o corte e': produzir
+    candidatos cujos erros sejam **menos correlacionados** (spread maior), e
+    submeter o maximo de um lote pre-registrado por OOF. O que NAO funciona
+    (medido, licao 329): empilhar os mesmos membros correlacionados.
+    Limite honesto desta via: nosso spread medido e' 0.60x o binomial (licao
+    334) e cada lote consome cota (10/dia). Para P>=0.5 com spread binomial
+    precisariamos de ~N=40 candidatos genuinamente diversos por lote.
