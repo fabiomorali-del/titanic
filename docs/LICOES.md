@@ -7145,3 +7145,27 @@ marque como OBSOLETA e diga por que.
     **~0,4 a 1,5% por submissao.** A fronteira nao mudou de direcao (o corte
     continua distante), mas os dois numeros que a sustentavam estavam errados.
     Corrigido em `docs/FRONTEIRA.md` com as linhas de medicao.
+
+417. **MLP COM EMBEDDINGS CATEGORICOS NAO RECUPERA O mu DO MLP — a troca
+    rho x mu e' estrutural, confirmada pela 4a vez.**
+    O MLP anterior (OOF 0.796273, rho 0.560) e' o unico membro com rho baixo,
+    mas custa 3.5pp de mu. Hipotese: ele codificava categoria como `cat.codes`
+    (ordinal arbitrario) e imputava NaN com -999; um MLP com EMBEDDING
+    aprenderia a representacao e recuperaria mu sem perder rho.
+    Implementado em PyTorch (RTX 3050, folds group-disjoint, 60 epochs,
+    AdamW + cosine, BatchNorm, dropout 0.2):
+    ```
+    emb12 h256-128   OOF=0.798343  delta=-0.032785  rho=0.617  (366-651, p<1e-4)
+    emb16 h512-256   OOF=0.797653  delta=-0.033475  rho=0.570  (425-716, p<1e-4)
+    ```
+    **O embedding nao ajudou:** mu subiu 0,002 (0,7963 -> 0,7983) mas rho subiu
+    junto (0,560 -> 0,617). O produto continua negativo em -3,3pp.
+    Leitura: o custo de mu do MLP nao vem da codificacao das categorias — vem
+    de a familia ser funcionalmente diferente (nao ve interacoes de arvore).
+    **A fronteira rho x mu da licao 397 fica valida como estrutural**, nao como
+    artefato de implementacao. Fecha o eixo "MLP melhorado" por medicao.
+    (Nota operacional: 3 bugs de implementacao antes de rodar — `nn.Embedding`
+    com `num_embeddings` menor que o numero de categorias, `pd.factorize` com
+    -1 para NaN, e `m=len(a)` em vez de `m=int(a.sum())` num array booleano.
+    Os tres davam `CUDA error: device-side assert triggered`, que e' o sintoma
+    generico de indice fora do range em embedding, nao de OOM.)
