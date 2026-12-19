@@ -7112,3 +7112,36 @@ marque como OBSOLETA e diga por que.
     membro, nao seletor.** A assinatura de "linha dificil" e' a assinatura da
     AMBIGUIDADE do dado (Earth + deck G + cabine alta + idade baixa = o perfil
     que ja' aparece na decomposicao de erro), nao um sinal nao usado.
+
+416. **RETIFICACAO DO docs/FRONTEIRA.md — a formula de rho estava ERRADA e o
+    bootstrap dos 47 candidatos era TAUTOLOGICO.**
+    Duas correcoes que mudam a leitura da fronteira:
+    **(a) A formula `rho = 1 - (sd_entre/sd_binomial)^2` so' vale quando
+    var(mu)=0.** Aqui a sd entre os 47 candidatos reais (0,00491) e' MAIOR que
+    o sigma binomial (0,00402), e a formula devolve **rho = -0,49**, impossivel.
+    A decomposicao correta:
+    ```
+    sigma_amost (bootstrap de LINHAS, modelo fixo) = 0.00403  (razao 1.003 vs binomial)
+    sigma_amost (bootstrap de GRUPOS)              = 0.00419
+    sd_entre (47 candidatos)                       = 0.00491
+    var(mu) = sd_entre^2 - sigma_amost^2           -> sd(mu) = 0.00282
+    ```
+    **A dispersao entre candidatos e' qualidade de modelo (sd 0,0028), nao
+    ruido de amostragem.** O rho relevante e' a correlacao de ERRO, medida
+    direto: media 0,80 nos 171 pares, minimo **0,560 (artefato x MLP)**,
+    maximo 0,868. **Nenhum par chega a 0,27** — o numero que a conta antiga
+    pedia. O piso da familia e' ~0,56.
+    **(b) O bootstrap "13 membros / TUDO -> E[max] 0,828, P=0,023" e'
+    tautologico.** Reamostrar candidatos que JA' EXISTEM converge, por
+    construcao, para `max(deles)=0.82998`, e `P(>=corte) -> 0` para qualquer N
+    (medido ate' N=100.000). Nao diz nada sobre um candidato NOVO.
+    **O numero honesto e' o P de UM candidato especifico** (sigma_teste=0,00580,
+    gap OOF->LB de -0,0067):
+    ```
+    melhor membro do pool (OOF 0.82998) COM gap -> P = 0.0040
+    nosso artefato (OOF 0.831128) COM gap       -> P = 0.0070
+    nosso LB real 0.82604                       -> P = 0.0147
+    ```
+    **~0,4 a 1,5% por submissao.** A fronteira nao mudou de direcao (o corte
+    continua distante), mas os dois numeros que a sustentavam estavam errados.
+    Corrigido em `docs/FRONTEIRA.md` com as linhas de medicao.
