@@ -1,8 +1,67 @@
 # A fronteira do corte — o que o número exige
 
-**Data:** 2026-12-18
-**Conclusão:** o gargalo é **mu** (acertos), não rho (spread) nem N (lotes).
+**Data:** 2026-12-18 · **RETIFICADO em 2026-12-18 (lições 390-391)**
+**Conclusão corrigida:** o gargalo **não** é mu. Com o nosso mu de LB (0,8235)
+o corte é atingível se a **correlação entre erros** cair para ρ ≤ 0,27. O pool
+medido tem ρ = 0,59–0,93. A versão original deste documento concluía "gargalo é
+mu" porque randomizava linhas ambíguas (o que derruba mu) em vez de perguntar
+quanto de descorrelação o mu atual já exige. A seção "Por que spread não
+resolve" continua válida para *randomização*; ela não vale para *descorrelação*.
 Números medidos, não estimados.
+
+## A conta correta (ρ, não mu)
+
+`ρ = 1 − (sd_entre / sd_binomial)²`, com `sd_binomial = sqrt(p(1−p)/4277) = 0,00585`.
+
+| regime medido | sd_entre | ρ implícito |
+|---|---|---|
+| 14 boas submissões (LB) | 0,00160 | 0,925 |
+| pool de 48 candidatos (OOF) | 0,00291 | 0,753 |
+| 6 diversos (LB) | 0,00363 | 0,615 |
+| MLP (corr de erro 0,560) | 0,00388 | 0,560 |
+| **piso da família (erro universal, 846 linhas)** | — | **0,587** |
+
+Simulação com N=600 (2 meses de cota) e o **nosso** mu:
+
+| mu | ρ=0,92 | ρ=0,56 | ρ=0,40 | ρ=0,27 | ρ=0,20 |
+|---|---|---|---|---|---|
+| 0,82140 | 0,000 | 0,002 | 0,040 | ~0,09 | 0,255 |
+| 0,82350 | 0,000 | 0,026 | 0,217 | ~0,50 | 0,673 |
+| 0,82604 | 0,000 | 0,288 | 0,798 | ~0,95 | 0,991 |
+
+**Orçamento de mu:** com ρ=0,20, `mu=0,818 → P=0,026` e `mu=0,8235 → P=0,658`.
+Ou seja, dá para **pagar ~25 linhas de mu** por descorrelação (taxa medida
+1 linha de mu ↔ 3,38 linhas de sd).
+
+## Verificação empírica (não assume normalidade)
+
+Bootstrap de 4277 linhas do OOF preservando a estrutura de erro real:
+
+| pool | E[max] | P(≥ corte) |
+|---|---|---|
+| artefato sozinho | 0,82597 | 0,011 |
+| 13 membros | 0,82718 | 0,021 |
+| TUDO (19 candidatos) | 0,82798 | 0,023 |
+
+Isto é o teto **medido** do pool atual: 0,828, não 0,839. A diferença entre
+este número e os 67% da tabela normal é exatamente o efeito de ρ alto — a
+simulação normal supõe cauda gaussiana; o bootstrap usa os erros reais.
+
+## Onde o ρ cai de fato (medido)
+
+| visão de features | nfeat | OOF | Δ mu | ρ vs artefato |
+|---|---|---|---|---|
+| V_espacial | 16 | 0,747153 | −0,084 | 0,521 |
+| G_grupo | 19 | 0,747153 | −0,084 | 0,491 |
+| S_gasto | 16 | 0,814333 | −0,017 | 0,693 |
+| ALL42 | 42 | 0,813988 | −0,017 | 0,724 |
+
+ρ entre V_espacial e S_gasto = **0,438** — o par mais descorrelacionado já
+produzido. Mas o custo em mu (1,7–8,4 pp) é 3 a 14× o orçamento de 0,6 pp.
+
+**Portanto a especificação do candidato que falta ficou mais estreita:** uma
+visão de features (ou família) com ρ ≤ 0,27 contra o artefato **e** mu ≥ 0,821.
+Nenhuma das 4 visões medidas satisfaz as duas condições ao mesmo tempo.
 
 ## A aritmética
 
