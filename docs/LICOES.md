@@ -6413,3 +6413,38 @@ marque como OBSOLETA e diga por que.
     Uma familia 3.5pp pior, mesmo com corr 0.56, nao move o campeao.
     **A diversidade e' condicao necessaria mas nao suficiente — o preco em mu
     e' sempre maior que o ganho em rho.**
+
+386. **REGRA DETERMINISTICA: o modelo JA' acerta 100% — delta exatamente 0.**
+    O dossie lista `Mars & Age<13 -> taxa 1.000` (n=174) e `Europa & CryoSleep ->
+    0.989` (n=911). Testei hard-code honesto (valor majoritario do treino,
+    aplicado so' onde a taxa de treino e' >=0.99):
+    ```
+    R1_mars_kid    n=174  taxa 1.0000  acc_artefato 1.0000  erros 0
+    R2_europa_cryo n=911  taxa 0.9890  acc_artefato 0.9890  erros 10
+    R3_mars_cryo   n=669  taxa 0.9118  acc_artefato 0.9253  erros 50
+    R4_no_spend    n=3653 taxa 0.7865  acc_artefato 0.8108  erros 691
+    aplicar nas 5 seeds: delta +0.000000 em todas, 0/5
+    ```
+    **Zero exato, nas 5 particoes.** O GBDT aprendeu as regras duras e nao erra
+    nenhuma delas. Fecha o eixo "hard-code de regra deterministica".
+
+387. **HA' CORRELACAO DE ROTULO DENTRO DE GRUPO E CABINE — mas o modelo ja' a
+    extrai, e o colega e' PIOR que o modelo em toda banda.**
+    ```
+    Group (n>=2: 3888 linhas, 1412 grupos)
+      P(mesmo rotulo) = 0.5545  vs iid 0.5000   lift +0.0545  z=+7.32
+    Cabin (n>=2: 3067 linhas, 1133 grupos)
+      P(mesmo rotulo) = 0.5736  vs iid 0.5000   lift +0.0736  z=+8.48
+    ```
+    O sinal existe e e' forte. Mas:
+    ```
+    acc por tamanho de grupo: 1->0.8162 | 2->0.8704 | 3->0.8471 | 4->0.8883
+                              5->0.8528 | 6->0.7989 | 7->0.7489 | 8->0.6827
+    media das probs por grupo: 0.769470  (destroi — -0.0617)
+    corretor "prob media dos colegas confiantes", alpha=0.1: -0.000805
+                                                     alpha=0.3: -0.005522
+    colega vs modelo na banda ambigua: 0.4805 vs 0.6201  (-0.1396)
+    ```
+    **O modelo ja' usa GroupSize/Pos/contagem de cabine; a predicao do colega nao
+    acrescenta porque os dois erram juntos** (o erro e' do dado compartilhado).
+    Terceira confirmacao da licao 352 por um caminho novo.
