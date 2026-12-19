@@ -6882,3 +6882,57 @@ marque como OBSOLETA e diga por que.
     O kernel `kernels/ft42` foi corrigido para o path real e nao depende mais de
     dataset nenhum (features.py vai inline, token vem do dataset privado de
     token que ja' existia).
+
+406. **HA' ESTRUTURA SEQUENCIAL NO ROTULO AO LONGO DA CABINE — medida pela
+    primeira vez (nenhum modelo tabular a ve).**
+    Ordenando as linhas por (deck, side, num) o rotulo tem autocorrelacao
+    muito acima do ruido branco (limite 2/sqrt(n)=0,0215):
+    ```
+    ordem de linha        acf1..5 = +0.0494 +0.0109 +0.0082 -0.0015 +0.0082   (so' lag1)
+    ordem de GRUPO        identica (grupo nao e' a fonte)
+    ordem de CABINE       acf1..5 = +0.0871 +0.0781 +0.0779 +0.0951 +0.0828
+    FFT ordem de cabine:  energia_low5% = 2.623 (esperado 1.0), KS_exp p=0.0001
+    teste de corridas (linha): z=-4.598 p=4.3e-6 (menos alternancia que o acaso)
+    ```
+    **Controlando o grupo** (so' pares adjacentes de grupos DIFERENTES):
+    ```
+    acf y     +0.0715 +0.0740 +0.0730 +0.0946 +0.0816   (limite 0.0215)
+    acf erro  +0.0395 +0.0671 +0.0550 +0.0692 +0.0443
+    ```
+    Pares concretos: 4475 pares de cabines vizinhas (|delta num|<=1, mesmo
+    deck/side, grupos distintos) -> **phi(y1,y2)=+0.0643, p=1.68e-5**
+    (P(y=1|vizinho=1)=0.5153 vs 0.4510). E o **erro do artefato tambem e'
+    vizinho-correlacionado**: phi(erro)=+0.0326 p=0.029.
+    **O modelo nao captura toda essa estrutura** — sobra erro correlacionado
+    entre vizinhos. Por deck: G acf_y=+0.0734 (o unico > limite 0.039), C
+    +0.0970, F +0.0246, B -0.0621, E -0.0714.
+
+407. **SUAVIZAR POR VIZINHANCA DE CABINE NAO PASSA DO GATE (delta <= +0.0004).**
+    Aproveitar o pHI=+0.064 de 406: stack nested (folds group-disjoint) com
+    [logit(art), media_logit_vizinhos, contagem] como features.
+    ```
+    baseline (artefato so')   cobertura 1.000 acc=0.830668
+    + vizinhos gap1           cobertura 0.860 delta +0.000000  (15-15, p=1.00)
+    + vizinhos gap3           cobertura 0.974 delta +0.000236  (14-16, p=0.86)
+    + gap1 e gap3             cobertura 0.860 delta +0.000401  (24-27, p=0.78)
+    + gap1 + contagem         cobertura 1.000 delta -0.000690  (22-16, p=0.42)
+    ```
+    O sinal existe (p=1.7e-5) mas e' pequeno: o log-odds ajustado pega ~0,03
+    de correlacao e o artefato ja' usa a cabine. **A estrutura sequencial e'
+    um fato do gerador (provavelmente os decks tem taxa-base que varia com a
+    posicao), nao um eixo de ganho via modelo.** Fechado por medicao.
+
+408. **TESTE DA "REGRA DETERMINISTICA" INVALIDADO ANTES DE USAR: arvore profunda
+    memoriza, train_acc nao mede estocasticidade do rotulo.**
+    Rodei CatBoost depth=10, 1500 iters, early_stopping=100 com eval_set:
+    ```
+    eng 42                train_acc=0.9030 OOF=0.813298
+    cru + Name/Cabin/PID  train_acc=0.8533 OOF=0.796388
+    cru sem id            train_acc=0.8489 OOF=0.794777
+    ```
+    Eu ia ler "train_acc 0,90 < 1,0 => rotulo estocastico". **Invalido:**
+    `train_acc` aqui e' so' o ponto de early stopping na curva de capacidade;
+    com profundidade suficiente e sem early stopping a arvore ajusta qualquer
+    conjunto. **O teste correto e' por linhas duplicadas conflitantes** (mesmas
+    features, rotulos diferentes), nao por train_acc. Fica registrado para nao
+    repetir a leitura.
