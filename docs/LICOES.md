@@ -6448,3 +6448,55 @@ marque como OBSOLETA e diga por que.
     **O modelo ja' usa GroupSize/Pos/contagem de cabine; a predicao do colega nao
     acrescenta porque os dois erram juntos** (o erro e' do dado compartilhado).
     Terceira confirmacao da licao 352 por um caminho novo.
+
+388. **CURVA DE FEATURES NO TabPFN v3.5: MAIS FEATURES PIORA. Fecha a hipotese
+    "fine-tune com 42 features" SEM gastar GPU do Colab.**
+    A licao 364 mediu, no TabPFN **V2**, que 42 features > 17 (0.8178 vs 0.8153)
+    e isso virou o argumento para refazer o FT do stack4 (que usa
+    `BASELINE_GROUPS` = 17) com 42. Medi a mesma curva no **v3.5 zero-shot**,
+    mesmas folds (s42), 5 dobras:
+    ```
+    f17  nfeat=16  OOF=0.825147  delta vs artefato -0.005981  (772s)
+    f24  nfeat=24  OOF=0.824571  delta              -0.006557  (855s)
+    f30  nfeat=28  OOM (TabPFNCUDAOutOfMemoryError no fit)
+    all42 nfeat=42 OOM
+    ```
+    **A direcao se INVERTE no v3.5:** mais features = pior. A curva nao e'
+    plana com ruido — o unico par medido (17 -> 24) perde 9 linhas.
+    Leitura: o ganho de 42 features no V2 era propriedade daquela versao; o
+    v3.5 (e o FT dele) ja' extrai o sinal com o conjunto enxuto, e features
+    extras so' aumentam a dimensionalidade efetiva que o prior tem de vencer.
+    **Consequencia:** o eixo "FT com 42 features no Colab/T4" esta' fechado por
+    medicao local, sem cota e sem GPU remota. Junto com a licao 364, fecha a
+    familia TFM pelo lado de features.
+
+389. **E[acc] SEM ROTULO NAO ORDENA CANDIDATOS — e' praticamente CONSTANTE.**
+    A licao 374 propos `E[acc]=mean(max(p,1-p))` como estimador sem rotulo e
+    sem cota, com vies +0.0055 e RMSE 27 linhas. Medi nos **7 candidatos com LB
+    conhecido** (a unica base de calibracao que existe):
+    ```
+    nome             OOF       LB        E[acc]    E-LB
+    ARTEFATO       0.831128  0.82604   0.827398  +0.001358
+    A_kali2_C1     0.832279  0.82487   0.827256  +0.002386
+    B_todos_C03    0.832509  0.82347   0.827810  +0.004340
+    G_todos_C1     0.831704  0.82347   0.828011  +0.004541
+    C_kumo         0.831819  0.82253   0.827866  +0.005336
+    E_gbdt_heavy   0.828368  0.81762   0.827071  +0.009451
+    F_noft         0.829173  0.81646   0.827439  +0.010979
+    sd do LB dos 7  = 0.003629
+    sd do E  dos 7  = 0.000349   <- 10x menor
+    ```
+    ```
+    E[acc] -> LB: r=+0.3272  p=0.4737  (NAO prediz)
+    OOF    -> LB: r=+0.8475  p=0.0160  (prediz, dentro desta familia)
+    ```
+    **O "vies" da 374 nao e' vies do modelo: e' literalmente
+    `E[acc] - LB`, entao quanto pior o LB mais "vies" aparece — circular.**
+    `E[acc]` mede a massa de confianca, que e' quase a mesma em todos os
+    candidatos (0.8271-0.8280) porque todos vem da mesma familia; o LB varia
+    0.0096. **Retrata a 374 como instrumento de TRIAGEM**: ela nao seleciona.
+    O que sobra dela: um numero de sanidade (se `E[acc]` cair muito abaixo de
+    ~0.826, o candidato e' estruturalmente pior).
+    **Consequencia operacional:** nao existe filtro sem rotulo. A unica
+    triagem honesta continua sendo OOF (que ordena *dentro* da familia, r=0.85,
+    e nao entre familias).
