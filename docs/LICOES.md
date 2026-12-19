@@ -6500,3 +6500,69 @@ marque como OBSOLETA e diga por que.
     **Consequencia operacional:** nao existe filtro sem rotulo. A unica
     triagem honesta continua sendo OOF (que ordena *dentro* da familia, r=0.85,
     e nao entre familias).
+
+390. **RETIFICACAO DA FRONTEIRA (licao 361 / docs/FRONTEIRA.md): o gargalo medido
+    NAO e' mu — e' a CORRELACAO entre erros. Com o mu que eu JA' TENHO, o corte
+    fica ao alcance se rho cair para <=0.27.**
+    A fronteira antiga randomizava linhas ambiguas (o que DERRUBA mu) e concluia
+    "o gargalo e' mu". Mas ela nunca respondeu a pergunta certa: **dado o meu mu
+    real de LB, quanto de descorrelacao seria preciso?** A conta correta usa
+    `rho = 1 - (sd_entre / sd_binomial)^2` — a relacao que eu tinha invertido.
+    ```
+    sd_binomial (n=4277, p=0.822) = 0.00585
+    14 boas submissoes (LB)  sd_entre=0.00160 -> rho=0.925
+    6 diversos (LB)          sd_entre=0.00363 -> rho=0.615
+    pool de 48 (OOF)         sd_entre=0.00291 -> rho=0.753
+    MLP (corr de erro 0.560) sd_entre=0.00388 -> rho=0.560
+    ```
+    Simulacao direta (N=600 = 2 meses de cota, erros correlacionados):
+    ```
+    mu      rho=0.92  rho=0.70  rho=0.56  rho=0.40  rho=0.20  rho=0.00
+    0.82140   0.000     0.000     0.002     0.040     0.255     0.613
+    0.82350   0.000     0.001     0.026     0.217     0.673     0.943
+    0.82604   0.000     0.023     0.288     0.798     0.991     1.000
+    ```
+    **O ponto de equilibrio com o NOSSO mu (0.8235):**
+    ```
+    P=0.10 -> rho <= 0.470
+    P=0.25 -> rho <= 0.381
+    P=0.50 -> rho <= 0.271
+    P=0.75 -> rho <= 0.157
+    ```
+    **Nao preciso de mu maior. Preciso de rho <= 0.27, e o meu pool mede 0.75.**
+    E o mu tem folga: `mu=0.8200 com rho=0.20 -> P=0.120`; `mu=0.818 com
+    rho=0.20 -> P=0.026`. Ou seja, **posso PAGAR ate ~25 linhas de mu para
+    comprar descorrelacao** — o oposto da conclusao anterior ("diversidade sem
+    mu nao paga"), que era verdadeira para o blend linear mas nao para a
+    pergunta do max-de-N.
+    **Caveat honesto (INFERIDO):** a simulacao trata a acc de cada submissao
+    como normal em torno de mu com sd `sd_binom*sqrt(1-rho)`. Isso e' exato para
+    a variancia de diferencas pareadas; o maximo de N correlacionados depende
+    tambem da cauda, entao os numeros de P sao aproximacao (a simulacao de
+    erros latentes binarios deu os mesmos valores a 0.02). O `rho` que importa e'
+    o dos ERROS, nao o das predicoes.
+    **O que isso muda:** a licao 361 ("o gargalo e' mu") e o `docs/FRONTEIRA.md`
+    estavam resolvendo o problema errado. O alvo agora e' mensuravel: **um pool
+    de candidatos com correlacao de erro <=0.27 mantendo mu_LB >= 0.821**.
+
+391. **POR QUE NENHUMA FAMILIA ATINGIU rho<=0.27: o erro e' do DADO, nao do
+    modelo.** Medi a correlacao de erro dentro do pool inteiro e o que explica
+    o piso:
+    ```
+    pool de 53 candidatos (13 membros x 5 seeds + blends): corr media dos erros
+      entre os 40 melhores = 0.9401 ; discordancia media = 0.0169
+    MLP (familia mais diversa, OOF 0.796): corr com artefato = 0.560
+      mas em w=0.05 o blend tem corr 0.974 e discordancia 0.0074
+    ```
+    **A correlacao residual e' do ruido irredutivel compartilhado:** os ~189
+    erros de ruido uniforme (licao 308) sao os MESMOS para todo modelo treinado
+    nas mesmas features, porque o rotulo nao e' funcao delas (licao 323: 22% dos
+    vizinhos a dist<0.5 tem rotulo oposto). Dois modelos so' descorrelacionam
+    nos erros de SINAL, que sao a minoria.
+    **Consequencia:** comprar rho com blend de familia fraca custa mu na
+    proporcao errada (mlp@0.05 ja' da' corr 0.974). A descorrelacao util teria
+    de vir de um modelo com mu COMPARAVEL e erros diferentes — que e' exatamente
+    o que 60+ eixos nao produziram.
+    **Nao declaro rho<=0.27 impossivel** (regra 324): declaro que as 4 familias
+    medidas tem rho 0.56-0.93, e que a via nao medida e' um modelo com
+    mu>=0.821 E corr<=0.27, cuja especificacao esta' em `docs/FRONTEIRA.md`.
