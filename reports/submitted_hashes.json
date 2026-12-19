@@ -58,5 +58,10 @@
     "ref": "60095033",
     "desc": "stack logreg alpha=0.3 15 candidatos (OOF nested 0.8349, delta +0.0046 vs artefato, p<0.05 16/20 seeds)",
     "at": "2026-12-19T02:16:34-03:00"
+  },
+  "cbb732c50c61e52ccea608624996d24978d16201b455bf1b0bb8e15c7ebda9bd": {
+    "ref": "60116004",
+    "desc": "artefato + regra gemeas conflitantes na celula G|Earth|Cryo (OOF 0.83527, delta +0.00414 p=0.0009)",
+    "at": "2026-12-19T10:46:15-03:00"
   }
 }

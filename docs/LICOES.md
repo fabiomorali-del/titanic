@@ -7585,3 +7585,74 @@ marque como OBSOLETA e diga por que.
     costuma acertar nessas linhas (vem de uma familia que os outros nao tem).
     A assinatura de "todos erram" e' o pool ser cego ali, nao o rotulo estar
     errado. **Fecha o eixo "flip por dificuldade".**
+
+434. **GEMEAS CONFLITANTES (features identicas, rotulos opostos): o unico sinal
+    positivo de OOF do projeto — delta +0.00460 (acc 0.831128 -> 0.835730,
+    g96/l56, p=0.0015) — e NAO TRANSFERIU ao LB (0.82628, +1 linha).**
+    Reconstrucao: as 495 linhas "hard" (todos os 86 candidatos erram) tem
+    assinatura (Deck G 50% vs 28%, Earth 77% vs 53%, CNum med 1033 vs 431).
+    A causa aparente e' a **chave de gemeas com Deck+Side**: 615 chaves com
+    >=2 linhas (2315 linhas, 26.6%), 216 conflitantes (1153 linhas). Quando o
+    artefato e' incerto (|p-.5|<0.10) e a chave e' conflitante, flipar pela
+    maioria das outras folds:
+    ```
+    s42  delta +0.004601 (g96/l56 p=0.0015)  n=435
+    s123 delta +0.000575 | s2026 +0.003451 | s7 +0.002876 | s99 +0.001841
+    5 folds: media +0.002669 +- 0.001375, 5/5 positivos
+    OOF suavizado (media 5 seeds + stack logreg): +0.004141 p=0.0055
+    20/20 membros x seeds com delta>0
+    bootstrap por grupo (2000x): IC95 [+0.0018, +0.0073], P(<=0)=0.0005
+    ```
+    Concentrado na celula **Deck G & Earth & CryoSleep=True** (355 linhas,
+    delta local +0.1014, g74/l38 p=0.00086; unica celula de 4 com n>=30).
+    Mecanismo: o artefato e' superconfiante em True na faixa CNum 600-1220
+    (OOF prevê 0.955-0.977 True, taxa real 0.725-0.814; TESTE 0.955-0.977).
+    **Submetido 60116004: LB 0.82628 vs 0.82604 = +0.00024 = +1 linha de 75
+    flips.** O OOF previa 66% de acerto pos-flip (74/112); o teste deu 50.7%
+    (38/37). P(g<=38 | n=75, p=0.6607) = 0.0042 -> **a transferencia e' refutada.**
+    A distribuicao de p na celula e' quase identica OOF vs TESTE (frac True
+    0.865 vs 0.865; conf<0.1: 0.717 vs 0.720), entao NAO e' descasamento de
+    escala como na 425 — e' a **quarta confirmacao** de que ganho de OOF nao
+    e' ganho de LB. **Fecha o eixo "gemeas conflitantes".**
+
+435. **O FILTRO DE CONFIANCA NAO TEM O MESMO SIGNIFICADO NO OOF E NO TESTE
+    (a 425 generalizada).** Na celula G|Earth|Cryo=True:
+    ```
+    conf |p-.5|   OOF acc    TESTE frac True
+    [0.00,0.05)   0.5516      0.570
+    [0.05,0.10)   0.5607      0.938   <- o teste e' 94% True aqui
+    [0.10,0.20)   0.6308      0.994
+    [0.20,0.30)   0.7619      1.000
+    [0.30,0.50)   0.9550      1.000
+    ```
+    No OOF `|p-.5|<0.1` e' incerteza genuina (acc ~0.55); no teste o mesmo
+    intervalo e' **quase sempre True** (0.938). O teste e' media de 5 seeds,
+    entao o mesmo |p-.5| carrega mais informacao na direcao True. Foi por isso
+    que a regra "flip em conf<0.1" acertou 66% do OOF e 50.7% do teste: ela
+    age em regimes DIFERENTES. **Todo filtro por |p-.5| precisa ser calibrado
+    na escala do teste, nao no OOF.**
+
+436. **A CELULA G|Earth|Cryo=True: o artefato ja' viu metade das gemeas.**
+    96.3% das linhas com gemea (2230/2315) tem a gemea em OUTRA fold
+    (group-disjoint, 1.6% da mesma chave no mesmo grupo). E a gemea por fold
+    vs deixando-um-fora com o treino inteiro correlaciona 0.9493 (67/2230
+    discordam). O artefato e' um stack de 4 membros que ja' usa CNum — entao
+    o sinal "gemea diz outra coisa" e' ruido de rotulo no pool que o stack
+    nao conseguia ver; so' que esse ruido **nao e' estavel no teste** (o
+    teste nao tem gemea para a linha do teste — a informacao so' existe no
+    treino, e o teste herda o mesmo modelo). **E' um sinal que so' existe
+    para linhas de treino, e por isso nao transfere.**
+
+437. **O SINAL DAS "GEMEAS" E' REAL NO DADO DE TREINO MAS NAO E' EXPLORAVEL
+    NO TESTE — distincao que fecha o eixo e explica o LB.**
+    ```
+    chave com Deck+Side: 2315 linhas (26.6%) | conflitantes 1153 (13.3%)
+    teste: 1172 linhas (27.4%) tem gemea no treino | 469 conflitantes (11.0%)
+    a regra tocaria 252 linhas (5.89%) e flipa 86
+    ```
+    Mas o LB mostrou que so' 1 das 75 flips foi liquida. O motivo: a estimativa
+    melhor do OOF (o pool das outras folds) e' viesada — no treino o y da linha
+    i e' correlacionado com o y dos gemeas (mesma chave), mas o teste e' uma
+    AMOSTRA NOVA da mesma distribuicao em que o artefato ja' condiciona em
+    CNum. O ganho de OOF vinha de corrigir **ruido de fold** (o membro que nao
+    viu os gemeas), nao de corrigir o teste. **Eixo fechado por LB.**
