@@ -7489,3 +7489,99 @@ marque como OBSOLETA e diga por que.
     O decaimento do acf (0,054 -> 0,022 -> 0,012 -> 0,005 em lag 1..5) e' a
     cauda dos grupos (2-5 membros consecutivos). **Nao ha estrutura sequencial
     aproveitavel na ordem global.**
+
+428. **COUNT-MATCHING POR SEGMENTO: REPROVADO. O global e' o threshold 0,465
+    (2 linhas, licao 413); qualquer segmentacao PIORA.**
+    O teste previsto pelo artefato tem 2200 True (51,44%) contra prior de
+    treino 50,36% (2154 esperados) — 46 linhas de sobra. Testei forcando a
+    contagem por segmento (nested: prior vem das OUTRAS folds):
+    ```
+    global     delta +0.000460  (g 122 l 118)   = threshold 0.465
+    deck       delta -0.007937  (g 244 l 287)
+    deck_gsz   delta -0.016450  (33 segmentos)
+    hp         delta -0.002301
+    deck_side  delta -0.010468
+    cryo_deck  delta -0.010008
+    hp_deck    delta -0.009778
+    ```
+    A contagem global diferente e' so' a ponta da curva de threshold (t=0,465
+    flippa 122/118 = ruido), e segmentar desfaz a calibracao fina do modelo.
+
+429. **REGRAS PURAS QUE CONTRADIZEM O ARTEFATO: 1 linha em 1.330 combinacoes.**
+    Busquei combinacoes de 1..3 condicoes atomicas com purity=1.0 nas OUTRAS
+    folds (n>=60) que contradizem o artefato:
+    ```
+    unica: Age<18 & Side=S & DeckBC   n=73 flips=1 ganha=1 perde=0 net=+1
+    ```
+    As regras determinantes (Mars&Age<13 -> 1, Europa&Cryo -> 1) o artefato ja'
+    acerta. **Nao ha' linha "gratis" por regra dura.**
+
+430. **P(membro certo | artefato erra) <= 0,19 — NENHUM dos 86 candidatos em
+    disco passa de 0,27. O erro do artefato NAO e' recuperavel por blend.**
+    Sobre os 1.468 erros do artefato (OOF):
+    ```
+    13 membros x 5 seeds: P(certo | art erra) = 0.091 .. 0.189  (max cat_base 0.189)
+    86 candidatos unicos em disco (membros, kumo, tabicl, A17/B42 do ft42,
+      MLP, AutoGluon, etc.):
+      MAX P(certo | art erra) = 0.2691  (/tmp/fs_base_only_oof.npy, acc 0.744)
+      candidatos com p1 > 0.50: 0 de 86
+      ganho liquido (ganha - perde) de TODOS: NEGATIVO
+    ```
+    O criterio e' o "inverso do oraculo": o oraculo do pool (0,9313) existe
+    porque cada linha tem ALGUM modelo que acerta; o que decide se ha' ganho e'
+    a taxa condicional, e ela e' ~0,17 (a prevalencia de ~50% menos o custo
+    de quem erra). **Nenhum membro passado ou presente deste projeto paga o
+    custo.** Fecha o eixo "blend recupera erros do artefato".
+
+431. **MECANISMO DO GAP OOF->LB: no TESTE os membros DISCORDAM 21% MENOS do que
+    no OOF (razao 0,79). E' o mesmo fato da licao 425, agora medido direto.**
+    47 pares (oof,test) dos membros do bundle, mesma seed:
+    ```
+    discordancia par a par media:  OOF 0.0448   TEST 0.0354   razao 0.791
+      seed 42: 0.0498 -> 0.0413 (0.83)
+      seed 7:  0.0418 -> 0.0313 (0.75)
+      seed 99: 0.0431 -> 0.0341 (0.79)
+    confianca media |p-.5|: OOF 0.3269  TEST 0.3236  razao 0.990
+    ```
+    A confianca MARGINAL e' quase igual (0,99), mas o TESTE e' mais "consenso":
+    o OOF e' um modelo por fold (vistas diferentes), o teste e' media de 5
+    modelos na MESMA amostra. **Blend depende de discordancia; donde o ganho
+    de OOF encolhe no teste.** Explica por que todo stack de OOF superou o
+    artefato no CV e perdeu no LB (licoes 261, 420, 424).
+
+432. **MEDIA DE SEEDS MELHORA ACURACIA (+0,002 a +0,004), mas o stack com OOF
+    ja' suavizado NAO passa o gate (delta +0,0017, p=0,43) — e o LB do autor
+    para a mesma direcao ja' deu 0,82253.**
+    A media das 5 seeds no OOF (mesmas folds) sobe cada membro:
+    ```
+    tp35_ft_long_ne2  s42 0.829748 -> media 5 seeds 0.831934  (+0.002186)
+    tp35_ftrefit      0.829403    -> 0.826642 (cai na media)  [s42 e' a sorte]
+    tp35_ft           0.827332    -> 0.826067
+    ```
+    O stacker com OOF de media 5 seeds (mesma escala do teste, sem o
+    descasamento da 425) da':
+    ```
+    C=0.1  0.832854  delta +0.001726  (163-148)  p=0.43
+    C=0.3  0.832509  delta +0.001380  p=0.53
+    C=1.0  0.832624  delta +0.001495  p=0.50
+    media simples 4 membros logit: 0.827102 (delta -0.0040)
+    ```
+    **Nao passa o gate 366 (delta>=0.002 E p<0.05).** E o precedente direto
+    do bundle (MAPA-DO-ALVO): o autor submeteu `stack4 test medio 5 seeds`
+    (OOF 0.8280) e tirou **LB 0.82253**, pior que 0.82604. Nao gastar cota.
+
+433. **FLIP GATED POR "HARD" (P(todos erram | x) > 0,5): prediz bem (AUC 0,80)
+    e PERDE SEMPRE — o artefato acerta justamente onde os outros 86 erram.**
+    495 linhas sao erradas por TODOS os 86 candidatos (5,69%, caiu de 810/19
+    modelos na licao 415). Um GBDT nested preve "hard" com AUC 0,800:
+    ```
+    flip onde P(hard)>=t:    t=0.2 n=582 delta -0.0278 (170-412 p<1e-8)
+                             t=0.3 n=234 delta -0.0101 (73-161 p<1e-8)
+                             t=0.5 n=23  delta -0.0017 (4-19 p=0.003)
+                             t=0.6 n=3   delta -0.0003 (0-3)
+    flip com P(hard)>0.4 & |p-.5|>0.2: n=26 delta -0.0014 (7-19 p=0.029)
+    ```
+    Leitura: "hard" nao e' "artefato erra" — o artefato e' o unico modelo que
+    costuma acertar nessas linhas (vem de uma familia que os outros nao tem).
+    A assinatura de "todos erram" e' o pool ser cego ali, nao o rotulo estar
+    errado. **Fecha o eixo "flip por dificuldade".**
