@@ -7237,3 +7237,60 @@ marque como OBSOLETA e diga por que.
     A leitura correta: o plateau 0,82 nao e' ruido de rotulo. E' limite do
     modelo sobre um dado que **nao tem duplicatas conflitantes** — consistente
     com 408/409.
+
+420. **PRIMEIRO GANHO REAL DA SERIE: stack logreg nested dos 15 candidatos da'
+    +0.0035 de OOF (0/30 runs negativos) — e NAO e' vazamento. Mas o gate
+    ainda nao fecha (p=0.06-0.15).**
+    Empilhei os 15 candidatos (artefato + 13 membros + MLP) com **regressao
+    logistica nos logits, nested por GroupKFold** (treina em 4 folds, mede no
+    5o). Primeiro teste com 10 seeds x 3 valores de C:
+    ```
+    seed   C      acc      delta   ganha perde     p
+       0 0.03 0.834119 +0.002991   138   112 0.1137
+       0  0.3 0.834234 +0.003106   164   137 0.1338
+       2  0.1 0.836190 +0.005062   157   113 0.0088
+       6 0.03 0.835385 +0.004256   138   101 0.0197
+       6  0.1 0.835500 +0.004371   155   117 0.0247
+       8  0.3 0.835615 +0.004486   166   127 0.0263
+    agregado: delta medio=+0.003532 | delta>=0.002: 29/30
+              delta>=0.002 E p<0.05: 10/30 | delta<0: 0/30
+    por C: C=0.03 +0.003117 (p<0.05: 2/10) | C=0.1 +0.003566 (3/10)
+           C=0.3  +0.003911 (5/10) | p medio 0.062
+    ```
+    **Nenhum outro metodo chega perto** (nested, 5 seeds):
+    ```
+    logreg C=0.3                    delta=+0.003842  sd=0.000499  p<0.05: 3/5
+    NNLS (pesos>=0)                 delta=-0.001311  sd=0.000499
+    NNLS normalizado                delta=-0.001311
+    media top-3 (escolhido no treino) delta=+0.000621
+    media top-5                     delta=-0.001564
+    media simples de todos          delta=-0.003681
+    ```
+    Ou seja: **a media nao funciona (o pool nao e' diverso o suficiente), e
+    restringir pesos a >=0 tambem nao — o ganho depende dos pesos NEGATIVOS**
+    (o logreg poe -0,765 em `tp35_ft` e -0,717 em `tp35_frozen`, que sao
+    clones correlacionados). E' subtracao de clone, nao media.
+    **(b) O ganho NAO e' vazamento de grupo.** Os membros do bundle usam folds
+    *stratified* (`cat_base` s2026 = 0.8141033, exatamente o numero que a licao
+    400 identificou como stratified). Teste decisivo nos **singletons** (55,3%
+    das linhas, grupo de tamanho 1 -> vazamento impossivel por construcao):
+    ```
+    SINGLETONS      delta medio=+0.004828  sd=0.000497  p<0.05: 0/5
+      seed0 +0.004162 (99-79, p=0.154) | seed4 +0.005411 (104-78, p=0.064)
+    grupo>1         delta medio=+0.002623  sd=0.000558
+    TODAS           delta medio=+0.003842  sd=0.000499
+    sem os 3 membros suspeitos (cat_base/kumo_m/tabicl2):
+      singletons delta=+0.004121 | todas delta=+0.003175
+    ```
+    **O ganho e' MAIOR nos singletons** (+0,0048 vs +0,0026) — o oposto do que
+    vazamento produziria. E sobrevive sem os membros stratified. Confirmado real.
+    **(c) Mas o gate da licao 366 NAO fecha:** delta >= 0,002 sim, p<0,05 so'
+    em 10/30 runs (p medio 0,062; nos singletons 0/5). Bootstrap de linhas do
+    delta: IC95% = [-0,0008, +0,0071], P(delta>0)=0,93, P(delta>=0,002)=0,71.
+    **Expectativa de LB** (OOF 0,834971 + gap -0,0067) = **0,82827**, que bate
+    nosso 0,82604 em +0,0022 (~9 linhas), mas continua **48 linhas** do corte
+    top-10. Decisao de cota fica com o usuario (regra 366 pede p<0,05).
+    *Nota de metodo: o primeiro calculo deu `ganha 749 perde 3560` (impossivel
+    com acc 0,834). O bug era comparar a PREDICAO (`ok`) com a CORRECAO do
+    artefato (`base`) em vez de com `y`. Corrigido; os numeros acima sao os
+    corretos.*
