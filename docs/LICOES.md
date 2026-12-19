@@ -7000,3 +7000,47 @@ marque como OBSOLETA e diga por que.
     o artefato ja' usa (features de grupo), e o sobrenome nao adiciona nada
     alem dele. (Tambem explica o porque do TE de sobrenome falhar em outros
     relatos: a informacao relevante ja' esta' em GROUP_SIZE/CABIN/etc.)
+
+412. **O ORACULO DO POOL E' 0.9313 — e nenhum seletor por segmento o alcanca.
+    Zero segmentos tem especialista estavel em 8 definicoes testadas.**
+    O oraculo dos 19 modelos disponiveis (algum acerta a linha) e' 0.9313, e
+    871 dos 1468 erros do artefato sao corrigiveis por outro membro do pool.
+    Isso parecia headroom enorme. Medi se "qual modelo e' melhor" e' estavel
+    por segmento — o teste que distingue "falta seletor" de "nao ha seletor":
+    para cada segmento, o vencedor em cada uma das 5 folds; estavel = mesmo
+    vencedor em >=4/5.
+    ```
+    segmento      n_seg  n>=80  estaveis  ganho_pot  delta_hon
+    deck              8      8         0       19.0        0.0
+    deck_side        15     15         0       29.0        0.0
+    deck_age         21     21         0       64.0        0.0
+    hp_cryo           8      8         0       23.0        0.0
+    dest              4      4         0       15.0        0.0
+    deck_dest        17     17         0       46.0        0.0
+    gsize3            3      3         0        7.0        0.0
+    deck_gsize       16     16         0       39.0        0.0
+    ```
+    **Zero de 92 celulas.** E o `ganho_pot` (se escolhesse o melhor modelo
+    in-sample por segmento) e' so' 7-64 linhas — nao 871. Ou seja: **o oraculo
+    de 0.9313 e' miragem de selecao** (licao 392/394 pela quarta vez): os 871
+    erros "corrigiveis" sao corrigidos por modelos DIFERENTES em linhas
+    DIFERENTES, sem padrao estavel. Nenhum seletor — global, por segmento, por
+    fold, por cabine (407) ou por vizinhanca — os captura.
+    **Conclusao honesta:** o teto de QUALQUER seletor sobre este pool, medido
+    por estabilidade entre folds, e' o artefato. O que falta e' um MEMBRO novo
+    e melhor (com erro correlacionado mas informacao nova), nao um seletor.
+    (Distribuicao de acertos por linha: 597 linhas com 0/19 acertos, 5196 com
+    19/19 — a massa esta' nos extremos, o que e' exatamente o que mata
+    seletores: onde ha discordancia, e' ruido.)
+
+413. **THRESHOLD: o otimo OOF e' 0.465 (+0.00046 = 2 linhas), dentro do ruido.
+    E a taxa prevista no teste nao e' anomalia.**
+    ```
+    threshold otimo OOF = 0.465  acc=0.831589 (em 0.5: 0.831128) -> +0.000460
+    y_train taxa = 0.50362 | pred_train@0.5 = 0.50892 | pred_test@0.5 = 0.51438
+    |pred_test - pred_train| = 0.00546 < EP do teste (0.00765)
+    ```
+    O desvio de taxa do teste (0.5144 vs 0.5089) e' 0.7 EP — nao ha evidencia
+    de shift de taxa que justifique mover o threshold. E o ganho do threshold
+    otimo (2 linhas) nao paga a cota de uma submissao (licao 366: exige
+    delta>=0.002). **Fechado: manter 0.5.**
