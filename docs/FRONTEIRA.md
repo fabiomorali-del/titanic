@@ -11,15 +11,38 @@ Números medidos, não estimados.
 
 ## A conta correta (ρ, não mu)
 
-`ρ = 1 − (sd_entre / sd_binomial)²`, com `sd_binomial = sqrt(p(1−p)/4277) = 0,00585`.
+> **RETIFICAÇÃO 2026-12-19 (lição 416): a fórmula abaixo estava errada.**
+> `ρ = 1 − (sd_entre/sd_binomial)²` **só é válida quando var(mu)=0**, isto é,
+> quando todos os candidatos têm a mesma qualidade e a dispersão observada é
+> só ruído de amostragem. Neste projeto **não é o caso**: a sd entre os 47
+> candidatos reais é 0,00491, *maior* que o sigma binomial 0,00402, e a
+> fórmula devolve **ρ = −0,49** — impossível. Decompondo a variância de
+> verdade (`sd_entre² = var(mu) + sigma_amost²`):
+> ```
+> sigma_amost (bootstrap de linhas, modelo fixo) = 0.00403  (razão 1.003 vs binomial)
+> sigma_amost (bootstrap de GRUPOS)              = 0.00419
+> sd_entre (47 candidatos)                       = 0.00491
+> var(mu) = sd_entre² - sigma_amost²             -> sd(mu) = 0.00282
+> ```
+> Ou seja: **a dispersão entre candidatos é sobretudo qualidade de modelo
+> (sd 0,0028), não ruído.** O ρ relevante é a **correlação entre vetores de
+> erro**, medida diretamente (abaixo), não inferida de sd_entre.
 
-| regime medido | sd_entre | ρ implícito |
-|---|---|---|
-| 14 boas submissões (LB) | 0,00160 | 0,925 |
-| pool de 48 candidatos (OOF) | 0,00291 | 0,753 |
-| 6 diversos (LB) | 0,00363 | 0,615 |
-| MLP (corr de erro 0,560) | 0,00388 | 0,560 |
-| **piso da família (erro universal, 846 linhas)** | — | **0,587** |
+`ρ` medido diretamente = `corr(err_i, err_j)`, com `err = (pred != y)`.
+
+| par medido | ρ (corr de erro) |
+|---|---|
+| artefato × tp35_ft_long_ne2 | 0,868 |
+| artefato × tp35_ftrefit | 0,855 |
+| artefato × tp35_ft | 0,845 |
+| artefato × tp35_a1_ctx | 0,828 |
+| artefato × kumo_m | 0,814 |
+| artefato × tabicl2 | 0,751 |
+| **artefato × MLP** | **0,560 (o mínimo)** |
+
+Média dos 171 pares entre 19 modelos: **0,80**; mínimo **0,560** (artefato×MLP).
+**Nenhum par chega a 0,27** — o valor que a conta antiga pedia. O piso de ρ da
+família é ~0,56, e é o que existe.
 
 Simulação com N=600 (2 meses de cota) e o **nosso** mu:
 
@@ -35,17 +58,22 @@ Ou seja, dá para **pagar ~25 linhas de mu** por descorrelação (taxa medida
 
 ## Verificação empírica (não assume normalidade)
 
-Bootstrap de 4277 linhas do OOF preservando a estrutura de erro real:
-
-| pool | E[max] | P(≥ corte) |
-|---|---|---|
-| artefato sozinho | 0,82597 | 0,011 |
-| 13 membros | 0,82718 | 0,021 |
-| TUDO (19 candidatos) | 0,82798 | 0,023 |
-
-Isto é o teto **medido** do pool atual: 0,828, não 0,839. A diferença entre
-este número e os 67% da tabela normal é exatamente o efeito de ρ alto — a
-simulação normal supõe cauda gaussiana; o bootstrap usa os erros reais.
+> **RETIFICAÇÃO 2026-12-19: este bootstrap é TAUTOLÓGICO e não pode ser lido
+> como teto.** Reamostrar 47 candidatos **que já existem** converge, por
+> construção, para `max(deles) = 0,82998`, e `P(≥ corte) → 0` para qualquer N
+> (medido até N=100 000). Isso não diz nada sobre um candidato **novo** — só
+> sobre reescolher os mesmos 47. O número correto é o **P de um candidato
+> específico**, não de um resample:
+> ```
+> sigma_teste (n=4277) = 0.00580
+> melhor membro do pool, OOF 0.82998, COM gap -0.0067 -> P = 0.0040
+> nosso artefato, OOF 0.831128, COM gap -0.0067      -> P = 0.0070
+> nosso LB real 0.82604                              -> P = 0.0147
+> ```
+> **Leitura honesta: um candidato como os que temos tem ~0,4–1,5% de chance
+> de bater o corte numa submissão.** O caminho não é acumular clones nem
+> resamplear: é produzir um modelo com mu maior ou ρ ~0,56 com mu ≥ 0,826
+> (o MLP já tem ρ=0,56, mas custa 3,5 pp de mu — a troca medida na lição 397).
 
 ## Onde o ρ cai de fato (medido)
 
