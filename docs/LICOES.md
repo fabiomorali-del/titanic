@@ -6962,3 +6962,41 @@ marque como OBSOLETA e diga por que.
     capturar por cabine. O que resta e' o grupo, ja' usado pelas features.
     Junto com 407 (suavizacao por vizinho nao passa do gate), fecha o eixo
     "estrutura de cabine" por medicao.
+
+410. **O SOBRENOME CRUZA TRAIN/TEST (87.9% do teste) — mas o sinal dele E' O
+    GRUPO, nao um sinal de familia transferivel.**
+    Um eixo obvio depois da licao 409 (phi grupo=+0.093): grupos do teste tem
+    0 overlap com o treino, mas o SOBRENOME poderia cruzar. Medido:
+    ```
+    sobrenomes unicos: train 2217, test 1725; INTERSECCAO 1536
+    linhas do TESTE com sobrenome visto no treino: 3759/4277 = 0.8789
+    phi do rotulo dentro do sobrenome: pares=18804 phi=+0.0467 p=1.4e-10
+    ```
+    Parecia um eixo real. O teste que decide — separar os pares de sobrenome
+    igual em "mesmo grupo" vs "grupos DIFERENTES":
+    ```
+    mesmo grupo        pares= 3370  phi=+0.1076  p=3.8e-10  iguais=0.5626
+    GRUPOS DIFERENTES  pares=35334  phi=+0.0127  p=0.017    iguais=0.5050
+    ```
+    **Fora do grupo o sobrenome quase nao correlaciona (phi +0.013, 1.3pp de
+    iguais).** O sinal de sobrenome (0.047) e' o proprio sinal de grupo (0.093)
+    diluido: pessoas com o mesmo sobrenome em grupos diferentes sao
+    desconhecidas. E o sobrenome que cruza train/test sao sobrenomes comuns
+    (Smith etc.) sem relacao — 1536 sobrenomes compartilhados, mas o que
+    transfere e' nada.
+
+411. **TE DE SOBRENOME NESTED NAO BATE O ARTEFATO (delta <= 0.000000, p=1).**
+    Target encoding por sobrenome calculado SO' no treino do fold (prior_w
+    5/20/50), somado ao logit do artefato num LR nested por folds
+    group-disjoint:
+    ```
+    artefato so'              acc=0.830668  delta=-0.000460
+    + TE surname pw=5         acc=0.831013  delta=-0.000115  ganha 28 perde 27  p=1.00
+    + TE surname pw=20        acc=0.831013  delta=-0.000115  (33-33 com contagem, p=1.00)
+    + TE surname pw=50        acc=0.830898  delta=-0.000230
+    + TE surname+HomePlanet   acc=0.830898  delta=-0.000230
+    ```
+    **Zero. Fechado por medicao.** Coerente com 410: o sinal e' do grupo, que
+    o artefato ja' usa (features de grupo), e o sobrenome nao adiciona nada
+    alem dele. (Tambem explica o porque do TE de sobrenome falhar em outros
+    relatos: a informacao relevante ja' esta' em GROUP_SIZE/CABIN/etc.)
