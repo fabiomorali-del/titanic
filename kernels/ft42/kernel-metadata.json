@@ -1,0 +1,18 @@
+{
+  "id": "fabiomorali/spaceship-ft42-gpu",
+  "title": "spaceship-ft42-gpu",
+  "code_file": "kernel.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "competition_sources": [
+    "spaceship-titanic"
+  ],
+  "dataset_sources": [
+    "fabiomorali/tabpfn-token-secret",
+    "fabiomorali/spaceship-data-local"
+  ],
+  "kernel_sources": []
+}

@@ -6758,3 +6758,79 @@ marque como OBSOLETA e diga por que.
     da licao 308. Aquele numero era estimativa por modelo, nao ambiguidade
     de dado. **A regra 324 fica mais bem sustentada:** o teto de 0.833 da 320
     nao e' ruido de rotulo (que e' 0.03%), e' limite do MODELO.
+
+400. **O VAZAMENTO DE GRUPO NO StratifiedKFold E' 12 LINHAS — nao explica o gap.**
+    A licao 386 mediu que o rotulo e' correlacionado dentro de Grupo (lift +0.0545,
+    z=7.32). Como TODOS os CVs do projeto usam StratifiedKFold em LINHAS, o mesmo
+    grupo cai em treino e validacao. Testei se o gap OOF->LB era esse vazamento:
+    ```
+    mesmo CatBoost 600/6/0.05, 5 folds, 3 esquemas:
+      StratifiedKFold (linhas)        OOF=0.814103  fracao com grupo no treino=0.4045
+      GroupKFold (grupo)              OOF=0.812723  fracao=0.0000
+      Group-disjoint estratificado    OOF=0.814333  fracao=0.0000
+      VAZAMENTO = +0.001380 = 12 linhas
+    ```
+    12 linhas contra um gap de 0.005-0.009 (22-40 linhas). **O vazamento explica
+    ~1/3 do gap, nao o gap.** Fica registrado como correcao de desenho: o
+    `/tmp/sn/folds` do bundle snaykey JA' e' group-disjoint (overlap 0 conferido),
+    entao os resultados do pool nao tem essa inflacao; os meus CatBoost avulsos
+    (folds de linha) tem 12 linhas de otimismo.
+
+401. **ORCAMENTO DE ERRO POR SEGMENTO: o erro projetado no teste e' ~723 e o
+    deck G x Side P sozinho projeta 185 (25%).**
+    Projecao: taxa de erro OOF do artefato no segmento x numero de linhas do
+    segmento no teste.
+    ```
+    Deck x Side (erro projetado no teste):
+      G P  1276 train  0.303 erro  609 test  -> 185 erros
+      G S  1283        0.245        613      -> 150
+      F P  1438        0.150        740      -> 111
+      F S  1356        0.148        705      -> 105
+    Deck x AgeBand: F y 0.192 -> 89 | G y 0.252 -> 75 | G c 0.373 -> 73
+    HP x Cryo:   Earth/False 0.197 -> 301 | Earth/True 0.334 -> 229
+    GSize:       1 0.184 -> 430 de 2340 (solo = 55% do teste)
+    ```
+    **O deck G e' 28.6% do TESTE (1222 de 4277 linhas) e o artefato acerta so'
+    0.726 la' (contra 0.875 fora).** Em G x Side, a celula G<=S (banda 900,
+    Side S) o artefato acerta 94.3% (erro 0.057) enquanto G<=P banda 900 erra
+    0.317. A heterogeneidade e' enorme e NAO e' so' taxa-base.
+
+402. **DECK G: um stack de 22 modelos restrito a G NAO bate o artefato — o
+    oraculo de G e' 0.894 e ninguem o captura.**
+    ```
+    dentro de G (n=2559, taxa 0.516):
+      acerto do artefato em G........... 0.7261
+      melhor outro modelo em G......... ~0.72 (tp35_a1_ctx 0.7186)
+      ORACULO dos 22 modelos........... 0.8941  (algum acerta)
+      linhas de G que TODOS erram...... 1417 = 0.1059 (sim 1417/2559=55%?? conferir: e' ~0.554)
+      voto majoritario em G............ 0.7151
+    pilha nested restrita a G (LogisticRegression por fold group-disjoint):
+      artefato so....................... acc_G 0.7249  delta total -0.000345 (p=0.69)
+      artefato+MLP...................... acc_G 0.7214  delta -0.001380 (p=0.08)
+      artefato+tp35+kumo................ acc_G 0.7210  delta -0.001495 (p=0.37)
+      todos os 22....................... acc_G 0.7175  delta -0.002531 (p=0.14)
+      artefato+MLP+tabicl+cat........... acc_G 0.7245  delta -0.000460 (p=0.70)
+    ```
+    **Nenhuma pilha restrita a G ganha do artefato — todas negativas.** E o
+    especialista CatBoost so' em G da' 0.7046 contra 0.7261 do artefato (licao
+    anterior). A informacao que separa as linhas de G nao esta' em nenhum dos 22
+    OOFs disponiveis: o oraculo de 0.894 e' a soma de erros DIFERENTES, nao um
+    sinal compartilhado. Isto e' o mesmo diagnostico da licao 390 pela terceira
+    vez: o que falta e' um membro novo e melhor, nao um seletor.
+
+403. **O FT DO ARTEFATO MORREU POR DISCO CHEIO NO FOLD 3, NAO POR GPU — e o
+    primeiro FT completo nunca rodou.**
+    O log do kernel `fabiomorali/spaceship-tabpfn-v35-finetune` (T4, 15.6 GB):
+    ```
+    ft seed 42 fold 0: acc 0.83094 (157s)
+    ft seed 42 fold 1: acc 0.81656 (138s)
+    ft seed 42 fold 2: acc 0.83151 (213s)
+    ... RuntimeError: basic_ios::clear: iostream error
+        [enforce fail at inline_container.cc:672] unexpected pos ...
+    ```
+    A causa e' `save_checkpoint` do `FinetunedTabPFNClassifier`: cada checkpoint
+    grava os pesos de 2.38 GB (6.0K_10.pth) em `output_dir`, e o /kaggle/working
+    estourou no 4o fold. **A solucao e' `output_dir=None`** (sem checkpoint) —
+    o kernel novo `kernels/ft42` faz isso e grava resultado parcial por fold.
+    As 3 dobras que rodaram deram 0.83094 / 0.81656 / 0.83151 (media das 3
+    ~0.826), consistente com o FT de 17 features conhecido.
