@@ -6801,9 +6801,9 @@ marque como OBSOLETA e diga por que.
     dentro de G (n=2559, taxa 0.516):
       acerto do artefato em G........... 0.7261
       melhor outro modelo em G......... ~0.72 (tp35_a1_ctx 0.7186)
-      ORACULO dos 22 modelos........... 0.8941  (algum acerta)
-      linhas de G que TODOS erram...... 1417 = 0.1059 (sim 1417/2559=55%?? conferir: e' ~0.554)
-      voto majoritario em G............ 0.7151
+      ORACULO dos 19 modelos........... 0.8890  (2275/2559 algum acerta)
+      linhas de G que TODOS erram...... 284 = 0.1110
+      voto majoritario em G............ 0.7132
     pilha nested restrita a G (LogisticRegression por fold group-disjoint):
       artefato so....................... acc_G 0.7249  delta total -0.000345 (p=0.69)
       artefato+MLP...................... acc_G 0.7214  delta -0.001380 (p=0.08)
