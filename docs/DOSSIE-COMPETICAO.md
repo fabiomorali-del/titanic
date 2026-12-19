@@ -344,3 +344,21 @@ titanic/
 - Imputação sofisticada que derruba o score (CatBoost lida com NaN sozinho).
 - Otimizar contra o LB: vazamento, ver §1.
 - Esquecer que o LB expira em 2 meses.
+
+---
+
+## 10. Fontes externas sobre o teto (~0,81) — registro 2026-12-19
+
+- **`Aeterna-Data-AI-ML-Research/kaggle-spaceship-titanic-challenge`** (GitHub
+  público): declara teto legítimo ~0,81 e atribui scores >0,89 a recuperação de
+  rótulo do teste (não a modelagem). Corrobora a lição 65 corrigida
+  (0,80343–0,80939 condicional) e o diagnóstico de que o topo do LB
+  (0,94–0,97) não vem de features.
+- **`danielokros`** (top 8%): CV 0,82020. **`jclopezsDS`** (rank #6 antigo):
+  0,82020. **`bsthere`**: 0,82137. Todos abaixo do nosso melhor LB 0,82628.
+- **Bordt et al. 2024 (arXiv:2404.06209):** Spaceship Titanic é sintético,
+  pós-cutoff, sem evidência de memorização por LLMs.
+- Leitura: **a faixa 0,82–0,83 é o teto da modelagem honesta**; o corte top-10
+  atual (0,83867) só é atingido por 10 de 2380 times, e o histórico do LB
+  (repetição de submissões, lição 440) é compatível com seleção no LB, não com
+  um modelo melhor.

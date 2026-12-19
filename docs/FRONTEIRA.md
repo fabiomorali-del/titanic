@@ -333,3 +333,79 @@ predições confiantes**, não marginal. Reprodução direta (metade dos grupos,
   nenhum dos 60+ eixos medidos.**
 - As vias fora do escopo (gabarito, LB probing) continuam vedadas (Section 10)
   e nomeadas — não são "inalcançáveis", são violação de regra.
+
+## Atualização 2026-12-19 (lições 449–456) — o stacker de 19 e a prova da não-transferência
+
+O único candidato da história do projeto com delta OOF acima do gate 366
+(+17 linhas) em **10/10 partições** foi testado até o fim — e reprovado pela
+prova aritmética e pela prova sem rótulo.
+
+### O pool de 19 e o resultado principal
+
+```
+preditores: artefato + 13 membros TabPFN (média 5 seeds) + 6 famílias diversas
+  diversas: my_nn ρ=0,56 | resmlp 0,60 | nn_emb 0,617 | et_deep 0,631 | svm_rbf 0,639 | xgb_dart 0,700
+método: z-score do logit por coluna, LR (α=0,3), 10 partições group-disjoint
+```
+
+| escala | delta | ≥17 | p<0,05 | precisão |
+|---|---|---|---|---|
+| S (média 5 seeds, como o teste) | **+30,4 ± 8,0** | **10/10** | 2/10 | 0,548 |
+| E (OOF 1 modelo/fold) | −0,2 ± 5,5 | 0/10 | 0/10 | — |
+| E→S (pipeline real) | **+8,6 ± 4,7** | 1/10 | 0/10 | 0,510 |
+
+**O ganho não transfere de escala.** O pipeline real treina em E (OOF) e aplica
+em S (teste); lá o delta é +8,6 com p<0,05 em 0/10.
+
+### A prova aritmética: o ganho vive onde o artefato é incerto
+
+```
+|art−.5|        n    art_err  ganho  perda  delta   prec
+[0.00,0.05)   762     365      132    116    +16    .532
+[0.05,0.10)   589     248       27     31     −4
+[0.10,0.20)  1012     376       16      8     +8    .667
+[0.20,0.50)  6330     479        1      1     +0
+```
+
+92% dos flips do stacker estão em `|art−.5|<0,10`. No **teste** há 4× menos
+flips (109 contra ~300 no OOF) porque o `test_prob` é consenso de 5 modelos
+(corr logit artefato×membro 0,9987 vs 0,9904 no OOF). Precisão casada por
+estrato nos 106 flips do teste: **0,517 → +3,6 linhas → LB ≈ 0,8269,
+IC95 [−17, +24]**.
+
+### A prova sem rótulo: teto 0,8324, abaixo do corte
+
+```
+factível: [0.81420, 0.83220]  = erros [718, 795]
+limite superior trivial: 0.83236 (3560 acertos), pelo stack7 (LB 0.82207, d=44)
+corte top-10 = 0.83867 (690 erros) | artefato = 0.82604
+```
+
+**O candidato não alcança o top-10 nem no seu extremo otimista.**
+
+### Controles que fecham o mecanismo
+
+| controle | delta |
+|---|---|
+| LR só artefato + 6 diversas (sem clones) | +0,0 a −2,7 |
+| blend artefato + média das diversas | −6,5 |
+| NNLS sobre logits (pesos ≥0) | −70,0 |
+| LR 19 completo (com clones) | +16,2 |
+| regra direta k diversas + confiante (16 combos) | −36 a −245 |
+| votação entre seeds 5/5 (7 membros) | −73 a +8 |
+| pool de 50 / 140 preditores | +16,0 / −19,5 |
+| transferência entre seeds (diagonal vs fora) | +20,0 vs +13,7 |
+
+**Sem pesos negativos entre clones o ganho é nulo; com eles o efeito é real
+no OOF (transfere entre seeds) mas o teste é outra escala e o efeito
+desaparece.**
+
+### O que fica no escopo
+
+- Um **modelo novo** com `mu ≥ 0,833` **e/ou** discordância ≥ 0,15 contra o pool.
+- **Um pool com phi << 0,76** (independência de erro) — o pool atual tem
+  phi = 0,76; nenhum dos 140 preditores disponíveis quebra ρ = 0,55.
+- **A via de features**: o erro é previsível (AUC 0,82) mas a decisão de flip
+  não chega a +17 em nenhum método testado (≤ +14 in-sample).
+- As vias fora do escopo (gabarito, LB probing) continuam vedadas (Section 10)
+  e nomeadas — não são "inalcançáveis", são violação de regra.

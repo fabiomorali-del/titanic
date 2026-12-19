@@ -7851,3 +7851,114 @@ marque como OBSOLETA e diga por que.
     os metodos testados recuperam <=5). O "todos erram" concentra-se em
     Earth (11,7% vs Europa 2,9%), PSO J318.5-22 (18,1% vs 7,2-7,4%), deck G
     (26%+) — as mesmas celulas das licoes 434-437.
+
+449. **STACKER LR SOBRE 19 PREDITORES (z-score): O PRIMEIRO CANDIDATO A PASSAR O
+    GATE 366 NA ESCALA S — E A PROVA DE QUE NAO TRANSFERE.**
+    Pool: artefato + 13 membros TabPFN (media 5 seeds) + 6 familias diversas
+    (my_nn rho 0,56, resmlp 0,60, nn_emb 0,617, et_deep 0,631, svm_rbf 0,639,
+    xgb_dart 0,700). z-score do logit por coluna, LR, 10 particoes
+    group-disjoint:
+    ```
+    stack20 escala S (media 5 seeds)  d=+30.4+-8.0  >=17:10/10  p<.05:2/10  prec=.548
+    stack20 escala E (OOF 1 seed)     d= -0.2+-5.5  >=17: 0/10  p<.05:0/10
+    ```
+    O delta de **+30 linhas** e' o maior da historia do projeto e passa o delta
+    do gate 366 (>=17) em 10/10 particoes. Mas o pipeline real e' treinar em E
+    (OOF = 1 modelo por fold) e aplicar em S (teste = media de 5):
+    ```
+    z, treina E -> avalia E (OOF real)   d= -0.2+-5.5   p<.05:0/10
+    z, treina E -> avalia S (PIPELINE)   d=+ 8.6+-4.7   p<.05:0/10  10/10 positivas
+    z, treina S -> avalia S              d=+30.4+-8.0   p<.05:2/10
+    ```
+    **O ganho nao sobrevive ao cruzamento de escala**, exatamente como a licao
+    425 previu para o stack de 15.
+
+450. **A PROVA ARITMETICA: O GANHO VIVE ONDE O ARTEFATO E' INCERTO, E O TESTE
+    NAO TEM ESSAS LINHAS.** Decomposicao do ganho do stacker por margem do
+    artefato (OOF, CV honesto 3 particoes):
+    ```
+    |art-.5|        n    art_err  ganho  perda  delta
+    [0.00,0.05)    762     365      132    116    +16   (prec .532)
+    [0.05,0.10)    589     248       27     31     -4
+    [0.10,0.20)   1012     376       16      8     +8   (prec .667)
+    [0.20,0.50)   6330     479        1      1     +0
+    ```
+    Os flips do stacker sao 92% em `|art-.5|<0,10` (media 0,037 vs 0,345 nas
+    nao-flipadas). No TESTE ha' **4x menos flips** (109 contra ~300 no OOF
+    in-sample) porque o teste e' consenso de 5 modelos (corr logit artefato x
+    membro 0,9987 vs 0,9904 no OOF). Precisao casada por estrato:
+    ```
+    106 flips no teste | precisao esperada 0,517 | ganho +3,6 linhas
+    LB esperado = 0,82604 + 3,6/4277 = 0,82688
+    IC95 do ganho: [-17, +24] linhas
+    ```
+    **Nao paga a cota** (regra 366: delta OOF >= 0,002 e p<0,05; aqui p nunca
+    < 0,05, e o esperado no LB e' +4 linhas).
+
+451. **A PROVA SEM ROTULO: O CANDIDATO ESTA' LIMITADO A 0,8324, ABAIXO DO CORTE.**
+    Com as 41 submissoes de LB conhecido (decomposicao exata de pares, licao
+    442), o intervalo de acuracia factivel do stacker de 20 e':
+    ```
+    factivel: [0.81420, 0.83220]  = erros [718, 795]
+    limite superior trivial: 0.83236 (3560 acertos), pelo stack7 (LB 0.82207, d=44)
+    intersecao por juiz: [0.81412, 0.83236]
+    ```
+    **O teto de 0,8324 e' 27 linhas abaixo do corte 0,83867 (690 erros).** O
+    candidato nao pode alcancar o top-10 nem no seu extremo otimista. A
+    decomposicao se autovalida (inteiros >=0 nas 41 contas).
+
+452. **O GANHO SEM PESOS NEGATIVOS E' ZERO — O +30 E' CANCELAMENTO DE CLONES.**
+    Os coeficientes do stacker 20 tem pesos negativos grandes nos clones
+    (`tp35_frozen -2,48`, `tp35_ft -2,46`, `tp35_a2 -0,77`), a assinatura da
+    licao 424. Controles:
+    ```
+    LR so' artefato + 6 diversas (sem clones): d = +0,0 a -2,7
+    blend artefato + media das diversas (peso no treino): d = -6,5
+    NNLS sobre logits (pesos >=0): d = -70,0
+    LR 19 completo (com clones): d = +16,2 (agora com 19, antes 20)
+    ```
+    **Sem pesos negativos entre clones, o ganho e' nulo.** O "+30" e' o stacker
+    re-ponderando o ruido especifico do OOF.
+
+453. **O STACK TRANSFERE ENTRE SEEDS (sinal real de OOF) MAS NAO PARA O TESTE.**
+    Treinar em seed_i e avaliar em seed_j (mesmas linhas, ruido de fold
+    diferente):
+    ```
+    diagonal (mesma seed):  +20,0 +- 16,0
+    fora da diagonal:       +13,7 +- 13,4
+    ```
+    O efeito e' real **dentro do OOF** (transfere entre seeds), mas o teste e'
+    outra escala (consenso 5 modelos), e la' ele desaparece. E' a licao 425
+    confirmada com um caso que parecia "sinal real".
+
+454. **REGRA DIRETA "k diversas discordam + artefato confiante": NEGATIVA EM 16/16.**
+    Sem pesos ajustados:
+    ```
+    k>=4 tau>=0.05: OOF flips=400 delta=-152 prec=.310 p=2e-14 | TE flips=168
+    k>=5 tau>=0.10: OOF flips=165 delta= -77 prec=.267 p=2e-09 | TE flips= 69
+    k>=6 tau>=0.20: OOF flips= 50 delta= -36 prec=.140 p=2e-07 | TE flips= 30
+    ```
+    **Todas as 16 combinacoes (k=3..6 x tau=0,05..0,20) dao delta negativo.**
+    As familias diversas discordam do artefato com mais frequencia do que
+    acertam; o stacker so' as usa com pesos negativos.
+
+455. **VOTACAO ENTRE SEEDS (5/5 unanimes contra o artefato): NEGATIVA.**
+    ```
+    cat_base/kumo_m/tabicl2/tp35_*: 7 membros x 5 seeds
+    1 membro 5/5 contra: delta -73 a +8 (so' ft_long_ne2 +8, p=0.13)
+    35/35 votos contra: 4 flips, delta 0
+    32/35 contra: 71 flips, delta -7
+    ```
+    Nao ha regra de consenso sem pesos que separe as linhas certas.
+
+456. **O POOL EXPANDIDO (50 e 140 preditores) SO' PIORA.** Adicionar 30
+    candidatos fortes-diversos (`strong_diverse`, acc 0,80-0,83) ao pool de 19:
+    ```
+    base 19 (z-score):  d=+28.8+-6.3  >=17:10/10
+    base+30 extras:     d=+16.0+-11.3 >=17: 7/10
+    pool de 140:        d=-19.5+-8.4  >=17: 0/10   (p<.05: 0/10)
+    rho<0,75 (58):      d=-84.4       p<.05:10/10
+    ```
+    **O pool otimo e' o de 19; mais preditores = overfit.** O pool de 140 tem
+    rho min 0,56 (my_nn) e max 1,00; nao ha membro que quebre rho 0,55.
+
