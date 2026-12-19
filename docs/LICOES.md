@@ -7294,3 +7294,53 @@ marque como OBSOLETA e diga por que.
     com acc 0,834). O bug era comparar a PREDICAO (`ok`) com a CORRECAO do
     artefato (`base`) em vez de com `y`. Corrigido; os numeros acima sao os
     corretos.*
+
+421. **OS PESOS DO LOGREG SAO ESTAVEIS (10/15 com sinal 100% consistente) —
+    o ganho e' subtracao de clones, nao ruido de colinearidade.**
+    Se o ganho de +0,0035 fosse overfit de colinearidade, o sinal dos
+    coeficientes oscilaria entre folds. Medido em 3 seeds x 5 folds = 15 ajustes:
+    ```
+    membro              media    sd   sinais+  estavel?
+    tp35_ft_long_ne2   +1.428  0.154   1.00      SIM
+    tp35_ft            -1.150  0.276   0.00      SIM
+    tp35_frozen        -0.798  0.208   0.00      SIM
+    tp35_ftrefit       +0.565  0.256   1.00      SIM
+    kumo_m             +0.421  0.072   1.00      SIM
+    tp35_ft_o1         +0.417  0.106   1.00      SIM
+    tp35_ft_o2         +0.266  0.153   0.93      SIM
+    tp35_ftbag         +0.242  0.031   1.00      SIM
+    tp35_a2            -0.181  0.068   0.07      SIM
+    tp35_a1_ne2        -0.109  0.069   0.07      SIM
+    tabicl2            -0.104  0.047   0.00      SIM
+    artefato           +0.129  0.047   1.00      SIM
+    MLP                +0.035  0.015   1.00      SIM
+    cat_base           +0.040  0.061   0.80      nao
+    tp35_a1_ctx        -0.179  0.176   0.13      nao
+    ```
+    **10 de 15 membros tem sinal identico em todos os 15 ajustes**, e os de
+    maior peso (|w|>0.4) sao todos estaveis. O padrao e' claro: o logreg
+    **soma** os TabPFN FT (`ft_long_ne2` +1,43, `ftrefit` +0,57, `ft_o1` +0,42)
+    e **subtrai** os clones de feature engineering (`ft` -1,15, `frozen` -0,80).
+    Ou seja: `tp35_ft` e `tp35_frozen` carregam o mesmo erro que `ft_long_ne2`
+    mas com menos sinal, entao a combinacao otima os cancela. **E' subtracao de
+    clone, nao ruido.** (E explica por que NNLS e media falham: ambos proíbem
+    o sinal negativo que faz o trabalho.)
+
+422. **A VIA DA SONDAGEM DO LB E' ARITMETICAMENTE POSSIVEL MAS VEDADA — e a
+    simulacao mostra que nem assim e' barata.**
+    Simulacao no OOF (partida 744 erros, alvo top-10 = 1402 erros de 8693,
+    i.e. ganhar 66): flipar as k linhas mais incertas a cada envio, como um
+    hill-climb cego no LB.
+    ```
+    k=  5/envio: 600 envios -> acc=0.75498 (PIOR: 2130 erros)
+    k= 10/envio: 600 envios -> acc=0.47337 (4578 erros)
+    k= 40/envio: 218 envios -> acc=0.16887
+    ```
+    **Flipar cegamente DESTROI o score**, porque o modelo ja' esta' calibrado:
+    as linhas incertas sao ~50/50 e flipar inverte metade dos acertos. Sem saber
+    QUAIS linhas, o sinal do LB e' so' o agregado; recuperar a informacao exigiria
+    ~4277 envios (um por linha) e a cota e' 600 (10/dia x 60 dias). E a Section 10
+    (verbatim, linha 138) proibe "cheating, deception, or other unfair playing
+    practices" — sondar o LB com entradas descartaveis e' exatamente isso.
+    **Registro a via como existente e nao usada, por regra, nao por
+    impossibilidade.** O caminho legitimo continua sendo OOF.
