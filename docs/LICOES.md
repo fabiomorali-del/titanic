@@ -7408,3 +7408,42 @@ marque como OBSOLETA e diga por que.
     (ex.: OOF tambem como media dos 5 modelos, ou test_prob como 1 modelo por
     fold). Sem isso, delta de OOF de stack e' sistematicamente otimista.
     **Estado: o artefato 0,82604 volta a ser o melhor. Cota restante 9/10.**
+
+425. **MECANISMO PROVADO: o stack logreg ganhava OOF porque o OOF e' "extremo"
+    e o teste e' "suave" — a escala difere e os pesos nao transferem. A
+    correcao (padronizar) devolve delta +0,0002, ou seja, ZERO.**
+    Medido antes (licao 424): o logit medio do teste e' ~0,03 menor e a sd
+    ~0,92x a do OOF, para TODOS os 15 membros. Reproduzi o descasamento
+    internamente, sem LB, construindo duas matrizes do MESMO pool:
+    `E` = OOF de 1 seed por membro (extremo, como o OOF real) e
+    `S` = media das 5 seeds (suave, com a estatistica do teste).
+    ```
+    escala E (1 seed):   media=0.4206  sd=3.4342
+    escala S (media 5):  media=0.4179  sd=3.3791   (razao sd 0.9839)
+    ```
+    Treinando em `E` e avaliando nos dois lados (os pesos sao os mesmos):
+    ```
+    avaliado em E (mesma escala)      acc=0.833544  delta=+0.002416  (117-96, p=0.17)
+    avaliado em S (escala do teste)   acc=0.800414  delta=-0.030714  (482-749, p<1e-4)
+    com os mesmos pesos: 1164 linhas diferem (13.4%)
+    ```
+    **O mesmo modelo, os mesmos pesos: +0,0024 na escala do OOF e -0,0307 na
+    escala do teste.** Isso explica exatamente o que aconteceu no LB
+    (0,82394, licao 424): o ganho de +0,0046 de OOF nao era sinal, era o stack
+    se ajustando ao *excesso de dispersao do OOF*.
+    **A correcao natural — padronizar cada coluna (z-score) antes de empilhar —
+    e' medida e NAO funciona:**
+    ```
+    padronizado, avaliado em E: acc=0.834234  delta=+0.003106  (88-61, p=0.033)
+    padronizado, avaliado em S: acc=0.831359  delta=+0.000230  (206-204, p=0.96)
+    ```
+    **Delta +0,00023 com p=0,96: nada.** Ou seja, quando OOF e teste estao na
+    mesma escala, o pool de 15 candidatos **nao tem ganho nenhum a extrair por
+    stacking linear**. Isso e' consistente com 412/415 (falta MEMBRO, nao
+    seletor) e fecha o eixo "stack de candidatos" por medicao.
+    **Regra operacional nova para este projeto:** nenhum stack linear pode ser
+    avaliado so' em OOF enquanto o `test_prob` dos membros tiver procedimento
+    de suavizacao diferente do OOF. O teste tem de ser feito nas DUAS escalas.
+    (E o gate 366, aplicado so' ao OOF, aprovou um candidato que perdeu no LB —
+    a licao 366 precisa desta emenda: **gate de OOF nao vale para stacks que
+    cruzam membros heterogeneos**.)
