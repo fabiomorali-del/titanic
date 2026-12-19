@@ -6566,3 +6566,62 @@ marque como OBSOLETA e diga por que.
     **Nao declaro rho<=0.27 impossivel** (regra 324): declaro que as 4 familias
     medidas tem rho 0.56-0.93, e que a via nao medida e' um modelo com
     mu>=0.821 E corr<=0.27, cuja especificacao esta' em `docs/FRONTEIRA.md`.
+
+392. **O PISO DE rho NAO E' DO DADO — o "erro universal" e' APRENDIVEL (AUC
+    0.983). Isso derruba a minha propria leitura da 391.**
+    Defini o erro UNIVERSAL como as linhas que TODOS os 15 modelos erram e calculei
+    `rho_piso = p_u(1-p_u)/(p_e(1-p_e)) = 0.587` — acima do 0.271 que o corte pede
+    (licao 390). Se isso fosse propriedade do dado, selecao nao chegaria.
+    **Testei a premissa em vez de aceitar o numero:**
+    ```
+    universais (todos os 15 erram): 846 linhas (9.73%)
+    taxa de True nelas: 0.4634 (global 0.5036) -> nao e' desbalanceado
+    modelo novo treinado SO' nas universais (CatBoost 5-fold):
+      AUC OOF = 0.9833   acc = 0.9314
+    ```
+    **AUC 0.983 nas linhas que 15 modelos erram e' impossivel se fosse ruido.**
+    Esse erro universal nao e' rotulo irrecuperavel: e' um BACIO onde todos os
+    modelos falham do MESMO jeito (provavelmente porque o prior do stack os puxa
+    para o lado errado na região de alta confianca errada).
+    **Consequencia:** o piso de 0.587 e' piso DA FAMILIA DE 15, nao do dado. A
+    licao 391 estava errada ao dizer "o erro e' do dado, nao do modelo".
+    Isso REABRE o eixo: se um modelo consegue 0.931 nessas 846 linhas, entao
+    existe sinal que a familia nao usa — e a fronteira rho<=0.27 volta a ser
+    atacavel. **Caveat:** um modelo treinado SO' nas universais nao e' utilizavel
+    assim (ele usa o proprio rotulo das linhas para treinar; o AUC e' honesto por
+    fold, mas o teste nao tem 'universal' conhecido a priori). O que ele PROVA
+    e' que o sinal existe — o que falta e' um modelo que o capture SEM ver y.
+
+393. **SUBCONJUNTOS DE FEATURES DESCORRELACIONAM DE VERDADE (a primeira vez que
+    rho caiu abaixo de 0.83 entre modelos utilizaveis).**
+    Licao 390 pede rho<=0.27 e autoriza pagar ~25 linhas de mu. Medi o mecanismo
+    mais barato: membros treinados em VISOES DISJUNTAS de features (CatBoost,
+    5 folds, mesma seed):
+    ```
+    visao          nfeat   OOF      vs artefato
+    V_espacial       16   0.747153   -0.083976
+    S_gasto          16   0.814333   -0.016795
+    G_grupo          19   0.747153   -0.083976
+    ALL42            42   0.813988   -0.017140
+    ```
+    Agenda de correlacao de ERRO:
+    ```
+               V_esp   S_gasto  G_grupo  ALL42  ARTEFATO
+    V_espacial 1.000    0.438    0.719   0.519   0.521
+    S_gasto    0.438    1.000    0.549   0.737   0.693
+    G_grupo    0.719    0.549    1.000   0.503   0.491
+    ALL42      0.519    0.737    0.503   1.000   0.724
+    ARTEFATO   0.521    0.693    0.491   0.724   1.000
+    ```
+    **rho 0.44-0.72 vs 0.83-0.92 dos clones** — e com discordancia par-a-par de
+    0.11-0.20 (vs 0.017 dos clones). O mecanismo FUNCIONA para descorrelacionar.
+    **Mas o preco em mu foi o teto do orcamento:** V_espacial e G_grupo perdem
+    8.4pp; ate' S_gasto perde 1.7pp. Com o orcamento de ~25 linhas (=0.6pp), so'
+    S_gasto cabe, e S_gasto x V_espacial (a combinacao mais descorrelacionada)
+    exige incluir V_espacial (8.4pp de custo).
+    **A fronteira 1:3.38 (licao 390) em acao:** para comprar rho 0.69->0.44 paga-se
+    8.4pp = 359 linhas, quando o orcamento era 25. **Nao fecha por essa via.**
+    **Mas fecha o diagnostico:** o mecanismo existe e e' barato em rho; o que falta
+    e' uma visao de features que seja AO MESMO TEMPO (a) barata em mu e (b) distinta
+    das outras. Nenhuma das 3 testadas e' — e essa e' a especificacao exata do
+    candidato que falta.
