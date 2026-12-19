@@ -6936,3 +6936,29 @@ marque como OBSOLETA e diga por que.
     conjunto. **O teste correto e' por linhas duplicadas conflitantes** (mesmas
     features, rotulos diferentes), nao por train_acc. Fica registrado para nao
     repetir a leitura.
+
+409. **RETRATACAO DA LEITURA DE "CABINE QUASE DETERMINISTICA" — era maioria
+    in-sample (circular). A correlacao REAL dentro da cabine e' fraca; a do
+    GRUPO e' a forte.**
+    Eu calculei "acc bayes dentro da cabine = 0.9195" como
+    `(max(p,1-p)*size).sum()/size.sum()` sobre celulas com size>1. **Isso e'
+    circular:** em celula de tamanho 2, `max(p,1-p)=1` sempre. A media in-sample
+    da maioria NAO e' acuracia previsivel. Medicao correta (phi entre pares):
+    ```
+    taxa global y = 0.5036   (acaso de 2 iguais = 0.5000)
+    mesma cabine      23024 pares  phi=+0.0159  p=0.016   iguais=0.5085
+    mesmo grupo        4501 pares  phi=+0.0927  p=4.6e-10 iguais=0.5545
+    cabines vizinhas   4475 pares  phi=+0.0643  p=1.7e-05 iguais=0.5327
+    ```
+    **Ordem de forca: grupo (+0.093) > cabines vizinhas (+0.064) > mesma cabine
+    (+0.016).** Contra-intuitivo: dividir a MESMA cabine quase nao correlaciona
+    o rotulo, mas o GRUPO (PassengerId) correlaciona 6x mais. Leitura: a cabine
+    agrupa pessoas que nao se conhecem; o grupo agrupa familia/amigos, e o
+    gerador parece ter sorteado y com dependencia familiar.
+    Teto bayes HONESTO por cabine (leave-one-out, cells>=2): **acc=0.5407** em
+    3266 linhas — praticamente a taxa-base, ou seja, a cabine NAO prediz.
+    (O artefato faz 0.8527 nas mesmas linhas.)
+    **Consequencia:** a "folga de 6pp" que eu anunciei nao existe. Nao ha o que
+    capturar por cabine. O que resta e' o grupo, ja' usado pelas features.
+    Junto com 407 (suavizacao por vizinho nao passa do gate), fecha o eixo
+    "estrutura de cabine" por medicao.
