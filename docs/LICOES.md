@@ -601,6 +601,21 @@ marque como OBSOLETA e diga por que.
     sobre os dados. **Regra:** antes de perseguir um score-alvo, converter para
     "linhas que pode errar" e comparar com o piso de ruido medido; se o alvo
     exige menos erro que o piso, o alvo e vazamento por definicao.
+
+    **CORRECAO 2026-12-19 (licao 441): a INFERENCIA desta licao e' invalida,
+    mesmo que a conclusao sobre 0,97 possa valer por outro motivo.** O erro:
+    os 4,08% sao uma taxa CONDICIONAL — 155 erros em 3800 predicoes
+    *confiantes* (p<=0,10 ou >=0,90), conforme
+    `reports/rodada-2026-12-12-resultados.md` §3.3. Eu tratei como taxa
+    MARGINAL ("4,08% do dataset"). Sao coisas diferentes: no mesmo conjunto
+    a acc medida foi **0,80939**, nao 0,959. As predicoes nao-confiates erram
+    muito mais, entao a taxa marginal e' ~19%, nao 4%. A extrapolacao
+    "erro minimo de 148-204 linhas" nao decorre daqueles numeros.
+    Reproducao direta desta rodada (mesma receita, 5 seeds, metade dos grupos):
+    **0,80343** no total — coerente com 0,8094, incompativel com 0,959.
+    **O que NAO fica provado:** que 0,96539 seja inalcancavel. Isso continua
+    aberto. O que fica provado: nao existe piso de erro de 4% no dataset, e
+    esta licao nao pode ser usada como argumento de teto.
 66. **Blend entre familias diferentes (GBDT x TFM fine-tuned) tambem nao paga.**
     Jaccard de erro 0,6465, 677 linhas onde exatamente um acerta, oraculo
     teorico 0,85759 — mas o peso otimo do FT no blend e **0,95** (curva
@@ -7706,3 +7721,133 @@ marque como OBSOLETA e diga por que.
     0.60x o binomial (rho=0.80 entre membros), entao o mesmo N=40 nos daria
     ~0.8316. **O corte nao exige um modelo melhor: exige candidatos com erro
     menos correlacionado OU a selecao por LB (vedada pela Section 10).**
+
+441. **A LICAO 65 FOI MAL LIDA POR MIM (E PELO BRIEFING): NAO E' "acc 0,959",
+    E' "155 erros em 3800 linhas CONFIAVEIS".** A licao 65 e o briefing
+    (`reports/BRIEFING-ESPECIALISTAS-2026-12-12.md` linha 206) dizem
+    "155/3800, 156/3914, 151/3862 -> ~4,0% de erro". Eu li isso como 4,08% de
+    erro NO DATASET (acc 0,959) e por isso parecia haver sinal escondido. Nao
+    ha: o relatorio de origem (`reports/rodada-2026-12-12-resultados.md`
+    linha 84) registra `| 42 | 0.80939 | 3800 | 155 | 0.0408 |` — **acc
+    0,80939 em n=3800 linhas confiantes**. A reproducao direta com a mesma
+    receita (LGB, metade dos 6217 grupos -> outra metade, 5 seeds) confirma
+    a leitura correta:
+    ```
+    seed   42: 834/4355 = 0.80850     seed    1: 879/4400 = 0.80023
+    seed    7: 850/4360 = 0.80505     seed   99: 859/4340 = 0.80207
+    seed 2024: 863/4344 = 0.80134
+    TOTAL: 4285/21799 = 0.80343
+    80/20 (mais treino): 0.81355, 0.81885, 0.81335
+    split de LINHAS (vaza grupo): 0.79948, 0.80131, 0.80209
+    ```
+    **Isso CONFIRMA a licao #2 (honesto 0,80-0,82) e NAO a contradiz.** O
+    numero 4,08% sempre foi "erro nas linhas de alta confianca", nao "erro do
+    dataset". Nao ha sinal escondido de 96%. A licao 65 fica reescrita assim:
+    `155/3800 (acc 0,80939) erros nas linhas confiantes, nao no dataset`.
+
+442. **A DECOMPOSICAO EXATA DE PARES VALE PARA 42 SUBMISSOES E DA A CORRELACAO
+    DE ERRO NO TESTE REAL (nao so' no OOF).** Com LB conhecido e discordancia d:
+    `x=(d+(a_A-a_B)N)/2`, `y=(d-(a_A-a_B)N)/2`, `both_right = a_A - x`. Todas as
+    41 contas contra o artefato fecharam em inteiros >=0 (autovalidacao).
+    ```
+    phi de erro (861 pares): media=0.7631 sd=0.1144 min=0.5109 mediana=0.7397
+    sqrt(1-phi) = 0.487  <- sd_entre/sd_binomial no TESTE
+    ```
+    **O erro nao e' independente: phi=0,76 no teste real** (licao 431 media
+    isso no OOF via discordancia; agora esta' medido direto no gabarito).
+    Consequencia dura: **qualquer estimador sem rotulo que assuma independencia
+    devolve acuracia >1** — e foi exatamente o que aconteceu (licao 443).
+
+443. **ESTIMADOR DE ACURACIA SEM ROTULO: NAO IDENTIFICAVEL. EIXO FECHADO.**
+    Tentativas e resultado literal:
+    - Formula ingenua `A_C=(P(C==j)-(1-a_j))/(2a_j-1)` sobre os outros 41
+      juizes: devolveu **1,19 a 1,24** para TODOS os juizes (LB real 0,82).
+      Vies medio **+0,38**. Inutil.
+    - Dawid-Skene com sens/spec por juiz (EM, 120-200 iteracoes): E[acc]=0,9994.
+      LOO `est_acc` 0,9984 vs LB real 0,82, vies **+0,183**, corr **-0,627**.
+    - Com phi livre por juiz (least_squares): estimou o artefato em **0,95745**
+      quando o LB diz 0,82604 -> vies **+0,131**. Nos juizes conhecidos o vies
+      foi +0,139 a +0,157.
+    - Sensibilidade a phi fixo: A_consenso = 0,7734 (phi=0,7) / 0,7057 (phi=0,8)
+      / 0,6784 (phi=0,9). **phi_Cj nao e' identificavel sem y** — o que e'
+      observavel e' so' a concordancia, e a equacao tem 2 incognitas (A, phi).
+    **Veredito: nao existe estimador honesto de acuracia sem rotulo neste pool.**
+    O que sobrevive e' o teste de FACTIBILIDADE (intervalo +-61 linhas) e a
+    decomposicao de pares. Ambos usados; nenhum decide ranking.
+
+444. **OS CANDIDATOS DERIVADOS DO PAINEL (o que o usuario pediu: "pontos em
+    comum") FALHAM O GATE 366 — TODOS.** Derivados de `/tmp/preds_matrix.npz`
+    (42 submissoes, LB conhecido) e testados com decomposicao exata:
+    ```
+    candidato                    dif_art  |F|  acc_min  acc_max   veredito
+    C1_maioria42                      70   55  0.80851  0.83493  indeterminado
+    C2_maioria_pond_LB                63   52  0.81131  0.83516  indeterminado
+    C3_maioria_div                   326  147  0.77344  0.84195  indeterminado
+    C4b_art+troca_div_unanim          32   33  0.81847  0.83353  indeterminado
+    C5_segue_melhor_discordante     1328  678  0.61048  0.92705  indeterminado
+    ```
+    Nenhum tem `acc_min > 0,82604` -> nenhum e' PROVADO melhor; todos ficam
+    indeterminados. E o teste COM rotulo (OOF) da mesma regra reprova:
+    ```
+    regra C4b em OOF (47 juizes, flips onde diversos sao unanimes):
+      div disc>200: flips= 17 acc=0.831474 delta= +3
+      div disc>400: flips= 19 acc=0.831704 delta= +5   <- melhor
+      div disc>500: flips= 30 acc=0.831589 delta= +4
+    gate 366 = 17 linhas -> NAO PASSA (melhor foi +5)
+    ```
+    **O motivo esta' medido: P(certo|artefato erra) no OOF nunca passa de
+    0,1737 (cat_base); a media dos 7 membros e' 0,1205.** No teste, JB:76689
+    deu 0,262 — mas essa "diversidade" nao se reproduz como ganho porque
+    phi=0,76: quem discorda do artefato tambem erra junto em outro lugar.
+
+445. **RESIDUAL BOOSTING (base_margin=logit(artefato), arvores rasas) — tecnica
+    do notebook publico de Jayan Gupta — NAO PASSA O GATE.** Testada aqui pela
+    primeira vez:
+    ```
+    d1_n120  flips= 54 acc=0.831359 delta= +2 (p=0.892)
+    d2_n120  flips= 73 acc=0.830783 delta= -3
+    d2_n240  flips=112 acc=0.830208 delta= -8
+    d3_n200  flips=139 acc=0.829403 delta=-15
+    d1_n400  flips= 98 acc=0.830208 delta= -8
+    controle sem features (so' bias): delta -4
+    controle XGB direto (sem base_margin): delta -449
+    ```
+    O ganho maximo e' +2 linhas (gate 17). **Confirma que o artefato ja'
+    absorveu o sinal que um 2o estagio feature-condicional alcanca.**
+
+446. **STACKER RICO SOBRE 47 PREDITORES OOF (13 membros x 5 seeds): TAMBEM NAO
+    PASSA.** LR sobre 47 probs da +5 (p=0,819); LGB raso -13; LGB+features +1;
+    LR+features +4; so' os 7 membros x5 -15; media simples das 47 -34.
+    **Nenhum chega a +17.** O pool de membros nao contem informacao que o
+    stacker de 4 membros nao tenha.
+
+447. **A REGRA "GEMEAS SEM SPEND" (+31 OOF em folds_s42) E' RUIDO DE FOLDA.**
+    O conjunto de features `HomePlanet,CryoSleep,Destination,Age,VIP,deck,side`
+    (sem as 5 colunas de gasto) deu, em folds_s42:
+    ```
+    OOF acc=0.834695 delta=+31 b=173 c=142 p=0.091
+    ```
+    Mas em **10 particoes group-disjoint genuinas** (mesma regra, artefato fixo):
+    ```
+    deltas: +9 +1 +32 +8 +2 +30 +9 +2 +19 -3
+    media +10.9 +- 11.6 | min -3 max +32
+    particoes com delta>=17 (gate): 3/10
+    p<0.05 em: 0/10
+    ```
+    **folds_s42 (+31) e' o extremo superior da distribuicao, nao o efeito.**
+    Gate 366 reprovado (media +10,9 < 17; p nunca <0,05). A atribuicao mostra
+    274 celulas afetadas, 118 com net>0 e 81 com net<0 — ganho liquido +89
+    espalhado, sem celula dominante (top-1 = 7% do ganho).
+
+448. **O CONJUNTO IRREDUTIVEL MEDIDO: 720 LINHAS QUE TODOS OS 47 PREDITORES
+    ERRAM.** Base para qualquer estimativa futura de teto de modelagem:
+    ```
+    TODOS erram:   720 (8,3%)      <- piso empirico
+    ALGUM erra:   2582 (29,7%)
+    NENHUM erra:  6111 (70,3%)
+    erro do artefato: 1468 | 718 (48,9%) dentro do "todos erram" | 750 fora
+    ```
+    **Os 750 fora sao o alvo recuperavel maximo** (licao 446/445 mostram que
+    os metodos testados recuperam <=5). O "todos erram" concentra-se em
+    Earth (11,7% vs Europa 2,9%), PSO J318.5-22 (18,1% vs 7,2-7,4%), deck G
+    (26%+) — as mesmas celulas das licoes 434-437.

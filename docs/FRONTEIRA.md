@@ -232,3 +232,104 @@ O oráculo 0,9313 é miragem de seleção (416): a taxa condicional que pagaria 
   como os que temos": P(LB ≥ corte) = 0,0070 (artefato) a 0,0147 (LB real).
 - As vias fora do escopo (gabarito, LB probing) continuam vedadas (Section 10)
   e nomeadas — não são "inalcançáveis", são violação de regra.
+
+## Atualização 2026-12-19 (lições 441–448) — o eixo "combinar as melhores submissões"
+
+O pedido desta rodada foi: comparar as melhores submissões, achar os pontos em
+comum, e derivar uma solução melhor. Foi feito, com números.
+
+### O painel de 42 submissões com LB conhecido
+
+Inventário completo em `/tmp/preds_matrix.npz` (42×4277) e a tabela 2×2 exata
+de cada par em `/tmp/pair_decomp.csv`. Todas as 41 contas contra o artefato
+fecharam em inteiros ≥0 — **a decomposição se autovalida**.
+
+Pontos em comum medidos:
+
+```
+linhas em que TODAS as 42 concordam:   2949 (69,0%)  <- artefato concorda em 100%
+linhas em que alguém discorda:         1328 (31,0%)
+pares com discordância <= 100:          119 de 861
+pares com discordância <= 400:          619 de 861
+maior discordância observada:           643 (JB:76689 vs artefato)
+```
+
+### Correlação de erro no TESTE REAL (medida, não estimada)
+
+```
+phi de erro (861 pares): media 0.7631 | mediana 0.7397 | min 0.5109 | sd 0.1144
+sqrt(1-phi) = 0.487  <- sd_entre/sd_binomial no teste
+```
+
+**Isso é o número que faltava.** A lição 431 tinha a razão de discordância
+(0,791); agora está medido direto no gabarito. Consequências:
+
+1. Erro compartilhado é a regra, não a exceção — 76% do erro é comum.
+2. Qualquer estimador sem rótulo que assuma independência devolve >1. Testado:
+   devolveu 1,19–1,24 para juízes de 0,82 (viés +0,38). **Não identificável.**
+3. O `max-de-N` com o NOSSO spread precisa de **N ≈ 136.000** submissões para
+   chegar a 0,83867 (com σ binomial precisaria de 40). O top-10 não é
+   alcançável pela nossa via de seleção.
+
+### Candidatos derivados do painel — todos indeterminados ou reprovados
+
+```
+candidato                     dif_art  acc_min  acc_max   veredito
+C1_maioria42                       70  0.80851  0.83493  indeterminado
+C2_maioria_pond_LB                 63  0.81131  0.83516  indeterminado
+C3_maioria_div                    326  0.77344  0.84195  indeterminado
+C4b_art+troca_div_unanim           32  0.81847  0.83353  indeterminado
+C5_segue_melhor_discordante      1328  0.61048  0.92705  indeterminado
+```
+
+Nenhum tem `acc_min > 0,82604`. E o teste COM rótulo (OOF) reprova a mesma
+regra: melhor delta +5 linhas (gate = 17).
+
+### Por que falha — medido
+
+```
+P(juiz certo | artefato erra), OOF, 7 membros: 0.0477 .. 0.1737 (media 0.1205)
+no TESTE, JB:76689 chega a 0.262 — mas phi=0.76: quem discorda também erra junto
+```
+
+### O headroom existe, a extração não
+
+```
+oráculo OOF dos 47 preditores: acc 0.91717 (720 erros)  -> BATE o corte top-10
+irredutível (todos erram):      720 linhas
+erro do artefato:              1468 | 718 dentro do irredutível | 750 fora
+```
+
+Os 750 são o alvo recuperável. Os métodos testados recuperam pouco:
+
+| método | delta OOF | gate 17 |
+|---|---|---|
+| residual boosting (base_margin=logit(art)) | +2 | não |
+| stacker LR sobre 47 probs | +5 | não |
+| stacker LGB sobre 47 probs + features | +1 | não |
+| regra C4b (diversos unânimes contra o artefato) | +5 | não |
+| modelo de erro (AUC 0,8226) + flip | +6 | não |
+| melhor flip monotônico em P(erro) | +14 (in-sample) | não |
+| gêmeas "sem spend" em folds_s42 | +31 | **ruído de folda** |
+
+O último é o mais instrutivo: +31 em `folds_s42`, mas em 10 partições
+group-disjoint genuínas dá `+9 +1 +32 +8 +2 +30 +9 +2 +19 -3` (média +10,9
+± 11,6, p<0,05 em 0/10). **`folds_s42` era o extremo superior.**
+
+### Correção importante: o "piso de erro de 4%" não existe
+
+A lição 65 (e o briefing) diziam "4,08% de erro" e foram lidos como acc 0,959.
+O relatório de origem registra `0.80939` em n=3800 — a taxa é **condicional a
+predições confiantes**, não marginal. Reprodução direta (metade dos grupos,
+5 seeds): **0,80343**. Confirma a lição #2 (0,80–0,82), não um teto de 0,96.
+
+### O que fica no escopo
+
+- Um **modelo novo** com `mu ≥ 0,833` e/ou discordância ≥ 0,15 contra o pool.
+- **Um pool de membros genuinamente independentes** (phi << 0,76). O pool atual
+  tem phi = 0,76; é isso — não a falta de modelos — que impede a extração.
+  Com phi = 0,76, chegar ao corte exige N ≈ 136.000 candidatos; com phi = 0,
+  bastam 40. **O gargalo é a independência, e ela não foi produzida por
+  nenhum dos 60+ eixos medidos.**
+- As vias fora do escopo (gabarito, LB probing) continuam vedadas (Section 10)
+  e nomeadas — não são "inalcançáveis", são violação de regra.
