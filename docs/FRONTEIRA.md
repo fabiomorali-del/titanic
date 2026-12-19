@@ -185,3 +185,50 @@ Nenhum dos 19 eixos medidos em 2026-12-18 produziu (1) ou (2).
 
 Não afirmo que 0,83867 é inalcançável. Afirmo que as vias medidas fecharam e
 nomeio a via não medida que viola a regra.
+
+## Atualização 2026-12-19 (lições 426–433)
+
+Novos números medidos depois da retificação de 416:
+
+### O gap OOF→LB agora tem MECANISMO (não é só "ruído amostral")
+
+47 pares (oof, test) dos membros do bundle, mesma seed:
+```
+discordância par a par:  OOF 0.0448   TEST 0.0354   razão 0.791
+  seed 42: 0.0498 → 0.0413 | seed 7: 0.0418 → 0.0313 | seed 99: 0.0431 → 0.0341
+confiança |p−0.5|:       OOF 0.3269   TEST 0.3236   razão 0.990
+```
+Confiança marginal igual, **mas o teste é mais consenso** (OOF = 1 modelo/fold;
+teste = média de 5 na mesma amostra). Blend precisa de discordância — por isso
+todo stack que ganha OOF perde no LB (lições 261, 420, 424). O gap de ~0,008
+é esse efeito, não um viés a "corrigir".
+
+### O pool NÃO recupera o erro do artefato
+
+```
+P(certo | artefato erra): 13 membros × 5 seeds = 0.091 .. 0.189 (máx cat_base)
+86 candidatos em disco:   MÁX = 0.2691  |  p1 > 0.50: 0 de 86
+ganho líquido do blend:   negativo para todos
+```
+O oráculo 0,9313 é miragem de seleção (416): a taxa condicional que pagaria é
+~0,17. Nenhum membro passado/presente paga.
+
+### Eixos novos fechados por medição
+
+| eixo | medição | veredito |
+|---|---|---|
+| FT-42 features (kernel GPU, 30 fits) | A17 0,82693 vs B42 0,81905; A17 perde do artefato (Δ −0,0045) | fechado (426) |
+| Ordem global (train+test por PassengerId) | kNN ~0,50; posição como feature Δ −0,0006 p=0,58 | fechado (427) |
+| Count-matching por segmento | global = threshold 0,465 (2 linhas); segmentar: −0,002 a −0,016 | fechado (428) |
+| Regras puras contra o artefato (1.330 combos) | 1 linha (`Age<18 & Side=S & DeckBC`) | fechado (429) |
+| Blend para recuperar erro (86 candidatos) | P(certo\|art erra) máx 0,269 | fechado (430) |
+| Stack com OOF já suavizado (seed-avg) | Δ +0,0017, p=0,43; autor LB 0,82253 na direção | não passa gate (432) |
+| Flip gated por "hard" (AUC 0,80) | Δ −0,0278 a −0,0003, sempre negativo | fechado (433) |
+
+### O que fica no escopo
+
+- Um **modelo novo** com `mu ≥ 0,833` (vídeo acima do artefato) **e/ou**
+  discordância ≥ 0,15 contra o pool. O único número honesto para "um candidato
+  como os que temos": P(LB ≥ corte) = 0,0070 (artefato) a 0,0147 (LB real).
+- As vias fora do escopo (gabarito, LB probing) continuam vedadas (Section 10)
+  e nomeadas — não são "inalcançáveis", são violação de regra.
