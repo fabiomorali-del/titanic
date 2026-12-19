@@ -6718,3 +6718,43 @@ marque como OBSOLETA e diga por que.
     medidas, todas acima da curva de orcamento; a via nao medida e' um modelo
     com mu>=0.821 e rho<=0.27, que exigiria uma fonte de sinal INDEPENDENTE
     das 42 features atuais — e nenhum dos ~78 eixos produziu.
+
+398. **ROW SUBSAMPLING (50% das linhas, 42 features): tambem nao compra rho.
+    Segundo mecanismo classico de descorrelacao fechado.**
+    ```
+    rowsub0: OOF=0.806741 vs_art=-0.024387 rho_vs_art=0.653
+    rowsub1: OOF=0.812263 vs_art=-0.018866 rho_vs_art=0.673
+    rowsub2: OOF=0.805246 vs_art=-0.025883 rho_vs_art=0.668
+    rowsub3: OOF=0.806741 vs_art=-0.024387 rho_vs_art=0.646
+    rowsub4: OOF=0.808121 vs_art=-0.023007 rho_vs_art=0.676
+    mu dos 5 = 0.807822 (custo 2.33pp = 100 linhas)
+    rho medio entre eles = 0.7138 (min 0.697 max 0.727)
+    ```
+    Mesmo padrao do random subspace (396): custo de 4x o orcamento para
+    entregar rho 0.71 — longe dos 0.44 das visoes disjuntas e muito longe
+    dos 0.27 necessarios. **Terceira confirmacao de que a descorrelacao barata
+    nao existe: os mecanismos que preservam o sinal (subspace, rowsub, seeds)
+    preservam tambem a correlacao de erro; os que descorrelacionam (remover
+    features dominantes) custam mu.**
+
+399. **O RUISO IRREDUTIVEL POR AMBIGUIDADE EXATA E' SO' 3 LINHAS (0.03%) — o
+    "teto de ruido" da licao 308 nao e' ambiguidade de features.**
+    Controle estrutural independente de modelo: agrupei o train por TODAS as
+    features visiveis (HomePlanet, CryoSleep, Destination, Age, VIP, as 5 de
+    gasto, Cabin) e procurei linhas identicas com rotulos opostos.
+    ```
+    grupos de linhas identicas: 17, cobrindo 35 linhas (0.4%)
+    grupos com rotulos MISTOS: 3, cobrindo 7 linhas
+    ERRO FORCADO por ambiguidade exata: 3 linhas = 0.03%
+    acc maxima alcancavel = 0.999655
+    ```
+    **So' 3 linhas sao literalmente impossiveis.** Ou seja: as 744 linhas que o
+    artefato erra no LB nao sao "features identicas com rotulos diferentes" —
+    o modelo erra linhas que SAO distinguiveis. Isso e' consistente com a 323
+    (22% dos vizinhos a dist<0.5 discordam), mas mostra que a discordancia e'
+    de vizinhanca, nao de identidade: o sinal para separar existe em principio.
+    **Nao reabre eixo por si** (o modelo ja' tem as features), mas **remove a
+    justificativa de "teto de ruido"** que eu usava para explicar os 189 erros
+    da licao 308. Aquele numero era estimativa por modelo, nao ambiguidade
+    de dado. **A regra 324 fica mais bem sustentada:** o teto de 0.833 da 320
+    nao e' ruido de rotulo (que e' 0.03%), e' limite do MODELO.
