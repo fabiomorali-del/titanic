@@ -7044,3 +7044,39 @@ marque como OBSOLETA e diga por que.
     de shift de taxa que justifique mover o threshold. E o ganho do threshold
     otimo (2 linhas) nao paga a cota de uma submissao (licao 366: exige
     delta>=0.002). **Fechado: manter 0.5.**
+
+414. **DECK G TEM REGIME DE BANDA REAL (num 898-1198, taxa 0.734 vs 0.45 no
+    resto) — e o artefato JA' captura quase tudo. Banda como feature nao paga.**
+    `Num` e' monotonico com PassengerId, entao a posicao na cabine codifica
+    ordem. Ordenando G por `num` em deciles:
+    ```
+    q   num        n    taxa   acc_art  p_med
+    0   1-150    258   0.461   0.663   0.519
+    1  151-296   254   0.429   0.681   0.488
+    2  297-454   255   0.373   0.651   0.494
+    3  455-602   256   0.477   0.668   0.536
+    4  603-750   257   0.529   0.747   0.612
+    5  751-897   254   0.626   0.795   0.689
+    6  898-1033  256   0.734   0.844   0.786
+    7 1034-1198  255   0.647   0.792   0.648
+    8 1200-1355  256   0.430   0.715   0.513
+    9 1356-1508  256   0.453   0.703   0.516
+    ```
+    Banda q6: taxa 0.734, e o artefato acerta 0.844 la' — **o modelo ve a
+    banda** (p_med=0.786 vs 0.488 no q2). A taxa do artefato acompanha a taxa
+    real em todos os deciles (Spearman entre taxa e p_med ~0.98). Nao ha banda
+    "escondida" que o modelo perca.
+    Testando a banda como feature (nested, so' G):
+    ```
+    artefato so'           acc_G=0.7243
+    + 11 bandas            acc_G=0.7149  delta -0.0110  (96-68, p=0.035)
+    + banda q6-q7          acc_G=0.7270  delta +0.0012  (24-27, p=0.78)
+    + num cru              acc_G=0.7219  delta -0.0039
+    global com bandas      acc=0.828253  delta -0.002876  (98-73, p=0.066)
+    ```
+    **Nada passa do gate.** O `Num` ja' esta' nas features (CABIN_NUM), e
+    adicionar a banda explicita so' adiciona variancia. A distribuicao de
+    banda no teste e' quase identica a do treino (teste: 109-142 por banda;
+    treino: 218-291 escalado por 4277/8693) — nao ha shift de banda.
+    Junto com 406/407/409/412, fecha o eixo "estrutura de cabine/deck" por
+    medicao: o modelo ja' usa tudo que ha' ali.
