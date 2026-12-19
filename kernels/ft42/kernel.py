@@ -470,10 +470,11 @@ def append(rec):
 
 
 def main():
-    # A competicao nao monta (as regras nao foram aceitas nesta conta: 403),
-    # entao os CSVs viajam como dataset privado proprio. Fallback para o mount
-    # da competicao caso ele passe a funcionar.
-    cands = [Path("/kaggle/input/spaceship-data-local"),
+    # O mount da competicao existe mas fica em /kaggle/input/competitions/<slug>
+    # (medido em 2026-12-19; o caminho /kaggle/input/spaceship-titanic NAO existe).
+    # NUNCA redistribuir os CSVs da competicao num dataset (Regra 7.B: proibe
+    # transmitir/duplicar/publicar os Competition Data).
+    cands = [Path("/kaggle/input/competitions/spaceship-titanic"),
              Path("/kaggle/input/spaceship-titanic")]
     base = next((c for c in cands if (c / "train.csv").exists()), None)
     if base is None:

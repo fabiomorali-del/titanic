@@ -11,8 +11,7 @@
     "spaceship-titanic"
   ],
   "dataset_sources": [
-    "fabiomorali/tabpfn-token-secret",
-    "fabiomorali/spaceship-data-local"
+    "fabiomorali/tabpfn-token-secret"
   ],
   "kernel_sources": []
 }
