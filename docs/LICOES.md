@@ -7474,3 +7474,18 @@ marque como OBSOLETA e diga por que.
     0,82277, licao 424), que e' o mesmo que ja' esta' no pool. **O kernel nao
     produziu membro novo que bata o artefato** -> fecha o eixo "FT com FE
     proprio/42 features".
+
+427. **ORDEM GLOBAL (train+test por PassengerId) NAO TEM SINAL PARA O MODELO.
+    O acf(lag=1)=+0,0537 medido e' adjacencia de grupo, nao sequencia.**
+    Ordenando os 12970 passageiros por (grupo, membro) — posicao 0..12969:
+    ```
+    acf lag=  1 +0.0537 | lag=2 +0.0223 | lag=5 +0.0054 | lag=20 +0.0218
+    acf lag= 50 -0.0079 | lag=100 -0.0003
+    kNN na ordem global (LOO, so' train, exclui o proprio grupo):
+      K=1 acc=0.5013 | K=2 0.5113 | K=3 0.5068 | K=5 0.5006 | K=10 0.5088
+    artefato + posicao global como feature (nested): acc=0.830553 delta=-0.000575
+      (ganha 23 perde 28, p=0.5758)
+    ```
+    O decaimento do acf (0,054 -> 0,022 -> 0,012 -> 0,005 em lag 1..5) e' a
+    cauda dos grupos (2-5 membros consecutivos). **Nao ha estrutura sequencial
+    aproveitavel na ordem global.**
