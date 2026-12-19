@@ -6625,3 +6625,45 @@ marque como OBSOLETA e diga por que.
     e' uma visao de features que seja AO MESMO TEMPO (a) barata em mu e (b) distinta
     das outras. Nenhuma das 3 testadas e' — e essa e' a especificacao exata do
     candidato que falta.
+
+394. **RETRATACAO DA 392: o "erro universal APRENDIVEL (AUC 0.983)" era TAUTOLOGIA
+    de selecao. O piso de rho 0.587 vale como piso da familia.**
+    A 392 definiu "universal" = linhas onde `y` contradiz os 15 modelos, treinou
+    nelas e mediu AUC nelas. O controle que faltava:
+    ```
+    CTL 1 — subconjunto "erro de UM modelo" (artefato), n=1468:
+      AUC dentro = 0.8521   acc = 0.7691   (mesma tautologia, mais fraca)
+    CTL 2 — modelo treinado nas 846 universais, aplicado FORA delas (n=7847):
+      AUC fora = 0.0606   acc = 0.1241   (artefato fora: 0.9169)
+    ```
+    **AUC 0.06 (INVERTIDO) fora = o modelo so' aprendeu "prever o oposto do
+    stack".** Dentro da selecao isso da' 0.98; fora, o oposto do stack e' o erro.
+    Nao ha' sinal novo nas universais: elas sao as linhas onde o stack erra, por
+    construcao. A 392 fica RETRATADA e o piso `rho_piso=0.587` (licao 391) volta
+    a valer como **piso da familia de modelos treinados nestas features** — nao
+    como lei do dado.
+    **Regra que eu deveria ter aplicado:** qualquer metrica calculada num
+    subconjunto DEFINIDO POR y tem de ser validada FORA do subconjunto. Se
+    tivesse rodado o CTL 2 antes de escrever a 392, nao teria a escrito.
+
+395. **BALANCO DA RODADA (licoes 386-394): 5 eixos fecharam por medicao, 1
+    retratacao, e a fronteira foi corrigida — sem ganho de LB.**
+    ```
+    [FECHADO] regra deterministica hard-code   delta exato 0 (5/5 seeds)
+    [FECHADO] correlacao dentro de grupo/cabine  modelo ja' a extrai; colega e' pior
+    [FECHADO] train/test overlap de grupo/cabine  0 chaves em comum
+    [FECHADO] imputacao de cabine por contiguidade 299 linhas, teto 1-2 linhas teste
+    [FECHADO] TabPFN v3.5 com mais features     curva DECRESCENTE (17->24 perde 9 linhas)
+    [FECHADO] YDF/TFDF (familia mais votada)     OOF 0.7997 (-3.1pp)
+    [FECHADO] E[acc] sem rotulo como triagem     rho~0.33 p=0.47; nao ordena
+    [RETRATADO] erro universal aprendivel        AUC 0.98 era tautologia (fora: 0.06)
+    [CORRIGIDO] fronteira: gargalo e' rho (0.587 piso) e nao mu (0.8315 basta)
+    ```
+    **Estado:** OOF do pool 0.8325 (artefato 0.831128), LB max 0.82604 (artefato),
+    corte 0.83867. A conta correta (licao 390) diz que **com mu_LB=0.8235 basta
+    rho<=0.27** e que posso pagar ~25 linhas de mu; o piso medido e' 0.587 e os
+    subconjuntos de features compram rho 0.44 a 1.7-8.4pp (fora do orcamento).
+    **Via que resta no escopo:** um modelo de visao de features nova que seja
+    barato em mu E descorrelacionado — a especificacao exata que nenhum dos ~75
+    eixos produziu. O teto de 0.587 NAO e' lei do dado (nao consegui provar que
+    seja); e' o piso da familia medida.
