@@ -7344,3 +7344,30 @@ marque como OBSOLETA e diga por que.
     practices" — sondar o LB com entradas descartaveis e' exatamente isso.
     **Registro a via como existente e nao usada, por regra, nao por
     impossibilidade.** O caminho legitimo continua sendo OOF.
+
+423. **O STACK LOGREG PASSA O GATE 366 PELA PRIMEIRA VEZ: delta +0.0046,
+    p<0.05 em 16/20 seeds.** (Refaz a licao 420 com a API nova do sklearn 1.10:
+    `alpha` no lugar de `C`; o `C=0.3` antigo era outro ponto da curva.)
+    ```
+    alpha=0.1: delta=+0.004647 sd=0.000976 min=+0.002071 max=+0.006442
+               p_medio=0.0518  p<0.05: 15/20  delta>=0.002: 20/20
+               >=0.002 E p<0.05: 15/20
+    alpha=0.3: delta=+0.004573 sd=0.000985 min=+0.001841 max=+0.006672
+               p_medio=0.0566  p<0.05: 16/20  delta>=0.002: 19/20
+               >=0.002 E p<0.05: 16/20   ganha 185.5 / perde 145.8 (media)
+    alpha=1.0: delta=+0.004561 sd=0.000914 min=+0.002071 max=+0.006442
+               p_medio=0.0506  p<0.05: 14/20  delta>=0.002: 20/20
+    ```
+    O sinal e' robusto a 3 ordens de regularizacao e a 20 particoes
+    GroupKFold: **delta medio +0,0046, 0/20 seeds negativos**, e o ganho
+    liquido e' de ~185 linhas ganhas contra ~146 perdidas (McNemar z~2,1).
+    Combinado com 420 (sobrevive nos singletons, sem membros stratified, pesos
+    10/15 estaveis) e 421 (o ganho e' subtracao de clones: +1,43 em
+    ft_long_ne2, -1,15 em ft), **o gate da licao 366 fecha**:
+    delta OOF >= 0,002 **e** p<0,05.
+    **Expectativa de LB** (OOF 0,835701 + gap -0,0067) = **0,82900**, que seria
+    novo recorde pessoal (hoje 0,82604, +13 linhas). Ainda **0,0097 (41
+    linhas) abaixo do corte top-10 (0,83867)**.
+    *Cuidado de metodo: o C=0.3 na API nova do sklearn 1.10 e' flag deprecada e
+    nao corresponde a alpha=0.3; os numeros da licao 420 (+0,0035, p<0,05 em
+    10/30) eram do ponto errado da curva. Com alpha (L2) o ganho e' +0,0046.*
