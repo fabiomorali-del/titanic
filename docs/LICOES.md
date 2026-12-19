@@ -7447,3 +7447,30 @@ marque como OBSOLETA e diga por que.
     (E o gate 366, aplicado so' ao OOF, aprovou um candidato que perdeu no LB —
     a licao 366 precisa desta emenda: **gate de OOF nao vale para stacks que
     cruzam membros heterogeneos**.)
+
+426. **O KERNEL GPU FT-42 TERMINOU (30 fits, ~2h): 42 features PERDE de 17 por
+    +0,008 — a licao 388 se confirma. E o FT nao bate o artefato.**
+    O erro final (`ValueError: array length 10 does not match index length 4277`)
+    foi so' no `pd.DataFrame` da submissao de teste (bug de indice); todos os 30
+    fits, os 6 OOF e os 6 test_prob foram gravados antes.
+    ```
+    A17 (16 features)  s42 OOF 0.826642 | s7 0.827217 -> media 0.826930 (sd 0.000407)
+                        G 0.7167/0.7218 | fora 0.8725/0.8712
+    B42 (42 features)  s42 OOF 0.820430 | s7 0.817669 -> media 0.819050
+    C42long (42, 60ep) s42 OOF 0.819970 | s7 0.818360 -> media 0.819165
+    pareado: A17 - B42 = +0.007937 [0.006327, 0.009548]  (2 seeds, mesma direcao)
+             A17 - C42long = +0.007765 [0.006672, 0.008858]
+             B42 - C42long = -0.000173
+    ```
+    Contra o artefato (0.831128), **A17 perde em ambas as seeds**:
+    ```
+    A17 s42 delta -0.004486  (ganha 233 perde 272, p=0.091)
+    A17 s7  delta -0.003911  (ganha 226 perde 260, p=0.134)
+    B42 s42 delta -0.010698  (p=0.0001) | B42 s7 -0.013459 (p<1e-4)
+    ```
+    Leitura: **mais features prejudica o FT (0,827 -> 0,819)**, como a licao 388
+    previu; e mesmo a versao enxuta A17 fica 0,004 abaixo do artefato.
+    O melhor FT do projeto continua sendo `tp35_ft_long_ne2` (OOF 0,831934, LB
+    0,82277, licao 424), que e' o mesmo que ja' esta' no pool. **O kernel nao
+    produziu membro novo que bata o artefato** -> fecha o eixo "FT com FE
+    proprio/42 features".
