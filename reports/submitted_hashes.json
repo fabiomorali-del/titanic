@@ -53,5 +53,10 @@
     "ref": "60081767",
     "desc": "tp35_ft_long_ne2 media-5-seeds (OOF 0.831934 vs artefato 0.831128, +7 linhas pareadas p=0.74)",
     "at": "2026-12-18T20:09:33-03:00"
+  },
+  "575de9dc4c38139d8e337284cf26029d7ee417f07eda25a3f080c360f8c8ead2": {
+    "ref": "60095033",
+    "desc": "stack logreg alpha=0.3 15 candidatos (OOF nested 0.8349, delta +0.0046 vs artefato, p<0.05 16/20 seeds)",
+    "at": "2026-12-19T02:16:34-03:00"
   }
 }

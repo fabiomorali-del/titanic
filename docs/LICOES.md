@@ -7371,3 +7371,40 @@ marque como OBSOLETA e diga por que.
     *Cuidado de metodo: o C=0.3 na API nova do sklearn 1.10 e' flag deprecada e
     nao corresponde a alpha=0.3; os numeros da licao 420 (+0,0035, p<0,05 em
     10/30) eram do ponto errado da curva. Com alpha (L2) o ganho e' +0,0046.*
+
+424. **A SUBMISSAO 60095033 DEU 0,82394 — PIOR QUE O ARTEFATO (0,82604). O
+    "ganho" do stack logreg era OOF-ESPECIFICO: ele cancelava RUIDO DO OOF,
+    que nao existe no teste. A causa esta' medida.**
+    ```
+    stack logreg      OOF nested 0.834925  LB 0.82394  gap -0.010985
+    tp35_ft_long_ne2  OOF        0.831934  LB 0.82277  gap -0.009164
+    artefato          OOF        0.831128  LB 0.82604  gap -0.005088
+    ```
+    O gate da licao 366 fechou (delta +0,0046, p<0,05 em 16/20 seeds, 0/20
+    negativos) e **mesmo assim o LB caiu**. O motivo nao e' azar: e' estrutural.
+    **A sd entre as 5 seeds dos membros e' 2-5x MENOR no TESTE que no OOF:**
+    ```
+    membro           sd_entre_seeds OOF    teste   razao
+    cat_base                  0.0339   0.0115   0.340
+    kumo_m                    0.0202   0.0039   0.192
+    tabicl2                   0.0219   0.0039   0.178
+    tp35_a1_ctx               0.0213   0.0066   0.309
+    tp35_a1_ne2               0.0338   0.0170   0.504
+    tp35_a2                   0.0265   0.0110   0.416
+    ```
+    O OOF de cada membro e' a predicao **out-of-fold** (um modelo por fold,
+    ruidoso). O `test_prob` de cada membro e' **"mean of the 5 fold models"**
+    (media de 5, suave). Ou seja: **o OOF e' um estimador mais ruidoso do que
+    aquilo que realmente vai para o teste.**
+    Consequencia direta: o stack logreg aprendeu pesos que **cancelam o ruido
+    especifico do OOF** (pesos negativos em clones, licao 421). Esse ruido nao
+    existe no lado do teste, entao o "ganho" de +0,0046 de OOF **nao tinha como
+    aparecer no LB** — e o custo (105 linhas trocadas, taxa de positivos de
+    0,5144 para 0,5071) apareceu.
+    **Licao de metodo, vale para todo stack futuro neste projeto:** um stack
+    cujo ganho depende de pesos NEGATIVOS entre clones correlacionados esta'
+    possivelmente explorando ruido de OOF. O teste correto nao e' mais CV:
+    e' **construir o OOF e o teste com o MESMO procedimento de suavizacao**
+    (ex.: OOF tambem como media dos 5 modelos, ou test_prob como 1 modelo por
+    fold). Sem isso, delta de OOF de stack e' sistematicamente otimista.
+    **Estado: o artefato 0,82604 volta a ser o melhor. Cota restante 9/10.**
