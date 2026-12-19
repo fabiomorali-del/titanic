@@ -7169,3 +7169,27 @@ marque como OBSOLETA e diga por que.
     -1 para NaN, e `m=len(a)` em vez de `m=int(a.sum())` num array booleano.
     Os tres davam `CUDA error: device-side assert triggered`, que e' o sintoma
     generico de indice fora do range em embedding, nao de OOM.)
+
+418. **SUAVIZACAO POR GRUPO NO PROPRIO TESTE: medida e REPROVADA. O phi de
+    grupo (+0.0927) ja' esta' no modelo.**
+    Diferente da suavizacao transdutiva treino->teste (impossivel: 0 grupos do
+    teste existem no treino), esta versao usa os grupos DO PROPRIO conjunto
+    avaliado. As folds sao group-disjoint, entao **100% das linhas tem o grupo
+    inteiro dentro do mesmo fold** — a medicao e' honesta.
+    ```
+    acc_art = 0.831128
+    media de prob no grupo          acc=0.769470  delta=-0.061659
+    logit medio no grupo            acc=0.758656  delta=-0.072472
+    logit blend lambda=0.1          acc=0.817094  delta=-0.014034  (431-553, p=1e-4)
+    logit blend lambda=0.2          acc=0.815599  delta=-0.015530
+    logit blend lambda=0.3          acc=0.812953  delta=-0.018176
+    LOO logit blend lambda=0.2      acc=0.812378  delta=-0.018751
+    ```
+    **Toda forma de suavizar perde 1,4 a 7,2 pp.** O motivo e' o mesmo das
+    licoes 409/412: os grupos compartilham features (cabine, gasto, planeta),
+    e o modelo ja' usa essa informacao de forma mais fina do que um voto
+    dentro do grupo. O phi de +0.0927 e' **consequencia das features
+    compartilhadas**, nao sinal residual.
+    E o efeito no teste seria enorme e destrutivo: lambda=0.3 mudaria 560
+    linhas (13,1%) e derrubaria a taxa de positivos de 0,5144 para 0,3891.
+    **Fecha o eixo "consenso de grupo" por medicao, pela ultima via possivel.**
