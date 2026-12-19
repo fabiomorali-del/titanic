@@ -6834,3 +6834,21 @@ marque como OBSOLETA e diga por que.
     o kernel novo `kernels/ft42` faz isso e grava resultado parcial por fold.
     As 3 dobras que rodaram deram 0.83094 / 0.81656 / 0.83151 (media das 3
     ~0.826), consistente com o FT de 17 features conhecido.
+
+404. **O ID DO GRUPO (`gggg` do PassengerId) TEM SINAL MARGINAL — e o modelo
+    nao ganha nada dele (+0.00023, p=0.96).**
+    O PassengerId e' `gggg_pp`: o numero do grupo tem Spearman +0.0218
+    (p=0.042) com o alvo e a taxa de `y` por banda de 250 grupos varia de
+    0.42 (banda 3000) a 0.58 (banda 5750) e volta a 0.47 — nao monotonico.
+    Nenhuma feature do modelo usa o id do grupo. Teste honesto, folds
+    group-disjoint (/tmp/sn/folds), CatBoost 600/6/0.05 sobre as 42 features:
+    ```
+    sem id de grupo       nfeat=42  OOF=0.813643  vs_art=-0.017485
+    + id/pos/banda/dens   nfeat=47  OOF=0.813873  vs_art=-0.017255
+    pareado: ganha 175 perde 173  delta +0.000230  p=0.9573
+    ```
+    **Nulo.** O sinal marginal do id e' a propria dificuldade (grupos maiores
+    e mais tardios concentram criancas/Earth), que as features ja' capturam.
+    5 features novas de id nao mexem 1 linha. Fechado por medicao.
+    (Conferido tambem: os grupos do teste sao 100% novos — interseccao 0 com
+    treino — e todos dentro da faixa 1..9280 do treino.)
