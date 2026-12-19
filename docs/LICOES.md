@@ -7193,3 +7193,47 @@ marque como OBSOLETA e diga por que.
     E o efeito no teste seria enorme e destrutivo: lambda=0.3 mudaria 560
     linhas (13,1%) e derrubaria a taxa de positivos de 0,5144 para 0,3891.
     **Fecha o eixo "consenso de grupo" por medicao, pela ultima via possivel.**
+
+419. **A TESE PUBLICA DO "ERRO IRREDUTIVEL POR GEMEOS" E' FALSA — a Cabine
+    desambigua 474 grupos para 17. O conflito nao e' ruido de rotulo.**
+    O topico publico `765281` (RADIST/mikhail84, 2026-12-05) afirma que
+    "34,8% do teste tem gemeo exato no treino" e que "um terco do teste tem
+    contraparte identica com rotulo oposto, o que e' erro irredutivel e
+    explica o plateau 0,81-0,82". Reproduzi a medida e ela **nao sustenta a
+    conclusao**:
+    ```
+    train: 8693 linhas, 6217 chaves unicas (10 atributos crus)
+    grupos com >=2 linhas: 474  cobrindo 2950 linhas (33.9%)
+      desses, rotulo CONFLITANTE: 210 (44.3%) | 1755 linhas (20.2%)
+    teste: linhas com gemeo exato no treino = 1488 (34.8%)   <- bate com o post
+    ```
+    Ate' aqui concordo. Mas a chave do post e' so' os **10 atributos crus**.
+    Acrescentando as features que o post descarta:
+    ```
+    chave                         grupos>=2  linhas  conflito%  tetoBayes
+    A: 10 atributos crus              474     2950     44.3%      0.9412
+    B: + Cabin                         17       35     17.6%      0.9997
+    C: + Cabin + Name                   0        0        --      1.0000
+    ```
+    **`Cabin` sozinho derruba 474 grupos para 17; com `Name` sao 0.** Os
+    "gemeos" nao sao identicos — eles diferem na cabine, que carrega deck,
+    lado e numero. O "erro irredutivel" de 0,0588 e' **artefato da escolha de
+    colunas**, nao do dado. Isso e' a licao 408 pela terceira vez: 0 duplicatas
+    conflitantes em 42 features.
+    **O que sobra e' real mas pequeno:** nas 1755 linhas de grupos
+    conflitantes o artefato acerta 0,6917 vs 0,8664 fora (delta -0,1747;
+    541 dos 1468 erros, 36,9%). E o "oraculo de prever todos iguais no grupo"
+    (0,7088) bate o artefato em so' **30 linhas** — e nao e' alcancavel, porque
+    usa y. Suavizar pela chave de gemeos (nested, dentro do fold, 25,5% das
+    linhas elegiveis) **perde em todas as forcas**:
+    ```
+    blend lambda=0.1  acc=0.819510  delta=-0.011619  (419-520, p=0.0011)
+    blend lambda=0.3  acc=0.821005  delta=-0.010123  (399-487, p=0.0034)
+    blend lambda=1.0  acc=0.817439  delta=-0.013689  (404-523, p=0.0001)
+    so' nos conflitantes: artefato 0.6917 | lam=0.3 -> 0.6781 | lam=1.0 -> 0.6593
+    ```
+    E no teste mudaria 450 linhas (10,5%) derrubando a taxa de positivos de
+    0,5144 para 0,4171. **Fecha o eixo "gemeos de atributos" por medicao.**
+    A leitura correta: o plateau 0,82 nao e' ruido de rotulo. E' limite do
+    modelo sobre um dado que **nao tem duplicatas conflitantes** — consistente
+    com 408/409.
