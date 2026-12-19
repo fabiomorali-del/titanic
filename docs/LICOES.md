@@ -6667,3 +6667,54 @@ marque como OBSOLETA e diga por que.
     barato em mu E descorrelacionado — a especificacao exata que nenhum dos ~75
     eixos produziu. O teto de 0.587 NAO e' lei do dado (nao consegui provar que
     seja); e' o piso da familia medida.
+
+396. **RANDOM FEATURE SUBSPACES (dentro da familia forte): nao compram rho. Fecha
+    o eixo mais barato que restava.**
+    A 393 mostrou que visoes disjuntas compram rho (0.44) mas custam 1.7-8.4pp.
+    A aposta seguinte era o mecanismo classico de random forest: subconjuntos
+    ALEATORIOS de 70% das 42 features, mantendo a familia forte (CatBoost 600,
+    mesmas folds). 6 sorteios:
+    ```
+    sub0: OOF=0.810652 vs_art=-0.020476 rho_vs_art=0.687
+    sub1: OOF=0.809272 vs_art=-0.021857 rho_vs_art=0.680
+    sub2: OOF=0.805131 vs_art=-0.025998 rho_vs_art=0.690
+    sub3: OOF=0.809732 vs_art=-0.021397 rho_vs_art=0.691
+    sub4: OOF=0.809962 vs_art=-0.021166 rho_vs_art=0.722
+    sub5: OOF=0.800874 vs_art=-0.030254 rho_vs_art=0.642
+    mu dos 6 = 0.807604 (sd 0.003836)
+    rho MEDIO ENTRE ELES = 0.7544
+    ```
+    **O random subspace e' o PIOR dos dois mundos:** custa 2.35pp de mu
+    (100 linhas, 4x o orcamento de 25) e entrega rho 0.754 — praticamente o
+    mesmo dos clones (0.83). Nao chega perto do 0.44 das visoes disjuntas.
+    **Por que:** sortear 28 de 42 features quase sempre inclui as features
+    dominantes (Deck/CNum/gasto/GroupSize). Os 6 modelos veem quase o mesmo
+    sinal; a variacao e' ruido de quais features marginais entraram.
+    **Consequencia:** descorrelacionar exige REMOVER a informacao dominante
+    (as visoes da 393), e e' exatamente isso que custa mu. A troca e'
+    estrutural: **rho baixo e mu alto competem pelo mesmo recurso — as
+    features que carregam o sinal.** Nao e' um parametro que se ajusta.
+
+397. **A TROCA rho x mu E' MONOTONICA E MEDIDA EM 4 PONTOS — e nenhum ponto
+    satisfaz as duas condicoes ao mesmo tempo.**
+    Consolidando tudo que foi medido nesta rodada:
+    ```
+    configuracao              mu_OOF    delta_mu    rho     cabe no orcamento?
+    artefato (referencia)     0.831128    0         --      --
+    membros da familia        0.826-0.832  ~0      0.83-0.93  sim em mu, nao em rho
+    random subspace 70%       0.807604   -0.0235   0.754    nao (4x)
+    visao S_gasto             0.814333   -0.0168   0.693    nao (2.8x)
+    visao V_espacial          0.747153   -0.0840   0.521    nao (14x)
+    visao G_grupo             0.747153   -0.0840   0.491    nao (14x)
+    MLP (familia diferente)   0.796273   -0.0349   0.560    nao (5.8x)
+    ```
+    Orcamento (licao 390): 25 linhas = 0.6pp para P=0.50.
+    **A curva rho(mu) medida e' convexa e desfavoravel:** para sair de
+    rho 0.83 para 0.52 paga-se 8.4pp (14x o orcamento); para rho 0.27 (o alvo)
+    nao ha' ponto medido. A extrapolacao obvia (rho->0 exigiria mu->0.5)
+    e' consistente com a definicao: rho=0 significa modelos que erram em
+    linhas diferentes, o que so' acontece se um deles nao tem o sinal.
+    **Nao declaro impossivel (regra 324).** Declaro: 4 familias e 3 visoes
+    medidas, todas acima da curva de orcamento; a via nao medida e' um modelo
+    com mu>=0.821 e rho<=0.27, que exigiria uma fonte de sinal INDEPENDENTE
+    das 42 features atuais — e nenhum dos ~78 eixos produziu.
