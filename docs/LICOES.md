@@ -7656,3 +7656,53 @@ marque como OBSOLETA e diga por que.
     AMOSTRA NOVA da mesma distribuicao em que o artefato ja' condiciona em
     CNum. O ganho de OOF vinha de corrigir **ruido de fold** (o membro que nao
     viu os gemeas), nao de corrigir o teste. **Eixo fechado por LB.**
+
+438. **DUPLICATAS DE CABINE / NOME ENTRE TRAIN E TESTE: ZERO. O split e' por
+    grupo E por cabine.** Medido:
+    ```
+    cabines unicas: train 6560 | test 3265 | em AMBOS: 0
+    linhas de teste com cabine do treino: 0
+    grupos (PassengerId prefix) em ambos: 0 (train 6217, test 3063)
+    nomes em ambos: 20 (de 4277) -> 0.47%, e a concordancia de rotulo entre
+      nomes repetidos no train e' 0.550 (aleatorio)
+    Transported constante por cabine (train, >=2 pessoas): 46.2% homogeneo
+      vs 50% esperado por acaso -> nao ha' rotulo por cabine
+    Transported constante por grupo: 43.6% homogeneo
+    ```
+    A estrutura de cabines e' completa (deck F: 1894 numeros, 1 buraco;
+    deck G: 1508 numeros, 1 buraco) — o navio esta' cheio, mas cada cabine
+    pertence a UM lado do split. **Fecha o eixo "leak de cabine/nome".**
+
+439. **O GAP OOF->LB NAO E' COMPOSICAO DE TAMANHO DE GRUPO.** O artefato acerta
+    0.8162 em solitarios e 0.8495 em grupos (gap -0.0333), mas a fracao de
+    solitarios e' quase igual nos dois conjuntos:
+    ```
+    frac singleton (gsz no dataset inteiro): train 0.5527 | test 0.5471
+    acc esperada com pesos do TREINO: 0.83113
+    acc esperada com pesos do TESTE:  0.83234  (+0.00121)
+    LB real: 0.82604 -> gap -0.00509
+    ```
+    A composicao empurraria a acc PARA CIMA (+0.0012); o gap e' -0.0051.
+    **A composicao explica -24% do gap (sinal errado).** Confirma a 178/431:
+    nao e' shift de covariaveis.
+
+440. **O LB TEM 10 TIMES ACIMA DO CORTE, E O NUMERO DE SUBMISSOES DELES E'
+    COMPATIVEL COM "MAX DE N CANDIDATOS", NAO COM UM MODELO MELHOR.**
+    ```
+    rank  time              score    nsub
+    1     CADang            0.96539     1     <- caso a parte (1 envio)
+    2     Andrei Calinescu  0.94061   593
+    3     kyes_12           0.86088   214
+    4     chen532           0.84428   252
+    5     wsthei            0.84124   219
+    6     halfbearhalfshark 0.84054    63
+    7     halfmanhalfbear   0.84007   159
+    8     Small Bytes       0.83984   125
+    9     刘子樱lzy         0.83937   165
+    10    DorothyTODa       0.83867    40
+    ```
+    Com N=40 e o spread binomial, `E[max] = 0.83832` (licao 344) — a posicao 10
+    com 40 envios e' exatamente o que o max-de-N prediz. Nosso spread medido e'
+    0.60x o binomial (rho=0.80 entre membros), entao o mesmo N=40 nos daria
+    ~0.8316. **O corte nao exige um modelo melhor: exige candidatos com erro
+    menos correlacionado OU a selecao por LB (vedada pela Section 10).**
