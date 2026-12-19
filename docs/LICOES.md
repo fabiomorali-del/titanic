@@ -7080,3 +7080,35 @@ marque como OBSOLETA e diga por que.
     treino: 218-291 escalado por 4277/8693) — nao ha shift de banda.
     Junto com 406/407/409/412, fecha o eixo "estrutura de cabine/deck" por
     medicao: o modelo ja' usa tudo que ha' ali.
+
+415. **AS LINHAS QUE TODOS OS 19 MODELOS ERRAM TEM ASSINATURA SISTEMATICA —
+    mas "saber que e' dificil" nao muda a predicao. Nao ha ganho.**
+    Das 8693 linhas, 816 (9.39%) sao erradas por TODOS os 19 modelos. Elas
+    nao sao aleatorias:
+    ```
+    Age            hard mediana=24.0   faceis mediana=28.0   p=6.7e-08
+    spend_total    hard mediana=654    faceis mediana=757    p=1.4e-07
+    cabin_num      hard mediana=599    faceis mediana=413    p=1.3e-08
+    Deck           F 9%  G 15%  E 7%  B 2%        chi2 p=2.2e-35
+    HomePlanet     Earth 13%  Europa 3%  Mars 7%  chi2 p=1.4e-39
+    Destination    TRAPPIST 9%  PSO 18%  NA 6%    chi2 p=3.2e-18
+    ```
+    E o risco e' APRENDIVEL sem y: HGB com as 42 features prevendo "hard"
+    da' **AUC out-of-fold = 0.6909**, com taxa de hard subindo monotonicamente
+    0.022 -> 0.051 -> 0.091 -> 0.128 -> 0.178 por quintil.
+    **Mas isso nao vale nada:** um classificador tem de responder True ou False;
+    saber que a linha e' ambigua nao escolhe o lado. O que importaria e' se
+    houvesse um membro melhor NAQUELA regiao — e nao ha:
+    ```
+    q0 (facil)  n=1739  art=0.9609  melhor tp35_a2        0.9626  +0.0017
+    q1          n=1738  art=0.9171  melhor artefato       0.9171  +0.0000
+    q2          n=1739  art=0.8442  melhor ft_long_ne2    0.8493  +0.0052
+    q3          n=1738  art=0.7468  melhor ft_long_ne2    0.7514  +0.0046
+    q4 (dificil) n=1739 art=0.6866  melhor artefato       0.6866  +0.0000
+    ```
+    O maior delta e' +0.0052 no q2, e o "melhor" muda de membro entre quintis
+    (tp35_a2 em q0, ft_long_ne2 em q2/q3, artefato em q1/q4) — exatamente o
+    padrao de instabilidade da licao 412. **Confirma pela quinta vez: falta
+    membro, nao seletor.** A assinatura de "linha dificil" e' a assinatura da
+    AMBIGUIDADE do dado (Earth + deck G + cabine alta + idade baixa = o perfil
+    que ja' aparece na decomposicao de erro), nao um sinal nao usado.
